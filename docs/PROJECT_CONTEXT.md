@@ -44,6 +44,15 @@ Muslim App O‘zbekiston uchun namoz vaqtlari, tasbeh va Qibla funksiyalarini be
 
 ## Hozir amalda bor funksiyalar
 
+### Planshet va o‘zgaruvchan ekran o‘lchami
+
+- Asosiy va 30 Kunlik ekranlar oyna kamida 840 dp keng va 480 dp baland bo‘lganda ikki ustunga o‘tadi. Asosiyda joriy namoz va to‘liq jadval yonma-yon, masjidlar va Qibla kartalari pastda bir qatorda. 30 Kunlikda kalendar chapda va tanlangan kun vaqtlari o‘ngda, sana kataklari 48 dp balandlikda. Tor oynalarda jadvallar bir ustunda chiqadi.
+- Haftalik jadval, hudud tanlash, Menyu va masjidlar ro‘yxatining kengligi chegaralangan. Xarita butun kenglikdan foydalanadi. AppBar foni butun kenglikda, sarlavha va tugmalar markazlangan qator ichida. Pastki navigatsiya o‘rtada joylashgan.
+- Keng, balandligi kam oynada Tasbix sanog‘i va boshqaruvlari chapda, sanash tugmasi o‘ngda. Qiblaning kompasi va holati ham yonma-yon joylashadi. Balandlik juda kam bo‘lsa, Tasbix boshqaruvlari suriladi va sanash tugmasi ko‘rinib turadi.
+- Android 16 emulyatorida 360 × 800, 800 × 1280 va 1280 × 800 dp oynalarda namoz jadvallari keshdan tiklanishi, ustunlar joylashuvi va kalendardan boshqa kun tanlash tekshirildi. Qora mavzuda planshet tik holatdan yotiqqa burilganda tanlangan sana va uning namoz vaqtlari saqlandi.
+- 800 × 360 dp yotiq oynada Tasbix tugmasi, Tarix, −1 va Nollash ko‘rindi. Bosish, kamaytirish va tasdiqdan keyin nollash amalda tekshirildi. Debug va test APK’lari yig‘ildi, 45 ta unit test va `lintRelease` (0 xato, avvalgi 5 ogohlantirish) o‘tdi. Jismoniy planshet sinovi qolgan.
+- Keng oynada BottomNav testi o‘tdi. «Butun O‘zbekiston» ro‘yxati va «Faqih Abulays» qidiruvi ilovaning o‘zida tekshirildi. Masjid qidiruvining Compose testi avvalgi va yangi APK’da kutish vaqtidan chiqdi. Tasbix soyasini piksel bo‘yicha tekshiruvchi avtomatik sinov ham tasdiqlanmadi. Emulyator to‘liq yopildi.
+
 ### Kam resursli qurilmalardagi unumdorlik
 
 - 2026-12-01 dagi video AppBar’ning eski versiyasidan ekanini foydalanuvchi tasdiqladi. Unda Asosiy, 7 va 30 kunlik ekranlar o‘rtasida almashish, jadvalni surish va Tasbix ishlatilgan. Taqqoslash uchun amaldagi `master` APK’si olindi.

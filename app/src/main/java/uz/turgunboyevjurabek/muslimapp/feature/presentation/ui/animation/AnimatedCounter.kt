@@ -33,6 +33,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.Dp
 import kotlin.math.abs
 import kotlin.math.floor
 
@@ -43,6 +44,7 @@ internal fun AnimatedCounter(
     style: TextStyle = MaterialTheme.typography.displayLarge,
     resetId: Long? = null,
     rollDurationMillis: Int = 200,
+    rollPadding: Dp = 64.dp,
 ) {
     val countText = count.toString()
     var roll by remember { mutableStateOf(CounterRoll.settled(count)) }
@@ -84,13 +86,14 @@ internal fun AnimatedCounter(
         modifier = modifier
             .semantics { text = AnnotatedString(countText) }
             .fillMaxWidth()
-            .height(with(density) { digitHeight.toDp() } + 64.dp)
+            .height(with(density) { digitHeight.toDp() } + rollPadding)
             .graphicsLayer {
                 compositingStrategy = if (progress.value < 1f) CompositingStrategy.Offscreen
                 else CompositingStrategy.Auto
             }
             .drawWithCache {
-                val fadeDepth = minOf(42.dp.toPx() / size.height, 0.4f)
+                val fadeWidth = minOf(42.dp, rollPadding / 2 + 10.dp)
+                val fadeDepth = minOf(fadeWidth.toPx() / size.height, 0.4f)
                 val fade = Brush.verticalGradient(
                     0f to Color.Transparent,
                     (fadeDepth / 3f) to Color.Black.copy(alpha = 0.26f),

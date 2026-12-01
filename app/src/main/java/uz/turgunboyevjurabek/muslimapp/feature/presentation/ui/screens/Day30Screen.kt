@@ -17,6 +17,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import uz.turgunboyevjurabek.muslimapp.core.utils.Status
+import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.AdaptivePanes
+import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.AdaptiveSchedulePage
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.PrayerTimesError
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.PrayerScheduleRows
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.ScheduleRegion
@@ -31,8 +33,6 @@ import uz.turgunboyevjurabek.muslimapp.feature.domain.repository.ScheduleMonth
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.shimmers.ShimmerPlaceholder
 
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.animation.AnimatedValueText
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.saveable.rememberSaveable
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.calendar.CalendarWidget
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.state.calendar.CalendarViewModel
@@ -72,11 +72,10 @@ fun DayOf30Screen(
 
     val ovalShape = RoundedCornerShape(36.dp)
     ScheduleRefresh(load, refresh, topPadding, bottomPadding) {
-        Column(
-            modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState())
-                .padding(start = 18.dp, end = 18.dp, top = topPadding + 14.dp, bottom = 14.dp + bottomPadding),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
+        AdaptiveSchedulePage(
+            padding = PaddingValues(start = 18.dp, end = 18.dp, top = topPadding + 14.dp, bottom = 14.dp + bottomPadding),
+            spacing = 12.dp,
+        ) { sideBySide ->
             if (region != null) {
                 Column {
                     ScheduleRegion(region.displayName())
@@ -85,66 +84,75 @@ fun DayOf30Screen(
             } else {
                 ShimmerPlaceholder(Modifier.fillMaxWidth().height(44.dp), cornerRadius = 16.dp)
             }
-            Surface(
-                modifier = Modifier.fillMaxWidth(),
-                shape = ovalShape,
-                color = MaterialTheme.colorScheme.surfaceContainerLow,
-            ) {
-                CalendarWidget(
-                    days = stringArrayResource(R.array.weekday_short_names),
-                    yearMonth = month,
-                    dates = datedSelection,
-                    onPreviousMonthButtonClicked = calendarViewModel::selectMonth,
-                    onNextMonthButtonClicked = calendarViewModel::selectMonth,
-                    onDateClickListener = { date -> date.dayOfMonth.toIntOrNull()?.let { selectedDay = it } },
-                )
-            }
-            AnimatedContent(
-                targetState = load.result to selectedDay,
-                contentKey = { it.first.status },
-                transitionSpec = { textTransition() },
-                label = "Monthly prayer schedule",
-            ) { (current, day) ->
-                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    when (current.status) {
-                        Status.LOADING -> {
-                            ShimmerPlaceholder(Modifier.width(116.dp).height(25.dp), cornerRadius = 8.dp)
-                            ShimmerPlaceholder(
-                                Modifier.fillMaxWidth().height(230.dp),
-                                cornerRadius = 36.dp,
-                                description = stringResource(R.string.loading_prayers),
-                            )
-                        }
-                        Status.ERROR -> PrayerTimesError(messageText(current.message), refresh)
-                        Status.SUCCESS -> {
-                            val entry = current.data?.firstOrNull { it.day == day }
-                            if (entry == null) {
-                                PrayerTimesError(stringResource(R.string.no_day), refresh)
-                            } else {
-                                AnimatedValueText(
-                                    scheduleDate(entry.date),
-                                    modifier = Modifier.padding(start = 8.dp),
-                                    style = MaterialTheme.typography.titleLarge,
-                                )
-                                Surface(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    shape = ovalShape,
-                                    color = MaterialTheme.colorScheme.surfaceContainerLow,
-                                ) {
-                                    Column(Modifier.padding(horizontal = 10.dp, vertical = 10.dp)) {
-                                        val times = entry.times
-                                        PrayerScheduleRows(
-                                            times?.bomdod, times?.quyosh, times?.peshin,
-                                            times?.asr, times?.shom, times?.xufton,
-                                            rowHeight = 35.dp,
+            AdaptivePanes(
+                sideBySide,
+                stackedSpacing = 12.dp,
+                first = {
+                    Surface(
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = ovalShape,
+                        color = MaterialTheme.colorScheme.surfaceContainerLow,
+                    ) {
+                        CalendarWidget(
+                            days = stringArrayResource(R.array.weekday_short_names),
+                            yearMonth = month,
+                            dates = datedSelection,
+                            dayHeight = if (sideBySide) 48.dp else 29.dp,
+                            onPreviousMonthButtonClicked = calendarViewModel::selectMonth,
+                            onNextMonthButtonClicked = calendarViewModel::selectMonth,
+                            onDateClickListener = { date -> date.dayOfMonth.toIntOrNull()?.let { selectedDay = it } },
+                        )
+                    }
+                },
+                second = {
+                    AnimatedContent(
+                        targetState = load.result to selectedDay,
+                        contentKey = { it.first.status },
+                        transitionSpec = { textTransition() },
+                        label = "Monthly prayer schedule",
+                    ) { (current, day) ->
+                        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                            when (current.status) {
+                                Status.LOADING -> {
+                                    ShimmerPlaceholder(Modifier.width(116.dp).height(25.dp), cornerRadius = 8.dp)
+                                    ShimmerPlaceholder(
+                                        Modifier.fillMaxWidth().height(230.dp),
+                                        cornerRadius = 36.dp,
+                                        description = stringResource(R.string.loading_prayers),
+                                    )
+                                }
+                                Status.ERROR -> PrayerTimesError(messageText(current.message), refresh)
+                                Status.SUCCESS -> {
+                                    val entry = current.data?.firstOrNull { it.day == day }
+                                    if (entry == null) {
+                                        PrayerTimesError(stringResource(R.string.no_day), refresh)
+                                    } else {
+                                        AnimatedValueText(
+                                            scheduleDate(entry.date),
+                                            modifier = Modifier.padding(start = 8.dp),
+                                            style = MaterialTheme.typography.titleLarge,
                                         )
+                                        Surface(
+                                            modifier = Modifier.fillMaxWidth(),
+                                            shape = ovalShape,
+                                            color = MaterialTheme.colorScheme.surfaceContainerLow,
+                                        ) {
+                                            Column(Modifier.padding(horizontal = 10.dp, vertical = 10.dp)) {
+                                                val times = entry.times
+                                                PrayerScheduleRows(
+                                                    times?.bomdod, times?.quyosh, times?.peshin,
+                                                    times?.asr, times?.shom, times?.xufton,
+                                                    rowHeight = if (sideBySide) 42.dp else 35.dp,
+                                                )
+                                            }
+                                        }
                                     }
                                 }
                             }
                         }
                     }
-                }
-            }
+                },
+            )
         }
     }
 }

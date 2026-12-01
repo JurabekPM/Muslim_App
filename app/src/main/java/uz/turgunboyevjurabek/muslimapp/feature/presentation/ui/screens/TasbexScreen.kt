@@ -11,6 +11,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.PressInteraction
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -22,6 +24,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
@@ -118,72 +121,84 @@ fun TasbexScreen(viewModel: CounterViewModel) {
     fun recordTap() {
         rollDurationMillis = tapCadence.recordTap(SystemClock.uptimeMillis())
     }
-    BoxWithConstraints(Modifier.fillMaxSize()) {
+    BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
         val compact = maxHeight < 620.dp
-
-        Column(
-            modifier = Modifier.fillMaxSize().padding(top = if (compact) 0.dp else 6.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            Box(Modifier.fillMaxWidth().padding(horizontal = 12.dp)) {
-                Box(Modifier.align(Alignment.Center).padding(horizontal = 48.dp)) {
-                    TasbexGoalPicker(counter.target) { dialog = TasbexDialog.Goal }
-                }
-                Box(Modifier.align(Alignment.CenterEnd)) {
-                    PressIconButton(onClick = { dialog = TasbexDialog.Feedback }) {
-                        Icon(
-                            painterResource(R.drawable.ic_tasbex_feedback),
-                            contentDescription = stringResource(R.string.tasbih_feedback_settings),
-                            tint = MaterialTheme.colorScheme.tertiary,
-                        )
+        val sideBySide = maxWidth >= 600.dp && maxHeight < 620.dp
+        val shortLandscape = sideBySide && maxHeight < 240.dp
+        val scrollState = rememberScrollState()
+        val counterStyle = when {
+            shortLandscape -> MaterialTheme.typography.displaySmall
+            sideBySide && maxHeight < 320.dp -> MaterialTheme.typography.displayMedium
+            else -> MaterialTheme.typography.displayLarge
+        }
+        val controls: @Composable () -> Unit = {
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Box(Modifier.fillMaxWidth().padding(horizontal = 12.dp)) {
+                    Box(Modifier.align(Alignment.Center).padding(horizontal = 48.dp)) {
+                        TasbexGoalPicker(counter.target) { dialog = TasbexDialog.Goal }
+                    }
+                    Box(Modifier.align(Alignment.CenterEnd)) {
+                        PressIconButton(onClick = { dialog = TasbexDialog.Feedback }) {
+                            Icon(
+                                painterResource(R.drawable.ic_tasbex_feedback),
+                                contentDescription = stringResource(R.string.tasbih_feedback_settings),
+                                tint = MaterialTheme.colorScheme.tertiary,
+                            )
+                        }
                     }
                 }
-            }
-            AnimatedCounter(
-                count = counter.count,
-                resetId = resetId,
-                rollDurationMillis = rollDurationMillis,
-                style = MaterialTheme.typography.displayLarge.copy(
-                    fontWeight = FontWeight.SemiBold,
-                    fontFeatureSettings = "tnum",
-                ),
-            )
-            CounterMessage(hasCount = counter.count > 0, resetId = resetId, completedTarget = completedTarget)
+                AnimatedCounter(
+                    count = counter.count,
+                    resetId = resetId,
+                    rollDurationMillis = rollDurationMillis,
+                    rollPadding = if (shortLandscape) 16.dp else 64.dp,
+                    style = counterStyle.copy(
+                        fontWeight = FontWeight.SemiBold,
+                        fontFeatureSettings = "tnum",
+                    ),
+                )
+                CounterMessage(hasCount = counter.count > 0, resetId = resetId, completedTarget = completedTarget)
 
-            Spacer(Modifier.height(if (compact) 10.dp else 14.dp))
-            Row(
-                modifier = Modifier.fillMaxWidth(0.9f),
-                horizontalArrangement = Arrangement.spacedBy(4.dp),
-                verticalAlignment = Alignment.Top,
-            ) {
-                TasbexAction(
-                    icon = R.drawable.ic_tasbex_history,
-                    label = stringResource(R.string.tasbih_history_short),
-                    modifier = Modifier.weight(1f),
-                    onClick = { dialog = TasbexDialog.History },
-                )
-                TasbexAction(
-                    icon = R.drawable.ic_tasbex_minus,
-                    label = "−1",
-                    description = stringResource(R.string.tasbih_decrement),
-                    modifier = Modifier.weight(1f),
-                    enabled = counter.count > 0,
-                    onClick = {
-                        recordTap()
-                        viewModel.decrementCounter()
-                    },
-                )
-                TasbexAction(
-                    icon = R.drawable.ic_tasbex_reset,
-                    label = stringResource(R.string.tasbih_reset_short),
-                    modifier = Modifier.weight(1f),
-                    enabled = counter.count > 0,
-                    onClick = { dialog = TasbexDialog.Reset },
-                )
+                Spacer(Modifier.height(if (shortLandscape) 0.dp else if (compact) 10.dp else 14.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth(0.9f),
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    verticalAlignment = Alignment.Top,
+                ) {
+                    TasbexAction(
+                        icon = R.drawable.ic_tasbex_history,
+                        label = stringResource(R.string.tasbih_history_short),
+                        modifier = Modifier.weight(1f),
+                        compact = shortLandscape,
+                        onClick = { dialog = TasbexDialog.History },
+                    )
+                    TasbexAction(
+                        icon = R.drawable.ic_tasbex_minus,
+                        label = "−1",
+                        description = stringResource(R.string.tasbih_decrement),
+                        modifier = Modifier.weight(1f),
+                        compact = shortLandscape,
+                        enabled = counter.count > 0,
+                        onClick = {
+                            recordTap()
+                            viewModel.decrementCounter()
+                        },
+                    )
+                    TasbexAction(
+                        icon = R.drawable.ic_tasbex_reset,
+                        label = stringResource(R.string.tasbih_reset_short),
+                        modifier = Modifier.weight(1f),
+                        compact = shortLandscape,
+                        enabled = counter.count > 0,
+                        onClick = { dialog = TasbexDialog.Reset },
+                    )
+                }
             }
+        }
+        val countButton: @Composable (Modifier) -> Unit = { modifier ->
             BoxWithConstraints(
-                modifier = Modifier.weight(1f).fillMaxWidth(),
-                contentAlignment = Alignment.BottomCenter,
+                modifier = modifier.fillMaxWidth(),
+                contentAlignment = if (sideBySide) Alignment.Center else Alignment.BottomCenter,
             ) {
                 val topPadding = minOf(if (compact) 12.dp else 20.dp, maxHeight / 4)
                 val bottomPadding = minOf(if (compact) 10.dp else 20.dp, maxHeight / 4)
@@ -203,6 +218,31 @@ fun TasbexScreen(viewModel: CounterViewModel) {
                         }
                     },
                 )
+            }
+        }
+
+        val page = Modifier.widthIn(max = if (sideBySide) 920.dp else 480.dp).fillMaxWidth()
+        if (sideBySide) {
+            Row(
+                modifier = page.fillMaxSize().padding(horizontal = 12.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Box(Modifier.weight(1f).verticalScroll(scrollState)) { controls() }
+                countButton(Modifier.weight(1f).fillMaxSize())
+            }
+        } else {
+            val content = if (maxHeight < 440.dp) {
+                page.verticalScroll(scrollState).height(440.dp)
+            } else {
+                page.fillMaxSize()
+            }
+            Column(
+                modifier = content.padding(top = if (compact) 0.dp else 6.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                controls()
+                countButton(Modifier.weight(1f))
             }
         }
     }
@@ -233,6 +273,7 @@ private fun TasbexAction(
     icon: Int,
     label: String,
     modifier: Modifier,
+    compact: Boolean,
     description: String = label,
     enabled: Boolean = true,
     onClick: () -> Unit,
@@ -252,12 +293,13 @@ private fun TasbexAction(
                 onClick = onClick,
             )
             .pressScale(rememberPressScale(interactionSource))
-            .padding(vertical = 4.dp),
+            .padding(vertical = if (compact) 3.dp else 4.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(4.dp),
+        verticalArrangement = Arrangement.spacedBy(if (compact) 1.dp else 4.dp),
     ) {
         Box(
-            modifier = Modifier.size(42.dp).background(colors.surfaceColorAtElevation(8.dp), CircleShape),
+            modifier = Modifier.size(if (compact) 30.dp else 42.dp)
+                .background(colors.surfaceColorAtElevation(8.dp), CircleShape),
             contentAlignment = Alignment.Center,
         ) {
             Icon(

@@ -16,11 +16,16 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.state.calendar.CalendarUiState
 
 @Composable
-fun Content(dates: List<CalendarUiState.Date>, onDateClickListener: (CalendarUiState.Date) -> Unit) {
+internal fun Content(
+    dates: List<CalendarUiState.Date>,
+    dayHeight: Dp,
+    onDateClickListener: (CalendarUiState.Date) -> Unit,
+) {
     val colors = MaterialTheme.colorScheme
     val weeks = remember(dates) { dates.chunked(7) }
     Column {
@@ -28,11 +33,11 @@ fun Content(dates: List<CalendarUiState.Date>, onDateClickListener: (CalendarUiS
             Row {
                 repeat(7) { index ->
                     val date = week.getOrNull(index)
-                    Box(Modifier.weight(1f).heightIn(min = 29.dp), contentAlignment = Alignment.Center) {
+                    Box(Modifier.weight(1f).heightIn(min = dayHeight), contentAlignment = Alignment.Center) {
                         if (date != null && date.dayOfMonth.isNotEmpty()) {
                             val interactionSource = remember { MutableInteractionSource() }
                             Box(
-                                modifier = Modifier.fillMaxWidth().heightIn(min = 29.dp).selectable(
+                                modifier = Modifier.fillMaxWidth().heightIn(min = dayHeight).selectable(
                                     selected = date.isSelected,
                                     interactionSource = interactionSource,
                                     indication = null,

@@ -38,6 +38,9 @@ import androidx.compose.ui.unit.Dp
 import uz.turgunboyevjurabek.muslimapp.R
 import uz.turgunboyevjurabek.muslimapp.core.utils.vibrateDevice
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.state.qibla.QiblaState
+import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.AdaptivePanes
+import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.CompactWindowHeight
+import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.MaxListWidth
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.pressScale
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.rememberPressScale
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.shimmers.ShimmerPlaceholder
@@ -64,26 +67,37 @@ fun QiblaScreen(
     val status by remember(state) {
         derivedStateOf(structuralEqualityPolicy()) { qiblaStatus(state.value) }
     }
-    Column(
-        modifier = modifier.fillMaxSize().verticalScroll(rememberScrollState())
-            .padding(start = 16.dp, end = 16.dp, top = topPadding + 16.dp, bottom = 16.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(14.dp),
-    ) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            QiblaCompassDial(state, facingQibla)
-            val bearingText = bearing?.let { "${it.roundToInt().mod(360)}°" } ?: "—"
-            val bearingDescription = stringResource(R.string.qibla_direction, bearingText)
-            AnimatedValueText(
-                text = bearingText,
-                modifier = Modifier.clearAndSetSemantics {
-                    contentDescription = bearingDescription
+    val scrollState = rememberScrollState()
+    BoxWithConstraints(modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
+        val sideBySide = maxWidth >= 600.dp && maxHeight < CompactWindowHeight
+        val dialWidth = if (sideBySide) (maxHeight - topPadding - 56.dp).coerceIn(160.dp, 360.dp) else 360.dp
+        Box(
+            Modifier.widthIn(max = MaxListWidth).fillMaxSize().verticalScroll(scrollState)
+                .padding(start = 16.dp, end = 16.dp, top = topPadding + 16.dp, bottom = 16.dp),
+        ) {
+            AdaptivePanes(
+                sideBySide,
+                stackedSpacing = 14.dp,
+                first = {
+                    Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+                        QiblaCompassDial(state, facingQibla, maxWidth = dialWidth)
+                        val bearingText = bearing?.let { "${it.roundToInt().mod(360)}°" } ?: "—"
+                        val bearingDescription = stringResource(R.string.qibla_direction, bearingText)
+                        AnimatedValueText(
+                            text = bearingText,
+                            modifier = Modifier.clearAndSetSemantics { contentDescription = bearingDescription },
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            style = MaterialTheme.typography.labelMedium,
+                        )
+                    }
                 },
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                style = MaterialTheme.typography.labelMedium,
+                second = {
+                    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
+                        QiblaStatusCard(status, facingQibla) { showCalibration = true }
+                    }
+                },
             )
         }
-        QiblaStatusCard(status, facingQibla) { showCalibration = true }
     }
     if (showCalibration) {
         CompassCalibrationDialog(state) { showCalibration = false }
