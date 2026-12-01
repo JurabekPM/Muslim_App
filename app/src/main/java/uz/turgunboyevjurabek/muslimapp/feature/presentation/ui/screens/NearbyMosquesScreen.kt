@@ -89,6 +89,7 @@ import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.Mosque
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.MosqueSearchDock
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.MosqueSheet
 import java.text.Collator
+import uz.turgunboyevjurabek.muslimapp.feature.presentation.theme.LocalLightweightRendering
 
 private val mosqueSwitcherSpace = 72.dp
 
@@ -244,6 +245,7 @@ internal fun NearbyMosquesScreen(
     }
     val compactHeader = focusedId == null && !activeMap && scrolled
     val backdrop = remember { HazeState() }
+    val lightweight = LocalLightweightRendering.current
     val glassInput = remember(backdrop) { HazeInput.Sources(backdrop) }
     val dockGlass = MosqueGlass(glassInput, darkTheme, mapVisible)
     var directionsFailed by remember { mutableStateOf(false) }
@@ -331,7 +333,7 @@ internal fun NearbyMosquesScreen(
     ) { headerHeight ->
         val belowHeader = Modifier.padding(top = headerHeight)
         Box(Modifier.fillMaxSize().imePadding()) {
-            Box(Modifier.matchParentSize().hazeSource(backdrop)) {
+            Box(Modifier.matchParentSize().then(if (lightweight) Modifier else Modifier.hazeSource(backdrop))) {
                 when {
                     loadFailed -> MosqueStatus(
                         stringResource(R.string.mosque_catalog_error), modifier = belowHeader, retry = onRetry,

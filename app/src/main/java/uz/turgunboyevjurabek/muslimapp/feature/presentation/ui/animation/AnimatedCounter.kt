@@ -85,7 +85,10 @@ internal fun AnimatedCounter(
             .semantics { text = AnnotatedString(countText) }
             .fillMaxWidth()
             .height(with(density) { digitHeight.toDp() } + 64.dp)
-            .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
+            .graphicsLayer {
+                compositingStrategy = if (progress.value < 1f) CompositingStrategy.Offscreen
+                else CompositingStrategy.Auto
+            }
             .drawWithCache {
                 val fadeDepth = minOf(42.dp.toPx() / size.height, 0.4f)
                 val fade = Brush.verticalGradient(
@@ -101,7 +104,7 @@ internal fun AnimatedCounter(
                 )
                 onDrawWithContent {
                     drawContent()
-                    drawRect(fade, blendMode = BlendMode.DstIn)
+                    if (progress.value < 1f) drawRect(fade, blendMode = BlendMode.DstIn)
                 }
             },
     ) {

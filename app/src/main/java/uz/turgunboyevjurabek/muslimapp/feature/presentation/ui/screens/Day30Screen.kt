@@ -63,6 +63,12 @@ fun DayOf30Screen(
     var selectedDay by rememberSaveable(month.toString()) {
         mutableIntStateOf(if (YearMonth.from(today) == month) today.dayOfMonth else 1)
     }
+    val datedSelection = remember(calendarDates, selectedDay) {
+        calendarDates.map { date ->
+            val selected = date.dayOfMonth.toIntOrNull() == selectedDay
+            if (date.isSelected == selected) date else date.copy(isSelected = selected)
+        }
+    }
 
     val ovalShape = RoundedCornerShape(36.dp)
     ScheduleRefresh(load, refresh, topPadding, bottomPadding) {
@@ -87,7 +93,7 @@ fun DayOf30Screen(
                 CalendarWidget(
                     days = stringArrayResource(R.array.weekday_short_names),
                     yearMonth = month,
-                    dates = calendarDates.map { it.copy(isSelected = it.dayOfMonth.toIntOrNull() == selectedDay) },
+                    dates = datedSelection,
                     onPreviousMonthButtonClicked = calendarViewModel::selectMonth,
                     onNextMonthButtonClicked = calendarViewModel::selectMonth,
                     onDateClickListener = { date -> date.dayOfMonth.toIntOrNull()?.let { selectedDay = it } },

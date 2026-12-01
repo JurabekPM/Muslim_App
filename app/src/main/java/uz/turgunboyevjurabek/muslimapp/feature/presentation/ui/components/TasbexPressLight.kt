@@ -167,6 +167,7 @@ internal fun Modifier.tasbexTouchRimLight(
     shape: MorphPolygonShape,
     dark: Boolean,
     pressLight: TasbexPressLight,
+    lightweight: Boolean,
 ): Modifier = drawWithCache {
     val diameter = size.minDimension
     if (diameter <= 0f) return@drawWithCache onDrawBehind {}
@@ -205,8 +206,10 @@ internal fun Modifier.tasbexTouchRimLight(
             haloShader.setLocalMatrix(translation)
             edgeShader.setLocalMatrix(translation)
             drawCircle(halo, haloRadius, point, alpha = opacity)
-            drawPath(contour, edge, alpha = opacity * 0.16f, style = outerStroke)
-            drawPath(contour, edge, alpha = opacity * 0.28f, style = softStroke)
+            if (!lightweight) {
+                drawPath(contour, edge, alpha = opacity * 0.16f, style = outerStroke)
+                drawPath(contour, edge, alpha = opacity * 0.28f, style = softStroke)
+            }
             drawPath(contour, edge, alpha = opacity, style = edgeStroke)
         }
     }

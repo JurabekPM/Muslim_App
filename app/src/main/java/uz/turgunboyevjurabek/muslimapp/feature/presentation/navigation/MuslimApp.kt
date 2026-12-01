@@ -2,6 +2,8 @@ package uz.turgunboyevjurabek.muslimapp.feature.presentation.navigation
 
 import uz.turgunboyevjurabek.muslimapp.core.utils.AppLanguage
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -44,6 +46,7 @@ import uz.turgunboyevjurabek.muslimapp.feature.presentation.state.PrayerSchedule
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.state.preferences.SelectRegionViewModel
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.state.qibla.QiblaViewModel
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.theme.MuslimAppTheme
+import uz.turgunboyevjurabek.muslimapp.feature.presentation.theme.LocalLightweightRendering
 import uz.turgunboyevjurabek.muslimapp.feature.data.location.QiblaSensors
 import uz.turgunboyevjurabek.muslimapp.feature.data.location.RegionLocationLookup
 import uz.turgunboyevjurabek.muslimapp.feature.data.local.MosqueCatalog
@@ -74,6 +77,7 @@ internal fun MuslimApp(
         AppThemeMode.Dark -> true
     }
     MuslimAppTheme(darkTheme = darkTheme) {
+        val lightweight = LocalLightweightRendering.current
         Surface(
             modifier = Modifier.fillMaxSize(),
             color = MaterialTheme.colorScheme.background
@@ -129,14 +133,19 @@ internal fun MuslimApp(
                     NavHost(
                         navController = navController,
                         startDestination = AppRoute.HOME,
-                        enterTransition = { fadeIn(tween(screenFadeInMillis, delayMillis = screenFadeOutMillis)) },
-                        exitTransition = { fadeOut(tween(screenFadeOutMillis)) },
-                        popEnterTransition = { fadeIn(tween(screenFadeInMillis, delayMillis = screenFadeOutMillis)) },
-                        popExitTransition = { fadeOut(tween(screenFadeOutMillis)) },
-                        predictivePopEnterTransition = { fadeIn(tween(screenFadeInMillis)) },
-                        predictivePopExitTransition = { fadeOut(tween(screenFadeOutMillis)) },
+                        enterTransition = {
+                            if (lightweight) EnterTransition.None
+                            else fadeIn(tween(screenFadeInMillis, delayMillis = screenFadeOutMillis))
+                        },
+                        exitTransition = { if (lightweight) ExitTransition.None else fadeOut(tween(screenFadeOutMillis)) },
+                        predictivePopEnterTransition = {
+                            if (lightweight) EnterTransition.None else fadeIn(tween(screenFadeInMillis))
+                        },
+                        predictivePopExitTransition = {
+                            if (lightweight) ExitTransition.None else fadeOut(tween(screenFadeOutMillis))
+                        },
                         modifier = Modifier.fillMaxSize()
-                            .hazeSource(chromeBackdrop)
+                            .then(if (lightweight) Modifier else Modifier.hazeSource(chromeBackdrop))
                             .background(MaterialTheme.colorScheme.background),
                     ) {
                         composable(AppRoute.REGIONS) {

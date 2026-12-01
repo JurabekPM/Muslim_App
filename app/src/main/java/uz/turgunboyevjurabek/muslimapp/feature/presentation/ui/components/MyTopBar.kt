@@ -76,6 +76,7 @@ import uz.turgunboyevjurabek.muslimapp.feature.domain.model.Regions
 import uz.turgunboyevjurabek.muslimapp.feature.domain.model.localizedBaseName
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.animation.screenFadeInMillis
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.animation.screenFadeOutMillis
+import uz.turgunboyevjurabek.muslimapp.feature.presentation.theme.LocalLightweightRendering
 
 private val glassFadeOverlap = 32.dp
 private val glassFadeAboveEdge = 36.dp
@@ -133,6 +134,27 @@ fun MyTopBar(
 @Composable
 internal fun AppBarGlassBackground(modifier: Modifier, backdrop: HazeState) {
     val glassColor = MaterialTheme.colorScheme.surface
+    val extended = modifier.layout { measurable, constraints ->
+        // Extend the background beyond the header without changing its measured height.
+        val height = constraints.maxHeight + glassFadeOverlap.roundToPx()
+        val layer = measurable.measure(constraints.copy(minHeight = height, maxHeight = height))
+        layout(constraints.maxWidth, constraints.maxHeight) { layer.place(0, 0) }
+    }
+    if (LocalLightweightRendering.current) {
+        Box(extended.drawWithCache {
+            val fadeStart = (size.height - (glassFadeAboveEdge + glassFadeOverlap).toPx()).coerceAtLeast(0f)
+            val fade = Brush.verticalGradient(
+                0f to glassColor,
+                0.36f to glassColor.copy(alpha = 0.82f),
+                0.72f to glassColor.copy(alpha = 0.18f),
+                1f to Color.Transparent,
+                startY = fadeStart,
+                endY = size.height,
+            )
+            onDrawBehind { drawRect(fade) }
+        })
+        return
+    }
     val darkGlass = glassColor.luminance() < 0.35f
     val input = remember(backdrop) { HazeInput.Sources(backdrop) }
     val glass = remember(glassColor, darkGlass) {
@@ -153,15 +175,7 @@ internal fun AppBarGlassBackground(modifier: Modifier, backdrop: HazeState) {
     }
 
     Box(
-        modifier
-            .layout { measurable, constraints ->
-                // Extend the glass over the content without adding to the AppBar height.
-                val glassHeight = constraints.maxHeight + glassFadeOverlap.roundToPx()
-                val layer = measurable.measure(constraints.copy(minHeight = glassHeight, maxHeight = glassHeight))
-                layout(constraints.maxWidth, constraints.maxHeight) {
-                    layer.place(0, 0)
-                }
-            }
+        extended
             .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
             .drawWithCache {
                 val fadeStart = (size.height - (glassFadeAboveEdge + glassFadeOverlap).toPx())
