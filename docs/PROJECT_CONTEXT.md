@@ -54,6 +54,7 @@ Muslim App O‘zbekiston uchun namoz vaqtlari, tasbeh va Qibla funksiyalarini be
 - Yakuniy APK’da emulyatordagi 8 ta qurilma testi o‘tdi. Ularda internetsiz qayta ochilgan kunlik, haftalik va oylik jadvallar hamda 7 ta Tasbix ssenariysi tekshirildi. Emulyator sinovdan keyin yopildi.
 - 7 va 30 kunlikka o‘tishda BottomNav tanlangan tabni navigatsiya tasdiqlanguncha ushlab turadi. Jadvalning birinchi chizilishi indikator harakati boshlanganidan keyin bajariladi. Tez bosishlarda oxirgi tanlov ustun keladi. Kalendardagi sana raqamlari va haftalikdagi o‘zgarmas sana sarlavhalari oddiy matn, kam resursli rejimda yuklanish kartalari tinch fon bilan chiziladi.
 - BottomNav tuzatishi bilan APK Samsung SM-S916N’ga o‘rnatildi. Oq va qora mavzuda Asosiydan 30 kunlikka sudrash, Tasbixga va undan 7 kunlikka bosib o‘tish tekshirildi. Telefonning avvalgi mavzusi tiklandi. Debug va test APK’lari yig‘ildi, 45 ta unit test va `lintRelease` (0 xato, 5 ogohlantirish) o‘tdi.
+- 3 GB emulyatorda PR #33 ning avvalgi va yangi APK’lari solishtirildi. 12 ta bo‘lim o‘tishi uch martadan takrorlandi. Kechikkan kadrlar mediani 47 dan 26 ga, p95 kadr vaqti mediani 150 ms dan 61 ms ga tushdi. Tez bosishda oxirgi tab ochilishi va namoz jadvallarining internetsiz tiklanishi bo‘yicha ikkita qurilma testi o‘tdi. Emulyator yopildi.
 
 ### Yaqin masjidlar
 
