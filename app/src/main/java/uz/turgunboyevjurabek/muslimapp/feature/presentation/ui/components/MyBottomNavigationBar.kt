@@ -18,12 +18,14 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithCache
@@ -48,6 +50,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
+import androidx.navigation.NavBackStackEntry
 import dev.chrisbanes.haze.HazeInput
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.glass.GlassStyle
@@ -71,6 +74,8 @@ private val dockShape = RoundedCornerShape(30.dp)
 private val dockFollowSpring = spring(dampingRatio = 1f, stiffness = 1800f, visibilityThreshold = 0.002f)
 private val dockSettleSpring = spring(dampingRatio = 0.74f, stiffness = 430f, visibilityThreshold = 0.002f)
 
+private data class DockSelection(val index: Int, val from: NavBackStackEntry?)
+
 internal fun titleForRoute(route: String?): Int = when (route) {
     AppRoute.QIBLA -> R.string.qibla
     AppRoute.HOME, null -> R.string.prayer_times
@@ -92,7 +97,9 @@ fun MyBottomNavigationBar(
     val pressedTabs = interactionSources.map { it.collectIsPressedAsState().value }
     val selectedIndex = items.indexOfFirst { it.route == route }
     val pressedIndex = pressedTabs.indexOfFirst { it }
-    val previewIndex = if (pressedIndex >= 0) pressedIndex else selectedIndex
+    val selectionRequest = remember { mutableStateOf<DockSelection?>(null) }
+    val pending = selectionRequest.value
+    val previewIndex = if (pressedIndex >= 0) pressedIndex else pending?.index ?: selectedIndex
     val dragPosition = remember { mutableStateOf<Float?>(null) }
     val dragging by remember { derivedStateOf { dragPosition.value != null } }
     val position = animateDockPosition(dragPosition, previewIndex)
@@ -120,6 +127,28 @@ fun MyBottomNavigationBar(
                 popUpTo(AppRoute.HOME)
                 launchSingleTop = true
             }
+        }
+    }
+    fun requestTab(index: Int) {
+        selectionRequest.value = DockSelection(index, navController.currentBackStackEntry)
+    }
+    LaunchedEffect(pending, entry) {
+        val request = pending ?: return@LaunchedEffect
+        if (entry !== request.from) {
+            if (entry === navController.currentBackStackEntry) selectionRequest.value = null
+            return@LaunchedEffect
+        }
+        val destination = items[request.index].route
+        if (destination != request.from?.destination?.route &&
+            (destination == AppRoute.WEEKLY || destination == AppRoute.MONTHLY)
+        ) {
+            // Let the indicator draw before building the schedule screen on the UI thread.
+            withFrameNanos {}
+            withFrameNanos {}
+        }
+        if (selectionRequest.value == request && navController.currentBackStackEntry === request.from) {
+            openTab(request.index)
+            if (navController.currentBackStackEntry === request.from) selectionRequest.value = null
         }
     }
     val indicatorOpacity = animateFloatAsState(
@@ -222,7 +251,7 @@ fun MyBottomNavigationBar(
                                 onDragStart = { dragPosition.value = tabAt(it.x) },
                                 onDragCancel = { dragPosition.value = null },
                                 onDragEnd = {
-                                    dragPosition.value?.roundToInt()?.let(::openTab)
+                                    dragPosition.value?.roundToInt()?.let(::requestTab)
                                     dragPosition.value = null
                                 },
                             ) { change, _ ->
@@ -242,7 +271,7 @@ fun MyBottomNavigationBar(
                             dragStretch = dragStretch,
                             interaction = interactionSources[index],
                             pressScale = pressScales[index],
-                            onClick = { openTab(index) },
+                            onClick = { requestTab(index) },
                         )
                     }
                 }

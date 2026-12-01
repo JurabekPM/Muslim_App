@@ -30,7 +30,6 @@ import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.shimme
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 
-import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.animation.AnimatedValueText
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.expandVertically
@@ -140,8 +139,8 @@ private fun WeekDayCard(day: BirhaftalikItem, expanded: Boolean, onClick: () -> 
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Column(Modifier.weight(1f)) {
-                        AnimatedValueText(scheduleDate(day.date), style = MaterialTheme.typography.titleMedium)
-                        AnimatedValueText(scheduleWeekday(day.date), style = MaterialTheme.typography.bodySmall)
+                        Text(scheduleDate(day.date), style = MaterialTheme.typography.titleMedium)
+                        Text(scheduleWeekday(day.date), style = MaterialTheme.typography.bodySmall)
                     }
                     Icon(
                         painter = painterResource(R.drawable.ic_chevron_down),

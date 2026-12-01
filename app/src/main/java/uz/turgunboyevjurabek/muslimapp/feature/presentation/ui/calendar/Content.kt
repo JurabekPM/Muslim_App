@@ -1,6 +1,5 @@
 package uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.calendar
 
-import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.animation.AnimatedValueText
 import androidx.compose.foundation.border
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -11,6 +10,7 @@ import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.pressS
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.rememberPressScale
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -22,8 +22,9 @@ import uz.turgunboyevjurabek.muslimapp.feature.presentation.state.calendar.Calen
 @Composable
 fun Content(dates: List<CalendarUiState.Date>, onDateClickListener: (CalendarUiState.Date) -> Unit) {
     val colors = MaterialTheme.colorScheme
+    val weeks = remember(dates) { dates.chunked(7) }
     Column {
-        dates.chunked(7).forEach { week ->
+        weeks.forEach { week ->
             Row {
                 repeat(7) { index ->
                     val date = week.getOrNull(index)
@@ -55,7 +56,7 @@ fun Content(dates: List<CalendarUiState.Date>, onDateClickListener: (CalendarUiS
                                     ),
                                     contentAlignment = Alignment.Center,
                                 ) {
-                                    AnimatedValueText(
+                                    Text(
                                         date.dayOfMonth,
                                         style = MaterialTheme.typography.bodyMedium,
                                         color = if (date.isSelected) colors.onPrimary else colors.onSurface,

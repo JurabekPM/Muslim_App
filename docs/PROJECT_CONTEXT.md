@@ -52,6 +52,8 @@ Muslim App O‘zbekiston uchun namoz vaqtlari, tasbeh va Qibla funksiyalarini be
 - Samsung SM-S916N’ga APK o‘rnatildi. Oq va qora mavzuda Asosiydan 30 Kunlikka sudrash va bevosita Tasbex hamda 7 Kunlikka o‘tish tekshirildi. Sinov yakunida avvalgi mavzu tiklandi.
 - Bir xil 3 GB Android emulyatori va 720 × 1600 o‘lchamida `gfxinfo` bilan amaldagi master va yakuniy APK taqqoslandi. Tinch Asosiy ekran 4 soniyada 237 kadr o‘rniga 0 ta kadr chizdi. Kadr vaqtining 95-persentili 7 Kunlikni surishda 34 ms dan 19 ms ga, sakkizta Tasbix bosishida 48 ms dan 22 ms ga tushdi. Bo‘limlarni tez almashtirishda yakuniy 95-persentil 101 ms bo‘ldi. Bu bitta emulyator o‘lchovi. Kuchsizroq jismoniy telefonda qayta tekshirish kerak.
 - Yakuniy APK’da emulyatordagi 8 ta qurilma testi o‘tdi. Ularda internetsiz qayta ochilgan kunlik, haftalik va oylik jadvallar hamda 7 ta Tasbix ssenariysi tekshirildi. Emulyator sinovdan keyin yopildi.
+- 7 va 30 kunlikka o‘tishda BottomNav tanlangan tabni navigatsiya tasdiqlanguncha ushlab turadi. Jadvalning birinchi chizilishi indikator harakati boshlanganidan keyin bajariladi. Tez bosishlarda oxirgi tanlov ustun keladi. Kalendardagi sana raqamlari va haftalikdagi o‘zgarmas sana sarlavhalari oddiy matn, kam resursli rejimda yuklanish kartalari tinch fon bilan chiziladi.
+- BottomNav tuzatishi bilan APK Samsung SM-S916N’ga o‘rnatildi. Oq va qora mavzuda Asosiydan 30 kunlikka sudrash, Tasbixga va undan 7 kunlikka bosib o‘tish tekshirildi. Telefonning avvalgi mavzusi tiklandi. Debug va test APK’lari yig‘ildi, 45 ta unit test va `lintRelease` (0 xato, 5 ogohlantirish) o‘tdi.
 
 ### Yaqin masjidlar
 
