@@ -1,5 +1,6 @@
 package uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
@@ -25,6 +26,7 @@ import dev.chrisbanes.haze.HazePerformanceMode
 import dev.chrisbanes.haze.glass.GlassStyle
 import dev.chrisbanes.haze.glass.OpticalSizeValue
 import dev.chrisbanes.haze.glass.hazeGlass
+import uz.turgunboyevjurabek.muslimapp.feature.presentation.theme.LocalLightweightRendering
 
 @Immutable
 internal data class MosqueGlass(
@@ -41,6 +43,7 @@ internal fun MosqueGlassPill(
     highlightAtEnd: Boolean = false,
     content: @Composable BoxScope.() -> Unit,
 ) {
+    val lightweight = LocalLightweightRendering.current
     val colors = MaterialTheme.colorScheme
     val fill = if (glass.darkTheme) colors.surfaceContainerHigh else colors.surface
     val style = remember(fill, glass.darkTheme) {
@@ -113,10 +116,13 @@ internal fun MosqueGlassPill(
                         if (press > 0f) drawRect(pressSheen, alpha = press)
                     }
                 }
-                .hazeGlass(
-                    input = glass.input,
-                    style = style,
-                    performanceMode = HazePerformanceMode.Performance,
+                .then(
+                    if (lightweight) Modifier.background(fill.copy(alpha = 0.94f))
+                    else Modifier.hazeGlass(
+                        input = glass.input,
+                        style = style,
+                        performanceMode = HazePerformanceMode.Performance,
+                    ),
                 ),
         )
         Box(Modifier.matchParentSize().clip(CircleShape), content = content)

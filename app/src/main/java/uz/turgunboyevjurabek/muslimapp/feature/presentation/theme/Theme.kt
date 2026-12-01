@@ -11,7 +11,9 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
 
@@ -77,6 +79,8 @@ private val LightColorScheme = lightColorScheme(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MuslimAppTheme(darkTheme: Boolean = isSystemInDarkTheme(), content: @Composable () -> Unit) {
+    val context = LocalContext.current.applicationContext
+    val lightweight = remember(context) { context.prefersLightweightRendering() }
     val view = LocalView.current
     if (!view.isInEditMode) {
         SideEffect {
@@ -91,6 +95,12 @@ fun MuslimAppTheme(darkTheme: Boolean = isSystemInDarkTheme(), content: @Composa
     MaterialTheme(
         colorScheme = if (darkTheme) DarkColorScheme else LightColorScheme,
         typography = Typography,
-        content = { CompositionLocalProvider(LocalRippleConfiguration provides null, content = content) },
+        content = {
+            CompositionLocalProvider(
+                LocalRippleConfiguration provides null,
+                LocalLightweightRendering provides lightweight,
+                content = content,
+            )
+        },
     )
 }

@@ -42,6 +42,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.dropShadow
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
@@ -70,6 +71,7 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.filterIsInstance
 import uz.turgunboyevjurabek.muslimapp.R
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.state.preferences.CounterViewModel
+import uz.turgunboyevjurabek.muslimapp.feature.presentation.theme.LocalLightweightRendering
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.animation.AnimatedCounter
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.animation.CounterTapCadence
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.PressIconButton
@@ -323,22 +325,26 @@ private fun ShapeCount(
     val pressLight = rememberTasbexPressLight(interactionSource)
     val onTap = rememberUpdatedState(onClick)
     val progress = remember { Animatable(0f) }
-    LaunchedEffect(interactionSource) {
-        interactionSource.interactions.filterIsInstance<PressInteraction>().collectLatest { press ->
-            when (press) {
-                is PressInteraction.Press -> progress.animateTo(1f, tween(95))
-                is PressInteraction.Release -> {
-                    // Even a tap that ends before the first frame reaches the circle.
-                    if (progress.value < 1f) progress.animateTo(1f, tween(65))
-                    progress.animateTo(0f, tween(180))
+    val lightweight = LocalLightweightRendering.current
+    if (!lightweight) {
+        LaunchedEffect(interactionSource) {
+            interactionSource.interactions.filterIsInstance<PressInteraction>().collectLatest { press ->
+                when (press) {
+                    is PressInteraction.Press -> progress.animateTo(1f, tween(95))
+                    is PressInteraction.Release -> {
+                        // Even a tap that ends before the first frame reaches the circle.
+                        if (progress.value < 1f) progress.animateTo(1f, tween(65))
+                        progress.animateTo(0f, tween(180))
+                    }
+                    is PressInteraction.Cancel -> progress.animateTo(0f, tween(160))
                 }
-                is PressInteraction.Cancel -> progress.animateTo(0f, tween(160))
             }
         }
     }
     val colors = MaterialTheme.colorScheme
     val dark = colors.background.luminance() < 0.3f
-    val shape = MorphPolygonShape(morph, progress.value)
+    val morphProgress = progress.value
+    val shape = remember(morph, morphProgress) { MorphPolygonShape(morph, morphProgress) }
     val pressScale = rememberPressScale(interactionSource)
     val pressure by remember(pressScale) {
         derivedStateOf { ((1f - pressScale.value) / 0.06f).coerceIn(0f, 1f) }
@@ -353,6 +359,21 @@ private fun ShapeCount(
         Modifier
     } else {
         Modifier.tasbexOutlineProgress(shape, fraction, dark, gold, pressLight)
+    }
+    val shadow = if (lightweight) {
+        Modifier.shadow(8.dp, shape, clip = false)
+    } else {
+        Modifier.dropShadow(shape) {
+            color = shadowColor
+            radius = (if (hasOutline) 18.dp - 6.dp * pressure else 18.dp).toPx()
+            offset = Offset(0f, (9.dp - 6.dp * pressure).toPx())
+            alpha = ambientOpacity * (1f - 0.38f * pressure)
+        }.dropShadow(shape) {
+            color = shadowColor
+            radius = (if (hasOutline) 6.dp - 2.dp * pressure else 6.dp).toPx()
+            offset = Offset(0f, (4.dp - 3.dp * pressure).toPx())
+            alpha = contactOpacity
+        }
     }
     Box(
         modifier = Modifier
@@ -375,19 +396,8 @@ private fun ShapeCount(
             modifier = Modifier
                 .size(shapeSize)
                 .pressScale(pressScale)
-                .dropShadow(shape) {
-                    color = shadowColor
-                    radius = (if (hasOutline) 18.dp - 6.dp * pressure else 18.dp).toPx()
-                    offset = Offset(0f, (9.dp - 6.dp * pressure).toPx())
-                    alpha = ambientOpacity * (1f - 0.38f * pressure)
-                }
-                .dropShadow(shape) {
-                    color = shadowColor
-                    radius = (if (hasOutline) 6.dp - 2.dp * pressure else 6.dp).toPx()
-                    offset = Offset(0f, (4.dp - 3.dp * pressure).toPx())
-                    alpha = contactOpacity
-                }
-                .tasbexTouchRimLight(shape, dark, pressLight)
+                .then(shadow)
+                .tasbexTouchRimLight(shape, dark, pressLight, lightweight)
                 .clip(shape)
                 .background(colors.surfaceColorAtElevation(10.dp))
                 .then(progressOutline),

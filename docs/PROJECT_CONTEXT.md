@@ -1,6 +1,6 @@
 # Muslim App davom ettirish qaydi
 
-Oxirgi yangilanish 2026-11-24. Ushbu qayd foydalanuvchining suhbatdagi qarorlari va tekshirilgan kod holati asosida tuzildi. Keyingi ish tugagach qaydni yangilash uchun ildizdagi `AGENTS.md` ko‘rsatmalarini o‘qing.
+Oxirgi yangilanish 2026-12-01. Ushbu qayd foydalanuvchining suhbatdagi qarorlari va tekshirilgan kod holati asosida tuzildi. Keyingi ish tugagach qaydni yangilash uchun ildizdagi `AGENTS.md` ko‘rsatmalarini o‘qing.
 
 ## Qanday davom ettirish kerak
 
@@ -43,6 +43,15 @@ Muslim App O‘zbekiston uchun namoz vaqtlari, tasbeh va Qibla funksiyalarini be
 - Murakkab yangi dizaynlarni avval maketda ko‘rsatish odati bor. Maket tanlanmagan bo‘lsa kodga qo‘llamang.
 
 ## Hozir amalda bor funksiyalar
+
+### Kam resursli qurilmalardagi unumdorlik
+
+- 2026-12-01 dagi video AppBar’ning eski versiyasidan ekanini foydalanuvchi tasdiqladi. Unda Asosiy, 7 va 30 kunlik ekranlar o‘rtasida almashish, jadvalni surish va Tasbix ishlatilgan. Taqqoslash uchun amaldagi `master` APK’si olindi.
+- Android 13 dan oldingi, `isLowRamDevice` sifatida belgilangan yoki tizim ko‘rsatgan jismoniy xotirasi 4 GiB dan kam qurilmada ilova yengil chizish usulini avtomatik tanlaydi. AppBar yumshoq gradient bilan, BottomNav va masjidlar qidiruvi yarim shaffof fon bilan chiziladi. To‘liq ekranlar darhol almashadi. Sunset ranglari va progress saqlanadi, uchqunlar tinch turadi. Tasbix bitta soya bilan chiziladi, tugma shakli har kadrda qayta hisoblanmaydi. Bosilganda siqilish va oltin yaltirash ishlaydi. Sanoq raqami joyiga tushgach, tepa-past so‘nish qatlami o‘chadi.
+- Debug va test APK’lari yig‘ildi. 45 ta unit test va `lintRelease` o‘tdi, lint natijasi 0 xato va mavjud 5 ogohlantirish.
+- Samsung SM-S916N’ga APK o‘rnatildi. Oq va qora mavzuda Asosiydan 30 Kunlikka sudrash va bevosita Tasbex hamda 7 Kunlikka o‘tish tekshirildi. Sinov yakunida avvalgi mavzu tiklandi.
+- Bir xil 3 GB Android emulyatori va 720 × 1600 o‘lchamida `gfxinfo` bilan amaldagi master va yakuniy APK taqqoslandi. Tinch Asosiy ekran 4 soniyada 237 kadr o‘rniga 0 ta kadr chizdi. Kadr vaqtining 95-persentili 7 Kunlikni surishda 34 ms dan 19 ms ga, sakkizta Tasbix bosishida 48 ms dan 22 ms ga tushdi. Bo‘limlarni tez almashtirishda yakuniy 95-persentil 101 ms bo‘ldi. Bu bitta emulyator o‘lchovi. Kuchsizroq jismoniy telefonda qayta tekshirish kerak.
+- Yakuniy APK’da emulyatordagi 8 ta qurilma testi o‘tdi. Ularda internetsiz qayta ochilgan kunlik, haftalik va oylik jadvallar hamda 7 ta Tasbix ssenariysi tekshirildi. Emulyator sinovdan keyin yopildi.
 
 ### Yaqin masjidlar
 

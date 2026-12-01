@@ -5,6 +5,7 @@ import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.core.spring
+import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -57,6 +58,7 @@ import kotlin.math.roundToInt
 import uz.turgunboyevjurabek.muslimapp.R
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.navigation.AppRoute
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.navigation.BottomNavigationItem
+import uz.turgunboyevjurabek.muslimapp.feature.presentation.theme.LocalLightweightRendering
 
 private val dockItems = listOf(
     BottomNavigationItem(R.string.home, R.drawable.ic_nav_home, R.drawable.ic_nav_home_filled, AppRoute.HOME),
@@ -129,6 +131,7 @@ fun MyBottomNavigationBar(
     val dockInput = remember(backdrop) { HazeInput.Sources(backdrop) }
     val dockFill = colors.surfaceContainerHigh
     val darkDock = dockFill.luminance() < 0.35f
+    val lightweight = LocalLightweightRendering.current
     val dockRim = remember(darkDock, colors.outline) {
         Brush.verticalGradient(
             listOf(
@@ -166,11 +169,16 @@ fun MyBottomNavigationBar(
                     .shadow(3.dp, dockShape, clip = false)
                     .clip(dockShape)
                     .border(0.75.dp, dockRim, dockShape)
-                    .drawWithContent {
-                        drawContent()
-                        if (darkDock) drawRect(colors.surfaceContainerLow.copy(alpha = 0.82f))
-                    }
-                    .hazeGlass(input = dockInput, style = dockGlass),
+                    .then(
+                        if (lightweight) {
+                            Modifier.background(dockFill.copy(alpha = 0.96f))
+                        } else {
+                            Modifier.drawWithContent {
+                                drawContent()
+                                if (darkDock) drawRect(colors.surfaceContainerLow.copy(alpha = 0.82f))
+                            }.hazeGlass(input = dockInput, style = dockGlass)
+                        },
+                    ),
             )
             BoxWithConstraints(modifier = Modifier.padding(4.dp)) {
                 val spacing = 3.dp
