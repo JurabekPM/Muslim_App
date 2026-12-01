@@ -7,6 +7,7 @@ import androidx.compose.material3.HorizontalDivider
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.state.calendar.CalendarUiState
@@ -19,6 +20,7 @@ fun CalendarWidget(
     dates: List<CalendarUiState.Date>,
     onPreviousMonthButtonClicked: (YearMonth) -> Unit,
     onNextMonthButtonClicked: (YearMonth) -> Unit,
+    dayHeight: Dp = 29.dp,
     onDateClickListener: (CalendarUiState.Date) -> Unit,
 ) {
     Column(
@@ -44,6 +46,7 @@ fun CalendarWidget(
 
         Content(
             dates = dates,
+            dayHeight = dayHeight,
             onDateClickListener = onDateClickListener
         )
     }

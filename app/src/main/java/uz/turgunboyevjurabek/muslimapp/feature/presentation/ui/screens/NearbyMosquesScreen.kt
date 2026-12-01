@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -84,6 +85,7 @@ import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.Mosque
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.MosqueDetailSheet
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.MosqueDirectionsDialog
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.AppBarGlassBackground
+import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.MaxListWidth
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.MosqueGlass
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.MosqueOverlayHeader
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.MosqueSearchDock
@@ -261,9 +263,9 @@ internal fun NearbyMosquesScreen(
     MosqueChromeLayout(
         modifier = Modifier.fillMaxSize().navigationBarsPadding(),
         header = {
-            Box(Modifier.fillMaxWidth()) {
+            Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
                 AppBarGlassBackground(Modifier.matchParentSize(), backdrop)
-                Column(Modifier.fillMaxWidth().statusBarsPadding()) {
+                Column(Modifier.widthIn(max = MaxListWidth).fillMaxWidth().statusBarsPadding()) {
                     AnimatedVisibility(visible = !compactHeader) {
                         TopAppBar(
                             windowInsets = WindowInsets(0, 0, 0, 0),
@@ -339,7 +341,10 @@ internal fun NearbyMosquesScreen(
                         stringResource(R.string.mosque_catalog_error), modifier = belowHeader, retry = onRetry,
                     )
                     focusedMosque != null -> {
-                        Column(Modifier.fillMaxSize().then(belowHeader)) {
+                        Column(
+                            Modifier.fillMaxSize().then(belowHeader),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                        ) {
                             if (canLoadMap) {
                                 Box(Modifier.weight(1f).fillMaxWidth()) {
                                     key(focusedMosque.id) {
@@ -359,7 +364,7 @@ internal fun NearbyMosquesScreen(
                                 focusedMosque, distances[focusedMosque.id], languageKey, distanceFormat,
                                 onDirections = { openDirections(focusedMosque.coordinates) },
                                 onDetails = { detailId = focusedMosque.id },
-                                modifier = Modifier.padding(16.dp),
+                                modifier = Modifier.widthIn(max = MaxListWidth).padding(16.dp),
                             )
                         }
                     }
@@ -399,7 +404,8 @@ internal fun NearbyMosquesScreen(
                         MosqueStatus(stringResource(R.string.mosque_catalog_loading), loading = true, modifier = belowHeader)
                     else -> {
                         LazyColumn(
-                            modifier = Modifier.fillMaxSize().testTag("mosque-browse-list"),
+                            modifier = Modifier.align(Alignment.TopCenter).widthIn(max = MaxListWidth)
+                                .fillMaxSize().testTag("mosque-browse-list"),
                             state = activeList,
                             contentPadding = PaddingValues(
                                 start = 16.dp, top = headerHeight + 12.dp, end = 16.dp, bottom = mosqueSwitcherSpace,

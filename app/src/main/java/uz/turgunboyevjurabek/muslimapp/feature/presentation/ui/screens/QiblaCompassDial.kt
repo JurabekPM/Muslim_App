@@ -32,6 +32,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import uz.turgunboyevjurabek.muslimapp.R
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.state.qibla.QiblaState
@@ -40,7 +41,7 @@ import kotlin.math.cos
 import kotlin.math.sin
 
 @Composable
-internal fun QiblaCompassDial(state: State<QiblaState>, facingQibla: Boolean) {
+internal fun QiblaCompassDial(state: State<QiblaState>, facingQibla: Boolean, maxWidth: Dp) {
     val colors = MaterialTheme.colorScheme
     val kaaba = painterResource(R.drawable.ic_qibla_kaaba)
     val alignment = animateFloatAsState(
@@ -66,7 +67,7 @@ internal fun QiblaCompassDial(state: State<QiblaState>, facingQibla: Boolean) {
     val compassDescription = stringResource(R.string.qibla_compass)
 
     Box(
-        Modifier.widthIn(max = 360.dp).fillMaxWidth().aspectRatio(1f)
+        Modifier.widthIn(max = maxWidth).fillMaxWidth().aspectRatio(1f)
             .semantics { contentDescription = compassDescription }
             .drawWithCache {
                 val center = Offset(size.width / 2f, size.height / 2f)

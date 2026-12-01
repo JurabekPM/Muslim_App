@@ -24,6 +24,7 @@ import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.KeyboardArrowDown
@@ -96,12 +97,16 @@ fun MyTopBar(
     val colors = MaterialTheme.colorScheme
     val darkGlass = colors.surface.luminance() < 0.35f
 
-    Box(modifier.fillMaxWidth().zIndex(1f)) {
+    Box(modifier.fillMaxWidth().zIndex(1f), contentAlignment = Alignment.TopCenter) {
         AppBarGlassBackground(Modifier.matchParentSize(), backdrop)
 
         TopAppBar(
+            modifier = Modifier
+                .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal))
+                .widthIn(max = MaxPageWidth)
+                .fillMaxWidth(),
             expandedHeight = 58.dp,
-            windowInsets = WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal),
+            windowInsets = WindowInsets(0, 0, 0, 0),
             colors = TopAppBarDefaults.topAppBarColors(
                 containerColor = Color.Transparent,
                 scrolledContainerColor = Color.Transparent,

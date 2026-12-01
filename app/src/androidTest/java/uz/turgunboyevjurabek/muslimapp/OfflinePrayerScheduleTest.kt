@@ -9,6 +9,7 @@ import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasScrollToIndexAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToIndex
@@ -23,6 +24,7 @@ import kotlinx.coroutines.withTimeout
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Assume.assumeTrue
 import org.junit.Before
 import org.junit.Rule
@@ -66,6 +68,8 @@ class OfflinePrayerScheduleTest {
     private val weeklyTimes = sampleTimes(41)
     private val lastWeeklyTimes = sampleTimes(42)
     private val monthlyTimes = sampleTimes(51)
+    private val otherMonthlyTimes = sampleTimes(52)
+    private val otherMonthlyDay get() = if (today.dayOfMonth == 1) 2 else 1
 
     @Before
     fun requireDisposableTestRun() {
@@ -100,6 +104,7 @@ class OfflinePrayerScheduleTest {
         ActivityScenario.launch(MainActivity::class.java).use {
             assertVisible(hasText(savedScheduleLabel, substring = true))
             val inDailySchedule = hasAnyAncestor(hasContentDescription(localized.getString(R.string.prayer_schedule)))
+            assertPaneOrder(hasText(savedScheduleLabel, substring = true), hasText(dailyTimes.last()) and inDailySchedule)
             for (time in dailyTimes) assertVisible(hasText(time) and inDailySchedule)
 
             tapTab(localized.getString(R.string.weekly))
@@ -114,8 +119,30 @@ class OfflinePrayerScheduleTest {
 
             tapTab(localized.getString(R.string.monthly))
             assertVisible(hasText(savedScheduleLabel, substring = true))
+            val otherDay = hasText(otherMonthlyDay.toString()) and hasClickAction()
+            assertPaneOrder(otherDay, hasText(monthlyTimes.last()))
             for (time in monthlyTimes) assertVisible(hasText(time))
+            compose.onNode(otherDay).performScrollTo().performSemanticsAction(SemanticsActions.OnClick).assertIsSelected()
+            for (time in otherMonthlyTimes) assertVisible(hasText(time))
             assertNull("The device must stay offline throughout verification", network?.activeNetwork)
+        }
+    }
+
+    private fun assertPaneOrder(first: SemanticsMatcher, second: SemanticsMatcher) {
+        val layout = InstrumentationRegistry.getArguments().getString("offlineScheduleLayout") ?: return
+        compose.waitUntil(10_000) { compose.onAllNodes(second).fetchSemanticsNodes().size == 1 }
+        val start = compose.onNode(first).fetchSemanticsNode()
+        val end = compose.onNode(second).fetchSemanticsNode()
+        when (layout) {
+            "expanded" -> assertTrue(
+                "The two schedule panes must be side by side",
+                start.positionInRoot.x + start.size.width <= end.positionInRoot.x,
+            )
+            "stacked" -> assertTrue(
+                "The second schedule pane must follow the first vertically",
+                start.positionInRoot.y + start.size.height <= end.positionInRoot.y,
+            )
+            else -> error("Unexpected offlineScheduleLayout: $layout")
         }
     }
 
@@ -151,7 +178,8 @@ class OfflinePrayerScheduleTest {
                     entry(today.plusDays(index.toLong()), times)
                 })
                 month.toString() -> table(List(month.lengthOfMonth()) { index ->
-                    entry(month.atDay(index + 1), monthlyTimes)
+                    val day = index + 1
+                    entry(month.atDay(day), if (day == otherMonthlyDay) otherMonthlyTimes else monthlyTimes)
                 })
                 else -> error("Unexpected fixture period $period")
             }

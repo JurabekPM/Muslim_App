@@ -1,0 +1,71 @@
+package uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components
+
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+
+internal val ExpandedWindowWidth = 840.dp
+internal val CompactWindowHeight = 480.dp
+internal val MaxPageWidth = 1120.dp
+internal val MaxListWidth = 760.dp
+
+@Composable
+internal fun CenteredContent(maxWidth: Dp, content: @Composable () -> Unit) {
+    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
+        Box(Modifier.widthIn(max = maxWidth).fillMaxSize()) { content() }
+    }
+}
+
+@Composable
+internal fun AdaptiveSchedulePage(
+    padding: PaddingValues,
+    spacing: Dp,
+    content: @Composable ColumnScope.(sideBySide: Boolean) -> Unit,
+) {
+    val scrollState = rememberScrollState()
+    BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
+        val sideBySide = maxWidth >= ExpandedWindowWidth && maxHeight >= CompactWindowHeight
+        Column(
+            modifier = Modifier.widthIn(max = if (sideBySide) MaxPageWidth else MaxListWidth)
+                .fillMaxSize().verticalScroll(scrollState).padding(padding),
+            verticalArrangement = Arrangement.spacedBy(spacing),
+        ) {
+            content(sideBySide)
+        }
+    }
+}
+
+@Composable
+internal fun AdaptivePanes(
+    sideBySide: Boolean,
+    stackedSpacing: Dp,
+    first: @Composable () -> Unit,
+    second: @Composable () -> Unit,
+) {
+    if (sideBySide) {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(24.dp)) {
+            Box(Modifier.weight(1f)) { first() }
+            Box(Modifier.weight(1f)) { second() }
+        }
+    } else {
+        Column(verticalArrangement = Arrangement.spacedBy(stackedSpacing)) {
+            first()
+            second()
+        }
+    }
+}
