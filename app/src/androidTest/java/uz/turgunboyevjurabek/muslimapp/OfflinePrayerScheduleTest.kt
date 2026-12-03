@@ -104,7 +104,13 @@ class OfflinePrayerScheduleTest {
         ActivityScenario.launch(MainActivity::class.java).use {
             assertVisible(hasText(savedScheduleLabel, substring = true))
             val inDailySchedule = hasAnyAncestor(hasContentDescription(localized.getString(R.string.prayer_schedule)))
-            assertPaneOrder(hasText(savedScheduleLabel, substring = true), hasText(dailyTimes.last()) and inDailySchedule)
+            val lastPrayer = hasText(dailyTimes.last()) and inDailySchedule
+            assertPaneOrder(hasText(savedScheduleLabel, substring = true), lastPrayer)
+            val qiblaShortcut = hasText(localized.getString(R.string.qibla)) and hasClickAction()
+            when (InstrumentationRegistry.getArguments().getString("offlineScheduleLayout")) {
+                "expanded" -> assertPaneOrder(qiblaShortcut, lastPrayer)
+                "stacked" -> assertPaneOrder(lastPrayer, qiblaShortcut)
+            }
             for (time in dailyTimes) assertVisible(hasText(time) and inDailySchedule)
 
             tapTab(localized.getString(R.string.weekly))

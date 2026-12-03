@@ -61,6 +61,7 @@ internal fun PrayerLocationDate(region: String?, date: String?) {
 internal fun PrayerTimeline(
     slots: List<Pair<String, String?>>,
     currentIndex: Int,
+    verticalArrangement: Arrangement.Vertical = Arrangement.Top,
 ) {
     val colors = MaterialTheme.colorScheme
     val scheduleDescription = stringResource(R.string.prayer_schedule)
@@ -86,6 +87,7 @@ internal fun PrayerTimeline(
                     }
                 }
             },
+        verticalArrangement = verticalArrangement,
     ) {
         slots.forEachIndexed { index, (name, time) ->
             key(name) {

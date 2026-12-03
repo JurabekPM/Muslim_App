@@ -64,6 +64,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
+import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.ExpandedWindowWidth
 import androidx.graphics.shapes.CornerRounding
 import androidx.graphics.shapes.Morph
 import androidx.graphics.shapes.RoundedPolygon
@@ -123,7 +124,7 @@ fun TasbexScreen(viewModel: CounterViewModel) {
     }
     BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
         val compact = maxHeight < 620.dp
-        val sideBySide = maxWidth >= 600.dp && maxHeight < 620.dp
+        val sideBySide = maxWidth >= ExpandedWindowWidth || (maxWidth >= 600.dp && compact)
         val shortLandscape = sideBySide && maxHeight < 240.dp
         val scrollState = rememberScrollState()
         val counterStyle = when {

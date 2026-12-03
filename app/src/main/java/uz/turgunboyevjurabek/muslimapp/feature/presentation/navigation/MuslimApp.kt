@@ -26,7 +26,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.unit.dp
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
@@ -56,6 +55,7 @@ import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.MyTopB
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.MyBottomNavigationBar
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.CenteredContent
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.MaxListWidth
+import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.MaxMenuWidth
 
 @Composable
 internal fun MuslimApp(
@@ -201,7 +201,7 @@ internal fun MuslimApp(
                             )
                         }
                         composable(AppRoute.MENU) {
-                            CenteredContent(640.dp) {
+                            CenteredContent(MaxMenuWidth) {
                                 MenuScreen(
                                     theme = theme,
                                     onThemeChange = {

@@ -39,11 +39,10 @@ import uz.turgunboyevjurabek.muslimapp.R
 internal fun HomeShortcutCards(
     onNearbyMosques: () -> Unit,
     onQibla: () -> Unit,
-    sideBySide: Boolean,
 ) {
     val colors = MaterialTheme.colorScheme
     val darkTheme = colors.background.luminance() < 0.35f
-    AdaptivePanes(sideBySide, stackedSpacing = 10.dp, first = {
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         HomeShortcutCard(
             title = R.string.nearby_mosques,
             subtitle = R.string.home_mosques_subtitle,
@@ -57,7 +56,6 @@ internal fun HomeShortcutCards(
             contentColor = if (darkTheme) colors.onSurface else colors.onTertiaryContainer,
             onClick = onNearbyMosques,
         )
-    }, second = {
         HomeShortcutCard(
             title = R.string.qibla,
             subtitle = R.string.home_qibla_subtitle,
@@ -71,7 +69,7 @@ internal fun HomeShortcutCards(
             contentColor = colors.onSurface,
             onClick = onQibla,
         )
-    })
+    }
 }
 
 @Composable

@@ -1,6 +1,6 @@
 # Muslim App davom ettirish qaydi
 
-Oxirgi yangilanish 2026-12-01. Ushbu qayd foydalanuvchining suhbatdagi qarorlari va tekshirilgan kod holati asosida tuzildi. Keyingi ish tugagach qaydni yangilash uchun ildizdagi `AGENTS.md` ko‘rsatmalarini o‘qing.
+Oxirgi yangilanish 2026-12-03. Ushbu qayd foydalanuvchining suhbatdagi qarorlari va tekshirilgan kod holati asosida tuzildi. Keyingi ish tugagach qaydni yangilash uchun ildizdagi `AGENTS.md` ko‘rsatmalarini o‘qing.
 
 ## Qanday davom ettirish kerak
 
@@ -46,9 +46,11 @@ Muslim App O‘zbekiston uchun namoz vaqtlari, tasbeh va Qibla funksiyalarini be
 
 ### Planshet va o‘zgaruvchan ekran o‘lchami
 
-- Asosiy va 30 Kunlik ekranlar oyna kamida 840 dp keng va 480 dp baland bo‘lganda ikki ustunga o‘tadi. Asosiyda joriy namoz va to‘liq jadval yonma-yon, masjidlar va Qibla kartalari pastda bir qatorda. 30 Kunlikda kalendar chapda va tanlangan kun vaqtlari o‘ngda, sana kataklari 48 dp balandlikda. Tor oynalarda jadvallar bir ustunda chiqadi.
-- Haftalik jadval, hudud tanlash, Menyu va masjidlar ro‘yxatining kengligi chegaralangan. Xarita butun kenglikdan foydalanadi. AppBar foni butun kenglikda, sarlavha va tugmalar markazlangan qator ichida. Pastki navigatsiya o‘rtada joylashgan.
-- Keng, balandligi kam oynada Tasbix sanog‘i va boshqaruvlari chapda, sanash tugmasi o‘ngda. Qiblaning kompasi va holati ham yonma-yon joylashadi. Balandlik juda kam bo‘lsa, Tasbix boshqaruvlari suriladi va sanash tugmasi ko‘rinib turadi.
+- Asosiy va 30 Kunlik ekranlar oyna kamida 840 dp keng va 480 dp baland bo‘lganda ikki ustunga o‘tadi. Foydalanuvchi Asosiy ekran uchun [«Muvozanatli ustunlar» maketini](designs/tablet-home-balanced-columns.png) tanladi. Joriy namoz kartasi va ikkita amal chapda, kunlik jadval o‘ngda. Jadval qatorlari chap ustun balandligiga mos taqsimlanadi.
+- 30 Kunlikda kalendar chapda, tanlangan sana va uning vaqtlari o‘ngdagi bitta kartada chiqadi. Keng rejimda sana kataklari 48 dp baland. Tor oynalarda jadvallar bir ustunda chiqadi.
+- Haftalik jadval, hudud tanlash, Menyu va masjidlar ro‘yxatining kengligi chegaralangan. Xarita butun kenglikdan foydalanadi. Haftalik, Qibla va Menyu AppBar qatori tegishli kontent kengligiga mos. AppBar foni butun kenglikda, pastki navigatsiya o‘rtada joylashgan.
+- 840 dp yoki undan keng oynada Tasbix sanog‘i bilan sanash tugmasi va Qibla kompasi bilan holat kartasi yonma-yon. Yotiq, balandligi kam oynalarda ham yonma-yon joylashuv ishlaydi. Juda past oynada Tasbix boshqaruvlari suriladi, sanash tugmasi ko‘rinib turadi.
+- 2026-12-03 dagi dizayn yangilanishida 1280 × 800, 800 × 1280 va 360 × 800 dp Android 16 emulyator oynalarida kunlik, haftalik va oylik jadvallarning keshdan tiklanishi, Asosiy ekrandagi Qibla kartasining joylashuvi va kalendardan kun tanlash sinovlari o‘tdi. Keng oynada BottomNav testi, Asosiy ekranning oq va qora mavzusi, Qibla joylashuvi hamda Tasbixda sanash tekshirildi. Emulyator to‘liq yopildi. Debug va test APK’lari, 45 ta unit test va `lintRelease` o‘tdi. Lintda 0 xato va avvalgi 5 ogohlantirish bor.
 - Android 16 emulyatorida 360 × 800, 800 × 1280 va 1280 × 800 dp oynalarda namoz jadvallari keshdan tiklanishi, ustunlar joylashuvi va kalendardan boshqa kun tanlash tekshirildi. Qora mavzuda planshet tik holatdan yotiqqa burilganda tanlangan sana va uning namoz vaqtlari saqlandi.
 - 800 × 360 dp yotiq oynada Tasbix tugmasi, Tarix, −1 va Nollash ko‘rindi. Bosish, kamaytirish va tasdiqdan keyin nollash amalda tekshirildi. Debug va test APK’lari yig‘ildi, 45 ta unit test va `lintRelease` (0 xato, avvalgi 5 ogohlantirish) o‘tdi. Jismoniy planshet sinovi qolgan.
 - Keng oynada BottomNav testi o‘tdi. «Butun O‘zbekiston» ro‘yxati va «Faqih Abulays» qidiruvi ilovaning o‘zida tekshirildi. Masjid qidiruvining Compose testi avvalgi va yangi APK’da kutish vaqtidan chiqdi. Tasbix soyasini piksel bo‘yicha tekshiruvchi avtomatik sinov ham tasdiqlanmadi. Emulyator to‘liq yopildi.

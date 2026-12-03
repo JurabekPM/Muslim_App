@@ -23,6 +23,7 @@ internal val ExpandedWindowWidth = 840.dp
 internal val CompactWindowHeight = 480.dp
 internal val MaxPageWidth = 1120.dp
 internal val MaxListWidth = 760.dp
+internal val MaxMenuWidth = 640.dp
 
 @Composable
 internal fun CenteredContent(maxWidth: Dp, content: @Composable () -> Unit) {
@@ -54,11 +55,16 @@ internal fun AdaptiveSchedulePage(
 internal fun AdaptivePanes(
     sideBySide: Boolean,
     stackedSpacing: Dp,
+    verticalAlignment: Alignment.Vertical = Alignment.Top,
     first: @Composable () -> Unit,
     second: @Composable () -> Unit,
 ) {
     if (sideBySide) {
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(24.dp)) {
+        Row(
+            Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(24.dp),
+            verticalAlignment = verticalAlignment,
+        ) {
             Box(Modifier.weight(1f)) { first() }
             Box(Modifier.weight(1f)) { second() }
         }

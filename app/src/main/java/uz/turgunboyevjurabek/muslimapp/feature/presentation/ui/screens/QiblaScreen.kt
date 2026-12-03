@@ -40,6 +40,7 @@ import uz.turgunboyevjurabek.muslimapp.core.utils.vibrateDevice
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.state.qibla.QiblaState
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.AdaptivePanes
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.CompactWindowHeight
+import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.ExpandedWindowWidth
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.MaxListWidth
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.pressScale
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.rememberPressScale
@@ -69,8 +70,9 @@ fun QiblaScreen(
     }
     val scrollState = rememberScrollState()
     BoxWithConstraints(modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
-        val sideBySide = maxWidth >= 600.dp && maxHeight < CompactWindowHeight
-        val dialWidth = if (sideBySide) (maxHeight - topPadding - 56.dp).coerceIn(160.dp, 360.dp) else 360.dp
+        val shortWide = maxWidth >= 600.dp && maxHeight < CompactWindowHeight
+        val sideBySide = shortWide || maxWidth >= ExpandedWindowWidth
+        val dialWidth = if (shortWide) (maxHeight - topPadding - 56.dp).coerceIn(160.dp, 360.dp) else 360.dp
         Box(
             Modifier.widthIn(max = MaxListWidth).fillMaxSize().verticalScroll(scrollState)
                 .padding(start = 16.dp, end = 16.dp, top = topPadding + 16.dp, bottom = 16.dp),
@@ -78,6 +80,7 @@ fun QiblaScreen(
             AdaptivePanes(
                 sideBySide,
                 stackedSpacing = 14.dp,
+                verticalAlignment = Alignment.CenterVertically,
                 first = {
                     Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
                         QiblaCompassDial(state, facingQibla, maxWidth = dialWidth)

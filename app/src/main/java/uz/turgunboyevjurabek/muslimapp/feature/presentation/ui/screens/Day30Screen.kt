@@ -127,17 +127,32 @@ fun DayOf30Screen(
                                     if (entry == null) {
                                         PrayerTimesError(stringResource(R.string.no_day), refresh)
                                     } else {
-                                        AnimatedValueText(
-                                            scheduleDate(entry.date),
-                                            modifier = Modifier.padding(start = 8.dp),
-                                            style = MaterialTheme.typography.titleLarge,
-                                        )
+                                        val date = scheduleDate(entry.date)
+                                        if (!sideBySide) {
+                                            AnimatedValueText(
+                                                date,
+                                                modifier = Modifier.padding(start = 8.dp),
+                                                style = MaterialTheme.typography.titleLarge,
+                                            )
+                                        }
                                         Surface(
                                             modifier = Modifier.fillMaxWidth(),
                                             shape = ovalShape,
                                             color = MaterialTheme.colorScheme.surfaceContainerLow,
                                         ) {
-                                            Column(Modifier.padding(horizontal = 10.dp, vertical = 10.dp)) {
+                                            Column(
+                                                Modifier.padding(
+                                                    horizontal = if (sideBySide) 18.dp else 10.dp,
+                                                    vertical = if (sideBySide) 16.dp else 10.dp,
+                                                ),
+                                            ) {
+                                                if (sideBySide) {
+                                                    AnimatedValueText(
+                                                        date,
+                                                        modifier = Modifier.padding(start = 8.dp, bottom = 8.dp),
+                                                        style = MaterialTheme.typography.titleLarge,
+                                                    )
+                                                }
                                                 val times = entry.times
                                                 PrayerScheduleRows(
                                                     times?.bomdod, times?.quyosh, times?.peshin,

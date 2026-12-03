@@ -9,11 +9,13 @@ import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.animation.textTra
 import androidx.compose.foundation.layout.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.constrainHeight
 import androidx.compose.ui.unit.dp
 import uz.turgunboyevjurabek.muslimapp.core.utils.Status
 import uz.turgunboyevjurabek.muslimapp.feature.domain.model.daily.Bugungi
-import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.AdaptivePanes
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.AdaptiveSchedulePage
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.PrayerTimesError
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.FeaturedPrayerCard
@@ -55,6 +57,7 @@ fun MainScreen(
             padding = PaddingValues(start = 16.dp, end = 16.dp, top = topPadding + 12.dp, bottom = 12.dp + bottomPadding),
             spacing = 16.dp,
         ) { sideBySide ->
+            val shortcuts: @Composable () -> Unit = { HomeShortcutCards(onNearbyMosques, onQibla) }
             AnimatedContent(
                 targetState = load.result to load.snapshot?.period,
                 contentKey = { it.first.status },
@@ -62,13 +65,16 @@ fun MainScreen(
                 label = "Daily prayer schedule",
             ) { (current, period) ->
                 when (current.status) {
-                    Status.LOADING -> AdaptivePanes(
+                    Status.LOADING -> HomeSchedulePanes(
                         sideBySide,
-                        stackedSpacing = 16.dp,
+                        shortcuts,
                         first = { MainCardShimmer() },
                         second = { TimeListCardShimmer() },
                     )
-                    Status.ERROR -> PrayerTimesError(messageText(current.message), refresh)
+                    Status.ERROR -> Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                        PrayerTimesError(messageText(current.message), refresh)
+                        if (sideBySide) shortcuts()
+                    }
                     Status.SUCCESS -> current.data?.let { today ->
                         val currentDay = period == requestedPeriod
                         val slots = remember(today.times) { today.prayerSlots() }
@@ -87,27 +93,69 @@ fun MainScreen(
                             slots.getOrNull(nextIndex)?.second,
                             now.toLocalTime(),
                         )
-                        AdaptivePanes(
+                        HomeSchedulePanes(
                             sideBySide,
-                            stackedSpacing = 16.dp,
+                            shortcuts,
                             first = {
                                 Column {
-                                    FeaturedPrayerCard(featured, interval, slots.getOrNull(nextIndex)?.first)
+                                    FeaturedPrayerCard(
+                                        featured, interval, slots.getOrNull(nextIndex)?.first,
+                                        modifier = if (sideBySide) Modifier.heightIn(min = 192.dp) else Modifier,
+                                    )
                                     Spacer(Modifier.height(12.dp))
                                     PrayerLocationDate(region?.displayName() ?: today.region, today.date)
                                     SavedScheduleLabel(savedLabel)
                                 }
                             },
-                            second = { PrayerTimeline(slots, currentIndex) },
+                            second = {
+                                PrayerTimeline(
+                                    slots, currentIndex,
+                                    verticalArrangement = if (sideBySide) Arrangement.SpaceBetween else Arrangement.Top,
+                                )
+                            },
                         )
-                    }
+                    } ?: if (sideBySide) shortcuts() else Unit
                 }
             }
-            HomeShortcutCards(
-                onNearbyMosques = onNearbyMosques,
-                onQibla = onQibla,
-                sideBySide = sideBySide,
+            if (!sideBySide) shortcuts()
+        }
+    }
+}
+
+@Composable
+private fun HomeSchedulePanes(
+    sideBySide: Boolean,
+    shortcuts: @Composable () -> Unit,
+    first: @Composable () -> Unit,
+    second: @Composable () -> Unit,
+) {
+    if (sideBySide) {
+        Layout(
+            modifier = Modifier.fillMaxWidth(),
+            content = {
+                Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                    first()
+                    shortcuts()
+                }
+                Box(propagateMinConstraints = true) { second() }
+            },
+        ) { measurables, constraints ->
+            val gap = 24.dp.roundToPx()
+            val paneWidth = constraints.maxWidth - gap
+            val startWidth = (paneWidth * 56) / 100
+            val start = measurables[0].measure(Constraints.fixedWidth(startWidth))
+            val end = measurables[1].measure(
+                Constraints.fixedWidth(paneWidth - startWidth).copy(minHeight = start.height),
             )
+            layout(constraints.maxWidth, constraints.constrainHeight(maxOf(start.height, end.height))) {
+                start.placeRelative(0, 0)
+                end.placeRelative(start.width + gap, 0)
+            }
+        }
+    } else {
+        Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            first()
+            second()
         }
     }
 }
