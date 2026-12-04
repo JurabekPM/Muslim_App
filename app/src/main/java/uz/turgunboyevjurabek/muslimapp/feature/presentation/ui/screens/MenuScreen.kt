@@ -1,5 +1,11 @@
 package uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.screens
 
+import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.DustAnchor
+import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.DustMotion
+import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.drawDust
+import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.dustAnchor
+import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.rememberDustFeedback
+
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
@@ -87,6 +93,8 @@ internal fun MenuScreen(
     val tabletLandscape = isWideTabletWindow()
     val dialogModifier = if (tablet) Modifier.padding(24.dp).widthIn(max = 520.dp).fillMaxWidth() else Modifier
     val dialogProperties = DialogProperties(usePlatformDefaultWidth = !tablet)
+    val themeDust = rememberDustFeedback()
+    val checkPositions = remember { AppThemeMode.entries.associateWith { DustAnchor() } }
 
     val themePanel: @Composable () -> Unit = {
         Surface(
@@ -104,11 +112,20 @@ internal fun MenuScreen(
                     fontWeight = FontWeight.SemiBold,
                 )
                 Row(
-                    Modifier.fillMaxWidth().selectableGroup(),
+                    Modifier.fillMaxWidth().selectableGroup().drawDust(themeDust, tracksWindow = true),
                     horizontalArrangement = Arrangement.spacedBy(7.dp),
                 ) {
                     AppThemeMode.entries.forEach { mode ->
-                        ThemeOption(mode, theme == mode, Modifier.weight(1f)) { onThemeChange(mode) }
+                        ThemeOption(mode, theme == mode, Modifier.weight(1f), checkPositions.getValue(mode)) {
+                            if (mode != theme) {
+                                val from = checkPositions.getValue(theme).centerInWindow()
+                                val to = checkPositions.getValue(mode).centerInWindow()
+                                onThemeChange(mode)
+                                if (from != null && to != null) {
+                                    themeDust?.play(DustMotion.Transfer, from = from, to = to)
+                                }
+                            }
+                        }
                     }
                 }
             }
@@ -297,7 +314,9 @@ private fun MenuRow(
 }
 
 @Composable
-private fun ThemeOption(mode: AppThemeMode, selected: Boolean, modifier: Modifier, onClick: () -> Unit) {
+private fun ThemeOption(
+    mode: AppThemeMode, selected: Boolean, modifier: Modifier, checkPosition: DustAnchor, onClick: () -> Unit,
+) {
     val colors = MaterialTheme.colorScheme
     val interaction = remember { MutableInteractionSource() }
     val shape = RoundedCornerShape(12.dp)
@@ -324,14 +343,15 @@ private fun ThemeOption(mode: AppThemeMode, selected: Boolean, modifier: Modifie
         ) {
             Box(Modifier.fillMaxWidth().height(48.dp)) {
                 ThemePreview(mode, Modifier.fillMaxSize().clip(RoundedCornerShape(8.dp)))
-                if (selected) {
-                    Surface(
-                        modifier = Modifier.align(Alignment.TopEnd).padding(3.dp),
-                        shape = CircleShape,
-                        color = colors.secondaryContainer,
-                        contentColor = colors.onSecondaryContainer,
-                    ) {
-                        Icon(painterResource(R.drawable.ic_menu_check), null, Modifier.padding(2.dp).size(12.dp))
+                Box(Modifier.align(Alignment.TopEnd).padding(3.dp).size(16.dp).dustAnchor(checkPosition)) {
+                    if (selected) {
+                        Surface(
+                            shape = CircleShape,
+                            color = colors.secondaryContainer,
+                            contentColor = colors.onSecondaryContainer,
+                        ) {
+                            Icon(painterResource(R.drawable.ic_menu_check), null, Modifier.padding(2.dp).size(12.dp))
+                        }
                     }
                 }
             }

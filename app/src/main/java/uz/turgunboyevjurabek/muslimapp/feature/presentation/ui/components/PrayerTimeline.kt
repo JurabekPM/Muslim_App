@@ -11,6 +11,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.onPlaced
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.layout.positionInParent
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -66,9 +67,13 @@ internal fun PrayerTimeline(
     val colors = MaterialTheme.colorScheme
     val scheduleDescription = stringResource(R.string.prayer_schedule)
     val markers = remember { mutableStateMapOf<Int, Float>() }
+    val dust = rememberDustFeedback()
+    val timelineWidth = remember { intArrayOf(0) }
     Column(
         Modifier.fillMaxWidth()
+            .onSizeChanged { timelineWidth[0] = it.width }
             .semantics { contentDescription = scheduleDescription }
+            .drawDust(dust)
             .drawBehind {
                 val start = markers[0] ?: return@drawBehind
                 val end = markers[slots.lastIndex] ?: return@drawBehind
@@ -89,6 +94,16 @@ internal fun PrayerTimeline(
             },
         verticalArrangement = verticalArrangement,
     ) {
+        val density = androidx.compose.ui.platform.LocalDensity.current
+        val direction = androidx.compose.ui.platform.LocalLayoutDirection.current
+        OnDustChange(currentIndex) { previous, current ->
+            val top = markers[current]
+            if (previous >= 0 && current >= 0 && top != null) {
+                val start = with(density) { 12.dp.toPx() }
+                val x = if (direction == LayoutDirection.Ltr) start else timelineWidth[0] - start
+                dust?.play(DustMotion.Spark, point = Offset(x, top))
+            }
+        }
         slots.forEachIndexed { index, (name, time) ->
             key(name) {
                 val current = index == currentIndex

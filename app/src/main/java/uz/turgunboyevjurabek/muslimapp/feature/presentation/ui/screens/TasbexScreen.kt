@@ -1,5 +1,11 @@
 package uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.screens
 
+import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.DustFeedback
+import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.DustMotion
+import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.OnDustChange
+import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.drawDust
+import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.rememberDustFeedback
+
 import android.os.SystemClock
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.Animatable
@@ -111,6 +117,11 @@ fun TasbexScreen(viewModel: CounterViewModel) {
     var dialog by rememberSaveable { mutableStateOf<TasbexDialog?>(null) }
     var completedTarget by remember { mutableStateOf<Int?>(null) }
     val resetId = counter.history.firstOrNull()?.finishedAtMillis
+    val historyDust = rememberDustFeedback()
+    val buttonDust = rememberDustFeedback()
+    val completionDust = rememberDustFeedback()
+    OnDustChange(resetId) { _, current -> if (current != null) historyDust?.play(DustMotion.Spark) }
+    OnDustChange(counter.target) { _, target -> if (target != null) buttonDust?.play(DustMotion.RimGather) }
     val feedbackPlayer = rememberTasbexFeedback(counter.feedback)
     val feedback by rememberUpdatedState(counter.feedback)
     LaunchedEffect(completedTarget) {
@@ -148,6 +159,7 @@ fun TasbexScreen(viewModel: CounterViewModel) {
                     label = stringResource(R.string.tasbih_history_short),
                     modifier = Modifier.weight(1f),
                     compact = shortLandscape,
+                    dust = historyDust,
                     onClick = { dialog = TasbexDialog.History },
                 )
                 TasbexAction(
@@ -202,7 +214,10 @@ fun TasbexScreen(viewModel: CounterViewModel) {
                         fontFeatureSettings = "tnum",
                     ),
                 )
-                CounterMessage(hasCount = counter.count > 0, resetId = resetId, completedTarget = completedTarget)
+                CounterMessage(
+                    hasCount = counter.count > 0, resetId = resetId,
+                    completedTarget = completedTarget, dust = completionDust,
+                )
 
                 if (!stackedTablet) {
                     Spacer(Modifier.height(if (shortLandscape) 0.dp else if (compact) 10.dp else 14.dp))
@@ -225,10 +240,14 @@ fun TasbexScreen(viewModel: CounterViewModel) {
                     topPadding = topPadding,
                     bottomPadding = bottomPadding,
                     fraction = counter.target?.let { counter.count.coerceAtMost(it).toFloat() / it },
+                    dust = buttonDust,
                     onClick = {
                         recordTap()
                         viewModel.incrementCounter { reachedTarget ->
-                            if (reachedTarget != null) completedTarget = reachedTarget
+                            if (reachedTarget != null) {
+                                completedTarget = reachedTarget
+                                completionDust?.play(DustMotion.Gather)
+                            }
                             feedbackPlayer.play(feedback, completed = reachedTarget != null)
                         }
                     },
@@ -301,6 +320,7 @@ private fun TasbexAction(
     compact: Boolean,
     description: String = label,
     enabled: Boolean = true,
+    dust: DustFeedback? = null,
     onClick: () -> Unit,
 ) {
     val interactionSource = remember { MutableInteractionSource() }
@@ -330,7 +350,7 @@ private fun TasbexAction(
             Icon(
                 painter = painterResource(icon),
                 contentDescription = null,
-                modifier = Modifier.size(22.dp),
+                modifier = Modifier.size(22.dp).drawDust(dust),
                 tint = colors.primary.copy(alpha = alpha),
             )
         }
@@ -345,7 +365,7 @@ private fun TasbexAction(
 }
 
 @Composable
-private fun CounterMessage(hasCount: Boolean, resetId: Long?, completedTarget: Int?) {
+private fun CounterMessage(hasCount: Boolean, resetId: Long?, completedTarget: Int?, dust: DustFeedback?) {
     var visible by remember(resetId) { mutableStateOf(true) }
     LaunchedEffect(resetId) {
         delay(5_000)
@@ -365,14 +385,24 @@ private fun CounterMessage(hasCount: Boolean, resetId: Long?, completedTarget: I
         label = "Tasbix message",
     ) { (text, complete) ->
         val colors = MaterialTheme.colorScheme
-        Text(
-            text = text,
-            modifier = if (complete) Modifier.semantics { liveRegion = LiveRegionMode.Polite } else Modifier,
-            style = MaterialTheme.typography.bodyMedium,
-            fontWeight = if (complete) FontWeight.SemiBold else FontWeight.Medium,
-            color = if (complete) colors.tertiary else colors.onSurfaceVariant,
-            textAlign = TextAlign.Center,
-        )
+        Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+            if (complete) {
+                Icon(
+                    painterResource(R.drawable.ic_qibla_check),
+                    contentDescription = null,
+                    modifier = Modifier.size(16.dp).drawDust(dust),
+                    tint = colors.tertiary,
+                )
+            }
+            Text(
+                text = text,
+                modifier = if (complete) Modifier.semantics { liveRegion = LiveRegionMode.Polite } else Modifier,
+                style = MaterialTheme.typography.bodyMedium,
+                fontWeight = if (complete) FontWeight.SemiBold else FontWeight.Medium,
+                color = if (complete) colors.tertiary else colors.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+            )
+        }
     }
 }
 
@@ -383,6 +413,7 @@ private fun ShapeCount(
     topPadding: Dp,
     bottomPadding: Dp,
     fraction: Float?,
+    dust: DustFeedback?,
     onClick: () -> Unit,
 ) {
     val morph = remember {
@@ -390,7 +421,10 @@ private fun ShapeCount(
     }
     val interactionSource = remember { MutableInteractionSource() }
     val pressLight = rememberTasbexPressLight(interactionSource)
-    val onTap = rememberUpdatedState(onClick)
+    val onTap = rememberUpdatedState<() -> Unit> {
+        onClick()
+        dust?.play(DustMotion.Tap, angle = pressLight.angle)
+    }
     val progress = remember { Animatable(0f) }
     val lightweight = LocalLightweightRendering.current
     if (!lightweight) {
@@ -454,7 +488,10 @@ private fun ShapeCount(
                 interactionSource = interactionSource,
                 indication = null,
                 role = Role.Button,
-                onClick = onClick,
+                onClick = {
+                    onClick()
+                    dust?.play(DustMotion.Tap)
+                },
             )
             .padding(top = topPadding, bottom = bottomPadding),
         contentAlignment = Alignment.Center,
@@ -462,6 +499,7 @@ private fun ShapeCount(
         Box(
             modifier = Modifier
                 .size(shapeSize)
+                .drawDust(dust)
                 .pressScale(pressScale)
                 .then(shadow)
                 .tasbexTouchRimLight(shape, dark, pressLight, lightweight)

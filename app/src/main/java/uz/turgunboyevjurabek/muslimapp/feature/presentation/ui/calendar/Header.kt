@@ -1,5 +1,10 @@
 package uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.calendar
 
+import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.DustMotion
+import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.OnDustChange
+import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.drawDust
+import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.rememberDustFeedback
+
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.scheduleMonth
 import androidx.compose.ui.res.stringResource
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.animation.AnimatedValueText
@@ -29,6 +34,12 @@ fun Header(
     onNextMonthButtonClicked: (YearMonth) -> Unit,
 ) {
     val forwardRotation = if (LocalLayoutDirection.current == LayoutDirection.Ltr) -90f else 90f
+    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    val dust = rememberDustFeedback()
+    OnDustChange(yearMonth) { previous, current ->
+        val pointsRight = current.isAfter(previous) != rtl
+        dust?.play(DustMotion.Spark, angle = if (pointsRight) 0f else kotlin.math.PI.toFloat())
+    }
     val chevron = painterResource(R.drawable.ic_chevron_down)
     Row {
         PressIconButton(onClick = { onPreviousMonthButtonClicked(yearMonth.minusMonths(1)) }) {
@@ -49,6 +60,7 @@ fun Header(
                 .padding(vertical = 10.dp)
                 .weight(1f)
                 .align(Alignment.CenterVertically)
+                .drawDust(dust)
         )
         PressIconButton(onClick = { onNextMonthButtonClicked(yearMonth.plusMonths(1)) }) {
             Icon(

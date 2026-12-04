@@ -1,5 +1,12 @@
 package uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.screens
 
+import androidx.compose.runtime.withFrameNanos
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.platform.LocalDensity
+import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.DustMotion
+import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.drawDust
+import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.rememberDustFeedback
+
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -97,6 +104,7 @@ internal fun NearbyMosqueMap(
     bottomOverlay: Dp = 0.dp,
     topOverlay: Dp = 0.dp,
     fitResults: Boolean = false,
+    highlightSelection: Boolean = false,
 ) {
     val mosquePins by produceState<GeoJsonData>(emptyMosquePins, mosques) {
         value = withContext(Dispatchers.Default) {
@@ -145,6 +153,9 @@ internal fun NearbyMosqueMap(
         else MapUiOptions.Standard
     }
     var attempt by remember { mutableIntStateOf(0) }
+    var focusHighlighted by rememberSaveable { mutableStateOf(false) }
+    val mapDust = rememberDustFeedback()
+    val density = LocalDensity.current
 
     key(attempt) {
         var clusterCenter by remember { mutableStateOf<Position?>(null) }
@@ -240,10 +251,28 @@ internal fun NearbyMosqueMap(
         }
         LaunchedEffect(clusterCenter) {
             val center = clusterCenter ?: return@LaunchedEffect
+            if (mapDust != null) {
+                state.screenLocationFromPosition(center)?.let { point ->
+                    mapDust.play(DustMotion.Ring, point = with(density) { Offset(point.x.toPx(), point.y.toPx()) })
+                }
+            }
             state.animateCamera(CameraUpdate(center = center, zoom = (state.cameraPosition.zoom + 2).coerceAtMost(16.0)))
             clusterCenter = null
         }
         val loadState = state.style.loadState
+        LaunchedEffect(highlightSelection, selectedMosque?.id, loadState, state.isCameraMoving, mapDust) {
+            if (!highlightSelection || focusHighlighted || mapDust == null ||
+                loadState != StyleLoadState.Ready || state.isCameraMoving
+            ) return@LaunchedEffect
+            val coordinates = selectedMosque?.coordinates ?: return@LaunchedEffect
+            withFrameNanos { }
+            val position = Position(longitude = coordinates.longitude, latitude = coordinates.latitude)
+            val point = state.screenLocationFromPosition(position) ?: return@LaunchedEffect
+            focusHighlighted = mapDust.play(
+                DustMotion.Ring,
+                point = with(density) { Offset(point.x.toPx(), point.y.toPx()) },
+            )
+        }
         val surface = MaterialTheme.colorScheme.surface
         var timedOut by remember { mutableStateOf(false) }
         LaunchedEffect(loadState) {
@@ -271,6 +300,7 @@ internal fun NearbyMosqueMap(
                 },
                 overlay = {},
             )
+            if (mapDust != null) Box(Modifier.matchParentSize().drawDust(mapDust))
             when {
                 loadState == StyleLoadState.Ready -> Unit
                 loadState is StyleLoadState.Failed || timedOut -> Surface(Modifier.align(Alignment.Center), MaterialTheme.shapes.large) {

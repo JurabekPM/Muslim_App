@@ -161,6 +161,8 @@ internal fun MosqueDetailSheet(
     val address = place.address?.takeUnless { it == place.locality }
     val photos = MosquePhotos[place.id]
     var showPhotos by rememberSaveable(place.id) { mutableStateOf(false) }
+    val galleryDust = rememberDustFeedback()
+    OnDustChange(showPhotos) { _, open -> if (!open) galleryDust?.play(DustMotion.Gather) }
 
     MosqueSheet(onDismiss = onClose, modifier = Modifier.testTag("mosque-detail-sheet")) { finish ->
         Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -185,7 +187,7 @@ internal fun MosqueDetailSheet(
             }
             if (photos.isNotEmpty()) {
                 TextButton(onClick = { showPhotos = true }) {
-                    Icon(painterResource(R.drawable.ic_mosque_gallery), null, Modifier.size(20.dp))
+                    Icon(painterResource(R.drawable.ic_mosque_gallery), null, Modifier.size(20.dp).drawDust(galleryDust))
                     Text(stringResource(R.string.mosque_photos_open), Modifier.padding(horizontal = 9.dp))
                     Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, Modifier.size(18.dp))
                 }

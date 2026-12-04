@@ -90,12 +90,13 @@ internal fun AdaptivePanes(
     verticalAlignment: Alignment.Vertical = Alignment.Top,
     firstWeight: Float = 1f,
     secondWeight: Float = 1f,
+    modifier: Modifier = Modifier,
     first: @Composable () -> Unit,
     second: @Composable () -> Unit,
 ) {
     if (sideBySide) {
         Row(
-            Modifier.fillMaxWidth(),
+            modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(24.dp),
             verticalAlignment = verticalAlignment,
         ) {
@@ -103,7 +104,7 @@ internal fun AdaptivePanes(
             Box(Modifier.weight(secondWeight)) { second() }
         }
     } else {
-        Column(verticalArrangement = Arrangement.spacedBy(stackedSpacing)) {
+        Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(stackedSpacing)) {
             first()
             second()
         }

@@ -1,5 +1,11 @@
 package uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.screens
 
+import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.DustAnchor
+import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.DustMotion
+import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.drawDust
+import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.dustAnchor
+import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.rememberDustFeedback
+
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.messageText
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.displayName
 import uz.turgunboyevjurabek.muslimapp.R
@@ -72,6 +78,8 @@ fun DayOf30Screen(
     }
 
     val tablet = isTabletWindow()
+    val calendarDust = rememberDustFeedback()
+    val dayHeading = remember { DustAnchor() }
     val ovalShape = RoundedCornerShape(if (tablet) 22.dp else 36.dp)
     ScheduleRefresh(load, refresh, topPadding, bottomPadding) {
         AdaptiveSchedulePage(
@@ -89,6 +97,7 @@ fun DayOf30Screen(
             AdaptivePanes(
                 sideBySide,
                 stackedSpacing = 12.dp,
+                modifier = Modifier.drawDust(calendarDust, tracksWindow = true),
                 first = {
                     Surface(
                         modifier = Modifier.fillMaxWidth(),
@@ -102,7 +111,18 @@ fun DayOf30Screen(
                             dayHeight = if (tablet) 48.dp else 29.dp,
                             onPreviousMonthButtonClicked = calendarViewModel::selectMonth,
                             onNextMonthButtonClicked = calendarViewModel::selectMonth,
-                            onDateClickListener = { date -> date.dayOfMonth.toIntOrNull()?.let { selectedDay = it } },
+                            onDateClickListener = { date, origin ->
+                                val next = date.dayOfMonth.toIntOrNull()
+                                if (next != null && next != selectedDay) {
+                                    selectedDay = next
+                                    val target = dayHeading.centerInWindow()
+                                    if (origin != null && target != null &&
+                                        load.result.data?.any { it.day == next } == true
+                                    ) {
+                                        calendarDust?.play(DustMotion.Transfer, from = origin, to = target)
+                                    }
+                                }
+                            },
                         )
                     }
                 },
@@ -133,7 +153,7 @@ fun DayOf30Screen(
                                         if (!tablet) {
                                             AnimatedValueText(
                                                 date,
-                                                modifier = Modifier.padding(start = 8.dp),
+                                                modifier = Modifier.padding(start = 8.dp).dustAnchor(dayHeading),
                                                 style = MaterialTheme.typography.titleLarge,
                                             )
                                         }
@@ -151,7 +171,7 @@ fun DayOf30Screen(
                                                 if (tablet) {
                                                     AnimatedValueText(
                                                         date,
-                                                        modifier = Modifier.padding(start = 8.dp, bottom = 8.dp),
+                                                        modifier = Modifier.padding(start = 8.dp, bottom = 8.dp).dustAnchor(dayHeading),
                                                         style = MaterialTheme.typography.titleLarge,
                                                     )
                                                 }

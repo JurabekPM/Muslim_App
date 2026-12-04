@@ -1,5 +1,9 @@
 package uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.calendar
 
+import androidx.compose.ui.geometry.Offset
+import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.DustAnchor
+import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.dustAnchor
+
 import androidx.compose.foundation.border
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -24,7 +28,7 @@ import uz.turgunboyevjurabek.muslimapp.feature.presentation.state.calendar.Calen
 internal fun Content(
     dates: List<CalendarUiState.Date>,
     dayHeight: Dp,
-    onDateClickListener: (CalendarUiState.Date) -> Unit,
+    onDateClickListener: (CalendarUiState.Date, Offset?) -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
     val weeks = remember(dates) { dates.chunked(7) }
@@ -36,18 +40,19 @@ internal fun Content(
                     Box(Modifier.weight(1f).heightIn(min = dayHeight), contentAlignment = Alignment.Center) {
                         if (date != null && date.dayOfMonth.isNotEmpty()) {
                             val interactionSource = remember { MutableInteractionSource() }
+                            val anchor = remember { DustAnchor() }
                             Box(
                                 modifier = Modifier.fillMaxWidth().heightIn(min = dayHeight).selectable(
                                     selected = date.isSelected,
                                     interactionSource = interactionSource,
                                     indication = null,
                                     role = Role.Button,
-                                    onClick = { onDateClickListener(date) },
+                                    onClick = { onDateClickListener(date, anchor.centerInWindow()) },
                                 ).pressScale(rememberPressScale(interactionSource)),
                                 contentAlignment = Alignment.Center,
                             ) {
                                 Box(
-                                    modifier = Modifier.sizeIn(minWidth = 27.dp, minHeight = 27.dp).background(
+                                    modifier = Modifier.sizeIn(minWidth = 27.dp, minHeight = 27.dp).dustAnchor(anchor).background(
                                         color = when {
                                             date.isSelected -> colors.primary
                                             date.isToday -> colors.primaryContainer.copy(alpha = 0.45f)

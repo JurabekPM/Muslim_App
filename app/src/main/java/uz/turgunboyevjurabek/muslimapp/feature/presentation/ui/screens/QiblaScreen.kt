@@ -1,5 +1,10 @@
 package uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.screens
 
+import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.DustMotion
+import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.OnDustChange
+import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.drawDust
+import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.rememberDustFeedback
+
 import androidx.compose.ui.res.stringResource
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.animation.AnimatedValueText
 import androidx.annotation.DrawableRes
@@ -170,6 +175,15 @@ private fun QiblaStatusCard(
     status: QiblaStatus, facingQibla: Boolean, inset: Boolean = false, onCalibrate: () -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
+    val dust = rememberDustFeedback()
+    OnDustChange(status) { previous, current ->
+        when {
+            current.title == R.string.qibla_found -> dust?.play(DustMotion.Ring)
+            previous.showCalibration && !current.showCalibration &&
+                !current.loading && current.icon != R.drawable.ic_qibla_warning -> dust?.play(DustMotion.Spark)
+            else -> Unit
+        }
+    }
     val background by animateColorAsState(
         when {
             facingQibla -> colors.primaryContainer
@@ -199,7 +213,7 @@ private fun QiblaStatusCard(
             ) {
                 val confirmed = current.icon == R.drawable.ic_qibla_check
                 Box(
-                    modifier = Modifier.size(30.dp),
+                    modifier = Modifier.size(30.dp).drawDust(if (current == status) dust else null),
                     contentAlignment = Alignment.Center,
                 ) {
                     Box(
@@ -246,6 +260,8 @@ private fun CompassCalibrationDialog(state: State<QiblaState>, onDismiss: () -> 
         derivedStateOf(structuralEqualityPolicy()) { state.value.canConfirm }
     }
     val interaction = remember { MutableInteractionSource() }
+    val dust = rememberDustFeedback()
+    OnDustChange(ready) { _, confirmed -> if (confirmed) dust?.play(DustMotion.Spark) }
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.calibrate_compass)) },
@@ -257,6 +273,7 @@ private fun CompassCalibrationDialog(state: State<QiblaState>, onDismiss: () -> 
                     if (ready) stringResource(R.string.accuracy_ready) else stringResource(R.string.accuracy_still_low),
                     color = MaterialTheme.colorScheme.primary,
                     fontWeight = FontWeight.SemiBold,
+                    modifier = Modifier.drawDust(dust),
                 )
             }
         },

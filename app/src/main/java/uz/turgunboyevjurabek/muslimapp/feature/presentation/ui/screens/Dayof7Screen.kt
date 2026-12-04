@@ -1,5 +1,10 @@
 package uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.screens
 
+import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.DustMotion
+import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.OnDustChange
+import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.drawDust
+import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.rememberDustFeedback
+
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.messageText
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.scheduleWeekday
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.displayName
@@ -143,6 +148,8 @@ private fun TabletWeek(
     onSelect: (String?) -> Unit,
 ) {
     val selected = days.firstOrNull { it.date == selectedDate } ?: days.firstOrNull()
+    val dust = rememberDustFeedback()
+    OnDustChange(selected?.date) { _, next -> if (next != null) dust?.play(DustMotion.Spark) }
     val compactLabels = LocalDensity.current.fontScale <= 1.5f && days.size <= 7
     val colors = MaterialTheme.colorScheme
     AdaptiveSchedulePage(padding, spacing = 14.dp) { sideBySide ->
@@ -201,7 +208,11 @@ private fun TabletWeek(
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
                                 Text(scheduleDate(day.date), Modifier.weight(1f), style = MaterialTheme.typography.titleLarge)
-                                Text(scheduleWeekday(day.date), style = MaterialTheme.typography.bodySmall)
+                                Text(
+                                    scheduleWeekday(day.date),
+                                    modifier = Modifier.drawDust(if (day == selected) dust else null),
+                                    style = MaterialTheme.typography.bodySmall,
+                                )
                             }
                             val times = day.times
                             PrayerScheduleRows(
@@ -265,6 +276,8 @@ private fun WeekDayCard(day: BirhaftalikItem, expanded: Boolean, onClick: () -> 
     val interactionSource = remember { MutableInteractionSource() }
     val arrow by animateFloatAsState(if (expanded) 180f else 0f, label = "Week day arrow")
     val colors = MaterialTheme.colorScheme
+    val dust = rememberDustFeedback()
+    OnDustChange(expanded) { _, open -> if (open) dust?.play(DustMotion.Spark) }
     Surface(shape = RoundedCornerShape(18.dp), color = colors.surfaceContainerLow) {
         Column {
             Surface(
@@ -288,7 +301,7 @@ private fun WeekDayCard(day: BirhaftalikItem, expanded: Boolean, onClick: () -> 
                     Icon(
                         painter = painterResource(R.drawable.ic_chevron_down),
                         contentDescription = null,
-                        modifier = Modifier.size(22.dp).rotate(arrow),
+                        modifier = Modifier.size(22.dp).drawDust(dust).rotate(arrow),
                     )
                 }
             }

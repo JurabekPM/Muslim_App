@@ -2,6 +2,8 @@
 
 package uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components
 
+import androidx.compose.runtime.LaunchedEffect
+
 import androidx.compose.ui.res.stringResource
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.Animatable
@@ -93,6 +95,8 @@ fun MyTopBar(
     refreshing: Boolean,
     onRegionClick: () -> Unit,
     onBackClick: () -> Unit,
+    regionConfirmed: Boolean = false,
+    onRegionConfirmationShown: () -> Unit = {},
 ) {
     val onQiblaScreen = route == AppRoute.QIBLA
     val tablet = isTabletWindow()
@@ -139,6 +143,8 @@ fun MyTopBar(
                             regionName = region?.localizedBaseName(appLocale()),
                             darkTheme = darkGlass,
                             onClick = onRegionClick,
+                            confirmed = regionConfirmed,
+                            onConfirmationShown = onRegionConfirmationShown,
                         )
                     }
                 },
@@ -348,8 +354,17 @@ private fun AppBarRegionButton(
     regionName: String?,
     darkTheme: Boolean,
     onClick: () -> Unit,
+    confirmed: Boolean,
+    onConfirmationShown: () -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
+    val dust = rememberDustFeedback()
+    LaunchedEffect(confirmed) {
+        if (confirmed) {
+            dust?.play(DustMotion.Spark)
+            onConfirmationShown()
+        }
+    }
     val interaction = remember { MutableInteractionSource() }
     val label = stringResource(R.string.regions)
     Surface(
@@ -372,7 +387,7 @@ private fun AppBarRegionButton(
             Icon(
                 painter = painterResource(R.drawable.ic_qibla_location),
                 contentDescription = label,
-                modifier = Modifier.size(14.dp),
+                modifier = Modifier.size(14.dp).drawDust(dust),
                 tint = colors.tertiary,
             )
             Text(
