@@ -1,11 +1,16 @@
 package uz.turgunboyevjurabek.muslimapp
 
+import com.google.gson.Gson
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import uz.turgunboyevjurabek.muslimapp.feature.data.local.MosqueCatalogData
+import uz.turgunboyevjurabek.muslimapp.feature.domain.model.MosqueArea
 import uz.turgunboyevjurabek.muslimapp.feature.domain.model.MosqueCoordinates
 import uz.turgunboyevjurabek.muslimapp.feature.domain.model.MosquePlace
+import uz.turgunboyevjurabek.muslimapp.feature.domain.model.MosqueSearchIndex
 import uz.turgunboyevjurabek.muslimapp.feature.domain.model.nearbyMosques
+import java.io.File
 
 class NearbyMosqueTest {
     private val origin = MosqueCoordinates(41.0, 69.0)
@@ -31,6 +36,22 @@ class NearbyMosqueTest {
         assertEquals("1", results.first().place.id)
         assertEquals("50", results.last().place.id)
         assertTrue(results.zipWithNext().all { (first, next) -> first.distanceMeters < next.distanceMeters })
+    }
+
+    @Test
+    fun bundledQorovultepaMosqueAppearsNearbyAndInFargonaSearch() {
+        val catalog = File("src/main/assets/uzbekistan_mosques.json").bufferedReader().use { reader ->
+            Gson().fromJson(reader, MosqueCatalogData::class.java)
+        }
+        val nearest = nearbyMosques(MosqueCoordinates(40.51880, 71.22545), catalog.mosques).first()
+        assertEquals("verified/qorovultepa-bagdod", nearest.place.id)
+        assertTrue(nearest.distanceMeters < 20)
+
+        val regionalMosques = MosqueArea.Fargona.selectMosques(catalog.mosques, emptyList())
+        val search = MosqueSearchIndex(regionalMosques, catalog.cities)
+        assertTrue(nearest.place in search.search("Qorovultepa"))
+        assertTrue(nearest.place in search.search("Қоровултепа"))
+        assertTrue(search.search("Qodirqul hoji").any { it.id == "verified/qodirqul-hoji-bagdod" })
     }
 
     private fun mosque(id: String, latitude: Double) = MosquePlace(id, MosqueCoordinates(latitude, 69.0), id)

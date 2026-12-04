@@ -1,0 +1,22 @@
+[
+  {
+    "id": "verified/qorovultepa-bagdod",
+    "coordinates": { "latitude": 40.51875, "longitude": 71.22537 },
+    "name": "Qorovultepa masjidi",
+    "names": { "uz-Cyrl": "Қоровултепа масжиди" },
+    "address": "Shifokorlar ko‘chasi 2, Bag‘dod tumani",
+    "locality": "Qorovultepa",
+    "source": "https://old.muslim.uz/pdf_2029/MASJIDLAR%20ROYXATI.pdf#page=44",
+    "locationSource": "https://www.google.com/maps?cid=3801403098699001951"
+  },
+  {
+    "id": "verified/qodirqul-hoji-bagdod",
+    "coordinates": { "latitude": 40.46906, "longitude": 71.20990 },
+    "name": "Qodirqul hoji masjidi",
+    "names": { "uz-Cyrl": "Қодирқул ҳожи масжиди" },
+    "address": "Navbahor ko‘chasi 20, Bag‘dod tumani",
+    "locality": "Bag‘dod",
+    "source": "https://old.muslim.uz/pdf_2029/MASJIDLAR%20ROYXATI.pdf#page=44",
+    "locationSource": "https://www.google.com/maps/place/Qodirqul+xoji+mosque/data=!4m2!3m1!1s0x38bb030057f6d153:0x4efabfb079749906"
+  }
+]
