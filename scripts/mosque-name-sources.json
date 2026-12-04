@@ -1,4 +1,66 @@
 {
+  "way/1446312149": {
+    "name": "Xuton jome masjidi",
+    "names": { "uz-Cyrl": "Хутон жоме масжиди" },
+    "osmTags": { "addr:full": "Бектемир кўчаси, 46", "note": "Хутон" },
+    "source": "https://masjid.uz/toshkent-v/toshkent-sh/bektemir-tumani/192-xuton.html"
+  },
+  "way/110906325": {
+    "name": "Ubay ibn Ka’b jome masjidi",
+    "names": { "uz-Cyrl": "Убай ибн Каъб жоме масжиди" },
+    "aliases": ["Bo‘rijar"],
+    "osmTags": { "addr:street": "Al-Xorazmiy ko'chasi", "addr:housenumber": "63" },
+    "source": "https://masjid.uz/toshkent-v/toshkent-sh/chilonzor-tumani/271-burijar.html",
+    "addressSource": "https://yandex.uz/maps/org/ubay_ibn_ka_b_jome_masjidi/170599509886/"
+  },
+  "way/102381391": {
+    "name": "Katta Qozirobod jome masjidi",
+    "names": { "uz-Cyrl": "Катта Қозиробод жоме масжиди" },
+    "aliases": ["Qozirobod"],
+    "osmTags": { "addr:street": "Chilonzor ko'chasi", "name": "Qozirobod" },
+    "source": "https://masjid.uz/toshkent-v/toshkent-sh/chilonzor-tumani/270-katta-qozirabod.html",
+    "addressSource": "https://yandex.com/maps/org/katta_qozirobod_masjidi/128952813337/"
+  },
+  "relation/18199933": {
+    "name": "Abdulloh ibn Zubayr jome masjidi",
+    "names": { "uz-Cyrl": "Абдуллоҳ ибн Зубайр жоме масжиди" },
+    "osmTags": { "amenity": "place_of_worship", "religion": "muslim" },
+    "source": "https://muslim.uz/uz/e/post/3709-xushxabar-toshkent-shahrida-3-ming-o-rinli-masjid-ochildi",
+    "addressSource": "https://yandex.uz/maps/org/abdulloh_ibn_zubayr_jome_masjidi/119396843786/"
+  },
+  "node/11927043307": {
+    "name": "Quddus Sharif jome masjidi",
+    "names": { "uz-Cyrl": "Қуддус Шариф жоме масжиди" },
+    "osmTags": { "addr:street": "Qipchoq ko'chasi", "name:uz-cyr": "Қуддус шариф жоме масжиди" },
+    "source": "https://masjid.uz/toshkent-v/toshkent-sh/sirgali-tumani/231-quddus-sharif.html",
+    "addressSource": "https://api-portal.gov.uz/uploads/11/2026/10/30/dba23c81-fc73-8100-dd2e-c5e3606598c2_media_.pdf#page=136"
+  },
+  "node/7137247908": {
+    "name": "Yahyo qori jome masjidi",
+    "names": { "uz-Cyrl": "Яҳё қори жоме масжиди" },
+    "osmTags": { "addr:full": "Шомахмудов кўчаси, 50", "note": "Яхё қори" },
+    "source": "https://masjid.uz/toshkent-v/toshkent-sh/shayhontohur-tumani/249-yahyo-qori.html"
+  },
+  "node/7137247907": {
+    "name": "Imom Hasan jome masjidi",
+    "names": { "uz-Cyrl": "Имом Ҳасан жоме масжиди" },
+    "osmTags": { "addr:full": "Ибн Сино 2-мавзеси 20а", "note": "Имом Хасан" },
+    "source": "https://masjid.uz/toshkent-v/toshkent-sh/shayhontohur-tumani/248-imom-hasan.html"
+  },
+  "node/7137247906": {
+    "name": "Huvaydo jome masjidi",
+    "names": { "uz-Cyrl": "Ҳувайдо жоме масжиди" },
+    "osmTags": { "addr:full": "Хувайдо 2-тор кўча 49а", "note": "Хувайдо" },
+    "source": "https://masjid.uz/toshkent-v/toshkent-sh/shayhontohur-tumani/247-xuvaydo.html"
+  },
+  "node/10095731794": {
+    "name": "Yahyoxon to‘ra jome masjidi",
+    "names": { "uz-Cyrl": "Яҳёхон тўра жоме масжиди" },
+    "aliases": ["Yaxyoxon to‘ra"],
+    "osmTags": { "addr:street": "To'raqo'rg'on ko'chasi", "addr:housenumber": "64" },
+    "source": "https://masjid.uz/namangan-v/230-namangan-shahri/1607-yahyoxon-tura.html",
+    "addressSource": "https://uz.near-place.com/yahyoxon-tora-masjid-turaqurgan-road-namangan"
+  },
   "way/1164547240": {
     "name": "Masjidul Latif jome masjidi",
     "names": { "uz-Cyrl": "Масжидул Латиф жоме масжиди" },

@@ -38,5 +38,35 @@
     "locality": "Samarqand",
     "source": "https://sammuslim.uz/oz/press/news/samarqand-viloyatida-tarovih-namozida-xatmi-quron-oqiladigan-masjidlar-royxati-2026",
     "locationSource": "https://yandex.uz/maps/org/dedi_faxriddinxon_hoji_safo_vali/15068637985/"
+  },
+  {
+    "id": "verified/labi-zax-uchtepa",
+    "coordinates": { "latitude": 41.31253, "longitude": 69.15840 },
+    "name": "Labi Zax jome masjidi",
+    "names": { "uz-Cyrl": "Лаби зах жоме масжиди" },
+    "address": "Atoiy 2-tor ko‘chasi 1, Uchtepa tumani",
+    "locality": "Toshkent",
+    "source": "https://masjid.uz/toshkent-v/toshkent-sh/uchtepa-tumani/2643-labizah.html",
+    "locationSource": "https://yandex.uz/maps/org/labi_zax_jome_masjidi/9455113241/"
+  },
+  {
+    "id": "verified/sulton-hoji-shayxontohur",
+    "coordinates": { "latitude": 41.31773, "longitude": 69.19446 },
+    "name": "Sulton hoji jome masjidi",
+    "names": { "uz-Cyrl": "Султон ҳожи жоме масжиди" },
+    "address": "Uchqo‘rg‘on 1-tor ko‘chasi 2, Shayxontohur tumani",
+    "locality": "Toshkent",
+    "source": "https://masjid.uz/toshkent-v/toshkent-sh/shayhontohur-tumani/258-sulton-x.html",
+    "locationSource": "https://yandex.uz/maps/org/sulton_xoji_masjidi/189108763523/"
+  },
+  {
+    "id": "verified/shayx-zayniddin-shayxontohur",
+    "coordinates": { "latitude": 41.32279, "longitude": 69.20496 },
+    "name": "Shayx Zayniddin jome masjidi",
+    "names": { "uz-Cyrl": "Шайх Зайниддин жоме масжиди" },
+    "address": "Ko‘kcha Darvoza ko‘chasi 390/1, Shayxontohur tumani",
+    "locality": "Toshkent",
+    "source": "https://masjid.uz/toshkent-v/toshkent-sh/shayhontohur-tumani/235-shayx-zayniddin.html",
+    "locationSource": "https://www.openstreetmap.org/relation/2317149"
   }
 ]
