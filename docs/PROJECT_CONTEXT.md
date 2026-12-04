@@ -57,7 +57,9 @@ Muslim App O‘zbekiston uchun namoz vaqtlari, tasbeh va Qibla funksiyalarini be
 
 Animatsiyalar [DustFeedback.kt](../app/src/main/java/uz/turgunboyevjurabek/muslimapp/feature/presentation/ui/components/DustFeedback.kt) orqali chiziladi. Tashqi JitPack paketi o‘rniga ilovada kichik Compose zarrachalari ishlatiladi. GPS tasdig‘i hudud muvaffaqiyatli saqlangach ko‘rinadi. Bosish, navigatsiya, saqlash va lokallashtirilgan matnlar mavjud komponentlarga tayangan.
 
-Debug va test APK’lari, 54 ta unit test va `lintRelease` o‘tdi. Samsung SM-S916N’da 9 ta instrumentatsiya testi o‘tdi. Ular zarrachalarning chizilishi va vaqtida yo‘qolishi, tez bosishdagi takrorlar, yengil rejim, Tasbixning ikkala mavzudagi amallari va Qibla tasdig‘ini qamrab oldi. Debug ilova Samsung’da odatdagi kirish nuqtasidan sovuq ishga tushdi. Haqiqiy GPS aniqlanishi, jonli xaritadagi zarrachalar va kadr vaqtining alohida o‘lchovi uchun qurilma sinovi qolgan.
+Debug va test APK’lari, 54 ta unit test va `lintRelease` o‘tdi. Samsung SM-S916N’da 13 ta instrumentatsiya testi o‘tdi. Ular zarrachalarning chizilishi va vaqtida yo‘qolishi, tez bosishdagi takrorlar, yengil rejim, Tasbixning ikkala mavzudagi amallari, Qibla tasdig‘i, masjid galereyasi va pastki qidiruvni qamrab oldi. Debug ilova Samsung’da odatdagi kirish nuqtasidan sovuq ishga tushdi.
+
+Android 16 emulyatorida 800 × 1280 va 1280 × 800 dp oynalarning oq hamda qora mavzularida oflayn jadvallar va kun tanlash testlari o‘tdi. Masjid galereyasiga kiradigan ikkita test emulyatorda qidiruv tayyor bo‘lishini kutishda to‘xtadi. Ikkalasi Samsung’da qayta o‘tkazildi va o‘tdi. Vaqtinchalik emulyator yopildi. Haqiqiy GPS aniqlanishi, jonli xaritadagi zarrachalar va kadr vaqtining alohida o‘lchovi uchun qurilma sinovi qolgan.
 
 ### Planshet va o‘zgaruvchan ekran o‘lchami
 
