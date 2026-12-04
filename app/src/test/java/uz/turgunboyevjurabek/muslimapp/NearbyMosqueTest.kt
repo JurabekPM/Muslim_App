@@ -124,6 +124,36 @@ class NearbyMosqueTest {
         assertTrue(mulla in search.search("Mulla Mirajon"))
     }
 
+    @Test
+    fun auditedPitnakMosquesAppearNearbyAndInXorazmSearch() {
+        val catalog = readCatalog()
+        val regionalMosques = MosqueArea.Xorazm.selectMosques(catalog.mosques, emptyList())
+        val search = MosqueSearchIndex(regionalMosques, catalog.cities)
+
+        val sulton = nearbyMosques(MosqueCoordinates(41.21772, 61.31335), catalog.mosques).first()
+        assertEquals("verified/sulton-sanjar-moziy-pitnak", sulton.place.id)
+        assertTrue(sulton.place in search.search("Султон Санжар Мозий"))
+
+        val marjon = nearbyMosques(MosqueCoordinates(41.18669, 61.30235), catalog.mosques).first()
+        assertEquals("verified/abdul-marjon-pitnak", marjon.place.id)
+        assertTrue(marjon.place in search.search("Abdul Marjon"))
+        assertTrue(marjon.place in search.search("Abul Marjan"))
+    }
+
+    @Test
+    fun verifiedBuxoroNamesUseTheExistingMosquePoints() {
+        val catalog = readCatalog()
+        val regionalMosques = MosqueArea.Buxoro.selectMosques(catalog.mosques, emptyList())
+        val search = MosqueSearchIndex(regionalMosques, catalog.cities)
+
+        val gazli = nearbyMosques(MosqueCoordinates(40.13142, 63.45616), catalog.mosques).first()
+        assertEquals("way/673398408", gazli.place.id)
+        assertTrue(gazli.place in search.search("Abdul Qodir Jiloni"))
+
+        val jondor = search.search("Qutayba ibn Muslim").single { it.id == "node/7474821505" }
+        assertTrue(jondor in search.search("Usto Farhod"))
+    }
+
     private fun readCatalog(): MosqueCatalogData =
         File("src/main/assets/uzbekistan_mosques.json").bufferedReader().use { reader ->
             Gson().fromJson(reader, MosqueCatalogData::class.java)

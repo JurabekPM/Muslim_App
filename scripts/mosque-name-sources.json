@@ -1,4 +1,40 @@
 {
+  "way/673398408": {
+    "name": "Abdul Qodir Jiloni jome masjidi",
+    "names": { "uz-Cyrl": "Абдул Қодир Жилони жоме масжиди" },
+    "aliases": ["Abdu Qodir Jeloniy", "Abdul Qodir Jiyloniy"],
+    "osmTags": { "amenity": "place_of_worship", "building": "yes", "religion": "muslim" },
+    "source": "https://old.muslim.uz/pdf_2029/MASJIDLAR%20ROYXATI.pdf#page=8",
+    "locationSource": "https://yandex.uz/maps/org/abdul_qodir_jiloni_masjidi/190717521673/"
+  },
+  "node/7474821505": {
+    "name": "Qutayba ibn Muslim jome masjidi",
+    "names": { "uz-Cyrl": "Қутайба ибн Муслим жоме масжиди" },
+    "aliases": ["Usto Farhod", "Usta Farhod", "Mirzo Sodiq Jondoriy"],
+    "osmTags": { "name": "Usto Farhod jom`e masjidi", "note": "Жондор туман Маҳмуд Торобий кўчаси 48 уй" },
+    "source": "https://muslim.uz/uz/e/post/2740-buxorodagi-masjidga-qutayba-ibn-muslim-nomi-berildi"
+  },
+  "node/7477359812": {
+    "name": "Hazrati Umar jome masjidi",
+    "names": { "uz-Cyrl": "Ҳазрати Умар жоме масжиди" },
+    "aliases": ["Hazrat Umar"],
+    "osmTags": { "name": "HAZRAT UMAR jom`e masjidi", "note": "Ромитан туман Я.Наврузов кўчаси 1 уй" },
+    "source": "https://old.muslim.uz/pdf_2029/MASJIDLAR%20ROYXATI.pdf#page=8"
+  },
+  "way/150011175": {
+    "name": "Piridastgir jome masjidi",
+    "names": { "uz-Cyrl": "Пиридастгир жоме масжиди" },
+    "aliases": ["Piri Dastgir", "Piri-dastgir"],
+    "osmTags": { "name": "Piri-dastgir jom`e masjidi", "addr:street": "Piridastgir koʻchasi" },
+    "source": "https://t.me/Buxoro_YHXB/14576"
+  },
+  "node/7139367602": {
+    "name": "Mavlono Shamsuddin Mahbubiy jome masjidi",
+    "names": { "uz-Cyrl": "Мавлоно Шамсуддин Маҳбубий жоме масжиди" },
+    "aliases": ["Mavlono Shamsuddin Mahbubi", "Mavlono Shamsutdin Mahbubi"],
+    "osmTags": { "name": "Mavlono Shamsuddin Mahbubi jom`e masjidi", "addr:full": "Бухоро шаҳар Тожиқараев кўчаси 47" },
+    "source": "https://masjid.uz/buxoro-viloyati/167-buxoro-shahri/506-mavlono-shamsuddin-mahbubiy.html"
+  },
   "way/700110299": {
     "name": "Ummul Quro jome masjidi",
     "names": { "uz-Cyrl": "Уммул қуро жоме масжиди" },
