@@ -154,6 +154,25 @@ class NearbyMosqueTest {
         assertTrue(jondor in search.search("Usto Farhod"))
     }
 
+    @Test
+    fun verifiedBogotMosquesAppearNearbyAndInXorazmSearch() {
+        val catalog = readCatalog()
+        val regionalMosques = MosqueArea.Xorazm.selectMosques(catalog.mosques, emptyList())
+        val search = MosqueSearchIndex(regionalMosques, catalog.cities)
+        val localChecks = listOf(
+            Triple("verified/nazar-ota-bogot", MosqueCoordinates(41.32477, 60.82499), "Назар ота"),
+            Triple("verified/ismoil-shayx-bobo-bogot", MosqueCoordinates(41.33194, 60.86830), "Ismoil Shayx bobo"),
+            Triple("verified/darvesh-bobo-bogot", MosqueCoordinates(41.36781, 60.82366), "Дарвеш бобо"),
+            Triple("verified/abdol-bobo-bogot", MosqueCoordinates(41.35718, 60.84515), "Abdol bobo"),
+        )
+        for ((id, origin, query) in localChecks) {
+            val nearest = nearbyMosques(origin, catalog.mosques).first().place
+            assertEquals(id, nearest.id)
+            assertTrue(nearest in search.search(query))
+        }
+        assertTrue(search.search("Odina Eshonbobo").any { it.id == "node/6341816228" })
+    }
+
     private fun readCatalog(): MosqueCatalogData =
         File("src/main/assets/uzbekistan_mosques.json").bufferedReader().use { reader ->
             Gson().fromJson(reader, MosqueCatalogData::class.java)

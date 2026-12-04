@@ -754,5 +754,56 @@
     "names": { "uz-Cyrl": "Қайнар" },
     "osmTags": { "addr:full": "Китоб тумани, Қайнар ҚФЙ, Қайнар қишлоғи, 24" },
     "source": "https://old.muslim.uz/pdf_2029/MASJIDLAR%20ROYXATI.pdf"
+  },
+  "node/6341816228": {
+    "name": "Odina Eshon bobo jome masjidi",
+    "names": { "uz-Cyrl": "Одина Эшон бобо жоме масжиди" },
+    "aliases": ["Odina Eshonbobo"],
+    "osmTags": { "name": "jom`e masjidi", "religion": "muslim" },
+    "source": "https://masjid.uz/xorazm-v/288-bogot-tumani/2272-odina-eshonbobo.html"
+  },
+  "node/12138274473": {
+    "name": "Ko‘kcha Oqtepa jome masjidi",
+    "names": { "uz-Cyrl": "Кўкча Оқтепа жоме масжиди" },
+    "osmTags": { "amenity": "place_of_worship", "religion": "muslim" },
+    "source": "https://masjid.uz/toshkent-v/toshkent-sh/uchtepa-tumani/179-kukcha-oqtepa.html"
+  },
+  "node/7137204574": {
+    "name": "Mirbobo ota jome masjidi",
+    "names": { "uz-Cyrl": "Мирбобо ота жоме масжиди" },
+    "osmTags": { "addr:full": "Юсуф Саккокий 1-тор кўчаси, 21", "note": "Мирбобо ота" },
+    "source": "https://masjid.uz/toshkent-v/toshkent-sh/uchtepa-tumani/185-mirbobo-ota.html"
+  },
+  "way/1461465597": {
+    "name": "Abu Hurayra jome masjidi",
+    "names": { "uz-Cyrl": "Абу Ҳурайра жоме масжиди" },
+    "osmTags": { "addr:housenumber": "1", "addr:street": "Садокат улица", "building": "mosque" },
+    "source": "https://masjid.uz/toshkent-v/toshkent-sh/uchtepa-tumani/187-abu-hurayra.html"
+  },
+  "way/440890754": {
+    "name": "Do‘stjonboy jome masjidi",
+    "names": { "uz-Cyrl": "Дўстжонбой жоме масжиди" },
+    "osmTags": { "addr:housenumber": "2", "addr:street": "Sag'bon 13-o'tish yo'li", "building": "mosque" },
+    "source": "https://masjid.uz/toshkent-v/toshkent-sh/olmazor-tumani/201-dustjonboy.html"
+  },
+  "node/7137204533": {
+    "name": "Oqqo‘rg‘on jome masjidi",
+    "names": { "uz-Cyrl": "Оққўрғон жоме масжиди" },
+    "aliases": ["Oqqo‘rg‘on mahalliy"],
+    "osmTags": { "addr:full": "Ойдин кўчаси, 29", "note": "Оққўрғон (маҳаллий)" },
+    "source": "https://masjid.uz/toshkent-v/toshkent-sh/mirzo-ulugbek-tumani/226-oqqorgon.html"
+  },
+  "node/10096606221": {
+    "name": "Umarboy xoji jome’ masjidi",
+    "aliases": ["Tepaqo‘rg‘on jome masjidi"],
+    "osmTags": { "name": "Umarboy xoji jome’ masjidi", "religion": "muslim" },
+    "source": "https://praysalat.com/mosque/namangan/16055-tepaqorgon-jome-masjidi"
+  },
+  "node/4507727896": {
+    "name": "Xo‘ja Is’hoqi Vali jome masjidi",
+    "names": { "uz-Cyrl": "Хўжа Исҳоқи Вали жоме масжиди" },
+    "aliases": ["Xo'ja Is`hoqi Bali jom`e masjidi"],
+    "osmTags": { "name": "Xo'ja Is`hoqi Bali jom`e masjidi" },
+    "source": "https://masjid.uz/samarqand-v/188-samarqand-tumani/762-xuja-ishoqi-vali.html"
   }
 }

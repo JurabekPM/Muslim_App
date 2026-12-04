@@ -1,5 +1,37 @@
 # Masjidlar katalogi qamrovi
 
+## Yakuniy respublika solishtiruvi
+
+2026-yil 4-dekabrdagi solishtiruvda 14 hudud qamrab olindi. [Masjid.uz arxivi](https://masjid.uz/component/content) 13 hudud va 175 ta tuman yoki shahar guruhidan 1 822 ta yozuv berdi. Toshkent viloyati bo‘yicha [Idoraning 2020-yilgi ro‘yxatidagi](https://old.muslim.uz/pdf_2029/MASJIDLAR%20ROYXATI.pdf) 5 guruhdan 44 ta yozuv ishlatildi. 2 291 ta avvalgi katalog nuqtasi [OpenStreetMap’ning 2026-yil 3-dekabrdagi nusxasi](https://download.geofabrik.de/asia/uzbekistan.html) bilan tekshirildi.
+
+| Hudud | Tuman va shahar guruhlari | Manba yozuvlari |
+| --- | ---: | ---: |
+| Andijon | 18 | 181 |
+| Buxoro | 11 | 103 |
+| Farg‘ona | 18 | 199 |
+| Jizzax | 13 | 170 |
+| Namangan | 11 | 187 |
+| Navoiy | 9 | 76 |
+| Qashqadaryo | 14 | 183 |
+| Qoraqalpog‘iston | 17 | 51 |
+| Samarqand | 16 | 281 |
+| Sirdaryo | 11 | 73 |
+| Surxondaryo | 15 | 99 |
+| Toshkent shahri | 11 | 122 |
+| Toshkent viloyati | 5 | 44 |
+| Xorazm | 11 | 97 |
+| **Jami** | **180** | **1 866** |
+
+[Tumanlar kesimidagi jadvalning](mosque-coverage-by-district.csv) `2026-12-04` qatorlarida nom va tuman chegarasi bo‘yicha dastlabki solishtiruv berilgan. Jami 956 ta qator tegishli tuman ichida yagona nom bilan mos keldi. Ma’muriy chegarasi aniqlanmagan, boshqa imloda yozilgan va bir nechta nomzodi bor joylar qo‘shimcha tekshiruvga kiradi. Ochiq ro‘yxatlar turli yillarga oid, shuning uchun katalogning to‘liqlik foizini bu raqamlardan hisoblab bo‘lmaydi.
+
+- Bog‘otdagi **Nazar ota**, **Ismoil Shayx bobo**, **Darvesh bobo** va **Abdol bobo** jome masjidlari qo‘shildi. Nazar ota va Ismoil Shayx bobo arxiv xaritasi va joy katalogida mos keldi. Darvesh boboning ochilish xabari Nurafshondagi amaldagi xarita nuqtasi bilan, Abdol bobo esa Idora ro‘yxati va bino Plus Code’i bilan tekshirildi. **Odina Eshon bobo** nomi arxivdagi nuqtadan 25 metr naridagi mavjud OSM yozuviga biriktirildi. [Koordinata manbalari](../scripts/verified-mosque-locations.json) · [Odina Eshon bobo arxivi](https://masjid.uz/xorazm-v/288-bogot-tumani/2272-odina-eshonbobo.html)
+- Toshkentning Yakkasaroy tumanidagi **Usmon bin Ma’zun** jome masjidi arxiv xaritasi va Qushbegidagi Plus Code bilan tasdiqlandi. Toshkentda beshta mavjud nuqtaning nomi to‘ldirildi. Namangandagi **Umarboy xoji** «Tepaqo‘rg‘on», Samarqanddagi **Xo‘ja Is’hoqi Vali** esa xaritadagi avvalgi nomi bilan ham qidiriladi. [Koordinata manbalari](../scripts/verified-mosque-locations.json) · [Nom manbalari](../scripts/mosque-name-sources.json)
+- Bog‘otdagi **Erali eshon bobo** masjidi Xo‘jalik qishlog‘i ro‘yxatida va 2026-yilgi ochilish xabarida tasdiqlandi. Masjid arxiv sahifasida ko‘cha, uy raqami va xarita nuqtasi berilmagan. Aniq bino koordinatasi topilmagani sabab katalogga qo‘shilmadi. Taval bobo bo‘yicha xaritalardagi nuqtalar farq qiladi. Marhamatda Ibrohim Xalilulloh va Imom al-Buxoriy uchun arxiv xaritasi bilan OSM binolarining nomlari o‘zaro teskari chiqdi. [Erali eshon bobo arxivi](https://masjid.uz/xorazm-v/288-bogot-tumani/2259-erali-bobo.html) · [Idora ro‘yxati](https://old.muslim.uz/pdf_2029/MASJIDLAR%20ROYXATI.pdf#page=52) · [Ochilish xabari](https://www.muslim.uz/uz/e/post/47991-bog-otda-erali-eshon-bobo-masjidi-yangi-binosi-ochildi-fotolavha)
+
+Yangilangan katalogda **2 296 ta yozuv**, shundan **59 tasi Xorazmda**. Avvalgi yozuvlarning ID va koordinatalari saqlandi.
+
+## Oldingi tekshiruvlar
+
 2026-yil 4-dekabrda katalog O‘zbekiston musulmonlari idorasining [2020-yilda faoliyati qayta boshlangan masjidlar ro‘yxati](https://muslim.uz/uz/e/post/20083-faoliyat-boshlaydigan-masjidlar-ro-yxati) va uning [PDF nusxasi](https://old.muslim.uz/pdf_2029/MASJIDLAR%20ROYXATI.pdf#page=44) bilan solishtirildi. Samarqand uchun [2026-yilgi tarovih ro‘yxati](https://sammuslim.uz/oz/press/news/samarqand-viloyatida-tarovih-namozida-xatmi-quron-oqiladigan-masjidlar-royxati-2026) ham ishlatildi. Ikkala ro‘yxat ham ma’lum davrga tegishli. Bir masjid ikkala manbada kelishi mumkin. 2020-yilgi PDF Toshkent shahrini qamramaydi.
 
 | Rasmiy manba | Tuman va shahar guruhlari | Yozuvlar | Tuman ichida yagona nom mosligi | Qo‘shimcha tekshiruv |
