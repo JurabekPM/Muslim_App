@@ -88,5 +88,25 @@
     "locality": "Marg‘ilon",
     "source": "https://old.muslim.uz/pdf_2029/MASJIDLAR%20ROYXATI.pdf#page=43",
     "locationSource": "https://www.google.com/maps/search/?api=1&query=FP6M%2BG4G%2C%20Margilan%2C%20Uzbekistan"
+  },
+  {
+    "id": "verified/sulton-sanjar-moziy-pitnak",
+    "coordinates": { "latitude": 41.21768, "longitude": 61.31329 },
+    "name": "Sulton Sanjar Moziy jome masjidi",
+    "names": { "uz-Cyrl": "Султон Санжар Мозий жоме масжиди" },
+    "address": "Do‘stlik ko‘chasi, Muhabbat mahallasi, Tuproqqal’a tumani",
+    "locality": "Pitnak",
+    "source": "https://muslim.uz/uz/e/post/44203-xorazmda-sulton-sanjar-moziy-masjidi-foydalanishga-topshirildi-foto",
+    "locationSource": "https://yandex.uz/maps/org/masjid/40414969648/"
+  },
+  {
+    "id": "verified/abdul-marjon-pitnak",
+    "coordinates": { "latitude": 41.18667, "longitude": 61.30231 },
+    "name": "Abdul Marjon jome masjidi",
+    "names": { "uz-Cyrl": "Абдул Маржон жоме масжиди", "en": "Abul Marjan Jame Mosque" },
+    "address": "Pitnak shahri, Tuproqqal’a tumani",
+    "locality": "Pitnak",
+    "source": "https://old.muslim.uz/pdf_2029/MASJIDLAR%20ROYXATI.pdf#page=53",
+    "locationSource": "https://prayersconnect.com/mosques/86008825-abul-marjan-jame-mosque-pitnak-xorazm-region-uzbekistan"
   }
 ]
