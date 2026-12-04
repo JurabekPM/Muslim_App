@@ -170,6 +170,25 @@ $mosques = @(
 )
 $cities = @($citySource.elements | Sort-Object { $_.tags.name }, id | ForEach-Object { Convert-Place $_ })
 if ($mosques.Count -lt 100 -or $cities.Count -lt 20) { throw 'The OpenStreetMap response is incomplete.' }
+$verifiedLocations = Get-Content -Raw -LiteralPath (Join-Path $PSScriptRoot 'verified-mosque-locations.json') | ConvertFrom-Json -AsHashtable
+$mosqueIds = [System.Collections.Generic.HashSet[string]]::new()
+foreach ($place in $mosques) { [void]$mosqueIds.Add($place.id) }
+foreach ($place in $verifiedLocations) {
+    if (!$mosqueIds.Add($place.id)) { throw "Duplicate mosque ID: $($place.id)" }
+    $nearMatch = $mosques | Where-Object {
+        [math]::Abs($_.coordinates.latitude - $place.coordinates.latitude) -lt 0.00045 -and
+        [math]::Abs($_.coordinates.longitude - $place.coordinates.longitude) -lt 0.0006
+    } | Select-Object -First 1
+    if ($nearMatch) { throw "Check whether $($place.id) and $($nearMatch.id) are the same mosque." }
+    $mosques += [ordered]@{
+        id = $place.id
+        coordinates = $place.coordinates
+        name = $place.name
+        address = $place.address
+        names = $place.names
+        locality = $place.locality
+    }
+}
 $catalog = [ordered]@{
     attribution = 'OpenStreetMap contributors, ODbL 1.0, https://www.openstreetmap.org/copyright'
     mosquesUpdatedAt = $mosqueSource.osm3s.timestamp_osm_base
