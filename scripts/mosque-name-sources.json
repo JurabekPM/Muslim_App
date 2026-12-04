@@ -1,4 +1,46 @@
 {
+  "way/700110299": {
+    "name": "Ummul Quro jome masjidi",
+    "names": { "uz-Cyrl": "Уммул қуро жоме масжиди" },
+    "aliases": ["Umm-al Quro"],
+    "osmTags": { "name": "Umm-al Quro jome' masjidi", "religion": "muslim" },
+    "source": "https://old.muslim.uz/pdf_2029/MASJIDLAR%20ROYXATI.pdf#page=42"
+  },
+  "node/10824854320": {
+    "name": "Toyyiba jome masjidi",
+    "names": { "uz-Cyrl": "Тоййиба жоме масжиди" },
+    "aliases": ["Toyiba"],
+    "osmTags": { "name": "Toyiba jome' masjidi", "addr:housenumber": "50" },
+    "source": "https://old.muslim.uz/pdf_2029/MASJIDLAR%20ROYXATI.pdf#page=42"
+  },
+  "node/10820026079": {
+    "name": "Imom Zahiriddin jome masjidi",
+    "names": { "uz-Cyrl": "Имом Заҳириддин жоме масжиди" },
+    "aliases": ["Imom Zaxriddin"],
+    "osmTags": { "name": "Imom Zaxriddin jome' masjidi", "addr:housenumber": "199a" },
+    "source": "https://old.muslim.uz/pdf_2029/MASJIDLAR%20ROYXATI.pdf#page=43"
+  },
+  "node/10824997542": {
+    "name": "Mulla Mirzajon jome masjidi",
+    "names": { "uz-Cyrl": "Мулла Мирзажон жоме масжиди" },
+    "aliases": ["Mulla Mirajon"],
+    "osmTags": { "name": "Mulla Mirajon jome' masjidi", "location": "Kaptarxona qishlog'i" },
+    "source": "https://api3.fergana.uz/files/150400/regulatoryDocument/file-2095136356323680.pdf#page=4"
+  },
+  "way/559352109": {
+    "name": "Sultoni Orifin jome masjidi",
+    "names": { "uz-Cyrl": "Султони Орифин жоме масжиди" },
+    "aliases": ["Sulton Orifiy", "Sulton Orifiyn", "Sultoni Orifiyn"],
+    "osmTags": { "name": "Sulton Orifiy jome' masjidi", "location": "Loyson qishlog'i" },
+    "source": "https://old.muslim.uz/pdf_2029/MASJIDLAR%20ROYXATI.pdf#page=50"
+  },
+  "node/10825110950": {
+    "name": "Abu Muso al-Ash’ariy jome masjidi",
+    "names": { "uz-Cyrl": "Абу Мусо ал-Ашъарий жоме масжиди" },
+    "aliases": ["Abu Muso Al Ash'oriy", "Abu Muso al-Ashariy"],
+    "osmTags": { "name": "Abu Muso Al Ash'oriy jome' masjidi", "location": "Katta Tagob qishlog'i" },
+    "source": "https://old.muslim.uz/pdf_2029/MASJIDLAR%20ROYXATI.pdf#page=48"
+  },
   "way/1446312149": {
     "name": "Xuton jome masjidi",
     "names": { "uz-Cyrl": "Хутон жоме масжиди" },

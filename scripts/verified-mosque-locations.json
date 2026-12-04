@@ -68,5 +68,25 @@
     "locality": "Toshkent",
     "source": "https://masjid.uz/toshkent-v/toshkent-sh/shayhontohur-tumani/235-shayx-zayniddin.html",
     "locationSource": "https://www.openstreetmap.org/relation/2317149"
+  },
+  {
+    "id": "verified/sarkor-beshariq",
+    "coordinates": { "latitude": 40.37357, "longitude": 70.46288 },
+    "name": "Sarkor jome masjidi",
+    "names": { "uz-Cyrl": "Саркор жоме масжиди" },
+    "address": "Sarkor ko‘chasi 48, Beshariq tumani",
+    "locality": "Andarxon",
+    "source": "https://old.muslim.uz/pdf_2029/MASJIDLAR%20ROYXATI.pdf#page=46",
+    "locationSource": "https://t.me/shukurullohdomla_rasmiy/317"
+  },
+  {
+    "id": "verified/jannatlar-kaliti-margilon",
+    "coordinates": { "latitude": 40.46105, "longitude": 71.73416 },
+    "name": "Jannatlar kaliti jome masjidi",
+    "names": { "uz-Cyrl": "Жаннатлар калити жоме масжиди" },
+    "address": "Furqat ko‘chasi 29V, Marg‘ilon shahri",
+    "locality": "Marg‘ilon",
+    "source": "https://old.muslim.uz/pdf_2029/MASJIDLAR%20ROYXATI.pdf#page=43",
+    "locationSource": "https://www.google.com/maps/search/?api=1&query=FP6M%2BG4G%2C%20Margilan%2C%20Uzbekistan"
   }
 ]

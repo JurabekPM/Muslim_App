@@ -106,6 +106,24 @@ class NearbyMosqueTest {
         assertTrue(yahyo in search.search("Yaxyoxon to‘ra"))
     }
 
+    @Test
+    fun auditedFargonaMosquesAppearNearbyAndInRegionalSearch() {
+        val catalog = readCatalog()
+        val regionalMosques = MosqueArea.Fargona.selectMosques(catalog.mosques, emptyList())
+        val search = MosqueSearchIndex(regionalMosques, catalog.cities)
+
+        val sarkor = nearbyMosques(MosqueCoordinates(40.37360, 70.46292), catalog.mosques).first()
+        assertEquals("verified/sarkor-beshariq", sarkor.place.id)
+        assertTrue(sarkor.place in search.search("Sarkor"))
+
+        val jannatlar = nearbyMosques(MosqueCoordinates(40.46107, 71.73417), catalog.mosques).first()
+        assertEquals("verified/jannatlar-kaliti-margilon", jannatlar.place.id)
+        assertTrue(jannatlar.place in search.search("Жаннатлар калити"))
+
+        val mulla = search.search("Mulla Mirzajon").single { it.id == "node/10824997542" }
+        assertTrue(mulla in search.search("Mulla Mirajon"))
+    }
+
     private fun readCatalog(): MosqueCatalogData =
         File("src/main/assets/uzbekistan_mosques.json").bufferedReader().use { reader ->
             Gson().fromJson(reader, MosqueCatalogData::class.java)
