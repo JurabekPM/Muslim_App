@@ -18,5 +18,25 @@
     "locality": "Bag‘dod",
     "source": "https://old.muslim.uz/pdf_2029/MASJIDLAR%20ROYXATI.pdf#page=44",
     "locationSource": "https://www.google.com/maps/place/Qodirqul+xoji+mosque/data=!4m2!3m1!1s0x38bb030057f6d153:0x4efabfb079749906"
+  },
+  {
+    "id": "verified/yangiobod-samarqand-shahri",
+    "coordinates": { "latitude": 39.65867, "longitude": 66.91299 },
+    "name": "Yangiobod jome masjidi",
+    "names": { "uz-Cyrl": "Янгиобод жоме масжиди" },
+    "address": "Mash’al mahallasi, Samarqand shahri",
+    "locality": "Samarqand",
+    "source": "https://sammuslim.uz/oz/press/news/samarqand-viloyatida-tarovih-namozida-xatmi-quron-oqiladigan-masjidlar-royxati-2026",
+    "locationSource": "https://yandex.com/maps/org/mechet_yangiabad/128942987157/"
+  },
+  {
+    "id": "verified/xoja-safoiy-vali-samarqand",
+    "coordinates": { "latitude": 39.64764, "longitude": 66.98742 },
+    "name": "Xo‘ja Safoiy Vali jome masjidi",
+    "names": { "uz-Cyrl": "Хўжа Сафоий Вали жоме масжиди" },
+    "address": "Xiva ko‘chasi 1, Samarqand shahri",
+    "locality": "Samarqand",
+    "source": "https://sammuslim.uz/oz/press/news/samarqand-viloyatida-tarovih-namozida-xatmi-quron-oqiladigan-masjidlar-royxati-2026",
+    "locationSource": "https://yandex.uz/maps/org/dedi_faxriddinxon_hoji_safo_vali/15068637985/"
   }
 ]

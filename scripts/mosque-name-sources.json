@@ -1,4 +1,426 @@
 {
+  "way/1164547240": {
+    "name": "Masjidul Latif jome masjidi",
+    "names": { "uz-Cyrl": "Масжидул Латиф жоме масжиди" },
+    "aliases": ["Muhammad Said xo'ja jome' masjidi"],
+    "osmTags": { "location": "To'laboy qishlog'i", "religion": "muslim" },
+    "source": "https://muslim.uz/oz/e/post/17770--6654",
+    "addressSource": "https://yandex.uz/maps/org/masjidul_latif_masjidi/145809522135/"
+  },
+  "node/7139516330": {
+    "name": "Toxir Shayx jome masjidi",
+    "names": { "uz-Cyrl": "Тоҳир Шайх жоме масжиди" },
+    "aliases": ["Tohir Shayx"],
+    "osmTags": { "addr:full": "Пайариқ тумани Таҳиршайх маҳалла", "note": "Тоҳир Шайх" },
+    "source": "https://sammuslim.uz/oz/press/news/samarqand-viloyatida-tarovih-namozida-xatmi-quron-oqiladigan-masjidlar-royxati-2025",
+    "addressSource": "https://uzbekistan.travel/uz/o/samarqand-viloyati/"
+  },
+  "node/7139516315": {
+    "name": "Eshon Temirxon to‘ra jome masjidi",
+    "names": { "uz-Cyrl": "Эшон Темирхон тўра жоме масжиди" },
+    "aliases": ["Muhojirlar"],
+    "osmTags": { "addr:full": "Иштихон тумани Орлот маҳалла", "note": "Муҳожирлар" },
+    "source": "https://sammuslim.uz/oz/press/news/samarqand-viloyatida-tarovih-namozida-xatmi-quron-oqiladigan-masjidlar-royxati-2026",
+    "addressSource": "https://yandex.uz/maps/org/62292855157/"
+  },
+  "node/7139516298": {
+    "name": "Yangiqo‘rg‘on jome masjidi",
+    "names": { "uz-Cyrl": "Янгиқўрғон жоме масжиди" },
+    "osmTags": { "addr:full": "Оқдарё туман Янгиқўрғон МФЙ", "note": "Янгиқурғон" },
+    "source": "https://sammuslim.uz/oz/press/news/samarqand-viloyatida-tarovih-namozida-xatmi-quron-oqiladigan-masjidlar-royxati-2026",
+    "addressSource": "https://yandex.uz/maps/org/211143789415/"
+  },
+  "node/7139515273": {
+    "name": "Muhammad Amin ota jome masjidi",
+    "names": { "uz-Cyrl": "Муҳаммад Амин ота жоме масжиди" },
+    "aliases": ["Qo'shboqqolli jom`e masjidi"],
+    "osmTags": { "addr:full": "Самарқанд шаҳар Т.Зеҳний кўча 25" },
+    "source": "https://sammuslim.uz/oz/press/news/samarqand-viloyatida-tarovih-namozida-xatmi-quron-oqiladigan-masjidlar-royxati-2026"
+  },
+  "node/7139516220": {
+    "name": "Ahmad Yassaviy 2 jome masjidi",
+    "names": { "uz-Cyrl": "Аҳмад Яссавий 2 жоме масжиди" },
+    "osmTags": { "addr:full": "Ургут шаҳар Гулистон МФЙ", "note": "Ахмад Яссавий 2" },
+    "source": "https://sammuslim.uz/oz/press/news/samarqand-viloyatida-tarovih-namozida-xatmi-quron-oqiladigan-masjidlar-royxati-2026"
+  },
+  "node/7139516230": {
+    "name": "G‘uzni mahalla jome masjidi",
+    "names": { "uz-Cyrl": "Ғузни маҳалла жоме масжиди" },
+    "osmTags": { "addr:full": "Ургут шаҳар Ғузни МФЙ", "note": "Ғузни маҳалла" },
+    "source": "https://sammuslim.uz/oz/press/news/samarqand-viloyatida-tarovih-namozida-xatmi-quron-oqiladigan-masjidlar-royxati-2026"
+  },
+  "node/7139516244": {
+    "name": "Mirza Ulug‘bek jome masjidi",
+    "names": { "uz-Cyrl": "Мирза Улуғбек жоме масжиди" },
+    "osmTags": { "addr:full": "Ургут шаҳар Чағизмон МФЙ", "note": "Мирза Улуғбек" },
+    "source": "https://sammuslim.uz/oz/press/news/samarqand-viloyatida-tarovih-namozida-xatmi-quron-oqiladigan-masjidlar-royxati-2026"
+  },
+  "node/7139516267": {
+    "name": "Xoja Amon jome masjidi",
+    "names": { "uz-Cyrl": "Хожа Амон жоме масжиди" },
+    "osmTags": { "addr:full": "Ургут шаҳар Торинжак МФЙ", "note": "Хожа Амон" },
+    "source": "https://sammuslim.uz/oz/press/news/samarqand-viloyatida-tarovih-namozida-xatmi-quron-oqiladigan-masjidlar-royxati-2026"
+  },
+  "node/7139516272": {
+    "name": "Shayx Qutbiddinxon jome masjidi",
+    "names": { "uz-Cyrl": "Шайх Қутбиддинхон жоме масжиди" },
+    "osmTags": { "addr:full": "Ургут шаҳар Сўфиён МФЙ", "note": "Шайх Қутбиддинхон" },
+    "source": "https://sammuslim.uz/oz/press/news/samarqand-viloyatida-tarovih-namozida-xatmi-quron-oqiladigan-masjidlar-royxati-2026"
+  },
+  "node/7139516276": {
+    "name": "Beshariq Changal jome masjidi",
+    "names": { "uz-Cyrl": "Бешариқ Чангал жоме масжиди" },
+    "osmTags": { "addr:full": "Булунғур тумани Чангал маҳалласи", "note": "Бешариқ Чангал" },
+    "source": "https://sammuslim.uz/oz/press/news/samarqand-viloyatida-tarovih-namozida-xatmi-quron-oqiladigan-masjidlar-royxati-2026"
+  },
+  "node/7139516277": {
+    "name": "Bulung‘ur jome masjidi",
+    "names": { "uz-Cyrl": "Булунғур жоме масжиди" },
+    "osmTags": { "addr:full": "Булунғур тумани Бешқўтон маҳалласи", "note": "Булунғур" },
+    "source": "https://sammuslim.uz/oz/press/news/samarqand-viloyatida-tarovih-namozida-xatmi-quron-oqiladigan-masjidlar-royxati-2026"
+  },
+  "node/7139516279": {
+    "name": "Isori O‘rokli jome masjidi",
+    "names": { "uz-Cyrl": "Исори Ўрокли жоме масжиди" },
+    "osmTags": { "addr:full": "Булунғур тумани Исори Ўроқли маҳалласи", "note": "Исори Ўрокли" },
+    "source": "https://sammuslim.uz/oz/press/news/samarqand-viloyatida-tarovih-namozida-xatmi-quron-oqiladigan-masjidlar-royxati-2026"
+  },
+  "node/7139516280": {
+    "name": "Kildon jome masjidi",
+    "names": { "uz-Cyrl": "Килдон жоме масжиди" },
+    "osmTags": { "addr:full": "Булунғур тумани Килдон маҳалласи", "note": "Килдон" },
+    "source": "https://sammuslim.uz/oz/press/news/samarqand-viloyatida-tarovih-namozida-xatmi-quron-oqiladigan-masjidlar-royxati-2026"
+  },
+  "node/7139516283": {
+    "name": "Oq tepa jome masjidi",
+    "names": { "uz-Cyrl": "Оқ тепа жоме масжиди" },
+    "osmTags": { "addr:full": "Булунғур тумани Оқтепа маҳалласи", "note": "Оқ тепа" },
+    "source": "https://sammuslim.uz/oz/press/news/samarqand-viloyatida-tarovih-namozida-xatmi-quron-oqiladigan-masjidlar-royxati-2026"
+  },
+  "node/7139516284": {
+    "name": "Olomon jome masjidi",
+    "names": { "uz-Cyrl": "Оломон жоме масжиди" },
+    "osmTags": { "addr:full": "Булунғур тумани Каттақишлоқ маҳалласи", "note": "Оломон" },
+    "source": "https://sammuslim.uz/oz/press/news/samarqand-viloyatida-tarovih-namozida-xatmi-quron-oqiladigan-masjidlar-royxati-2026"
+  },
+  "node/7139516285": {
+    "name": "Poygatepa jome masjidi",
+    "names": { "uz-Cyrl": "Пойгатепа жоме масжиди" },
+    "osmTags": { "addr:full": "Булунғур тумани Қирқшоди маҳалласи", "note": "Пойгатепа" },
+    "source": "https://sammuslim.uz/oz/press/news/samarqand-viloyatida-tarovih-namozida-xatmi-quron-oqiladigan-masjidlar-royxati-2026"
+  },
+  "node/7139516289": {
+    "name": "Cho‘yantepa jome masjidi",
+    "names": { "uz-Cyrl": "Чўянтепа жоме масжиди" },
+    "osmTags": { "addr:full": "Булунғур тумани Мўғол маҳалласи", "note": "Чўянтепа" },
+    "source": "https://sammuslim.uz/oz/press/news/samarqand-viloyatida-tarovih-namozida-xatmi-quron-oqiladigan-masjidlar-royxati-2026"
+  },
+  "node/7139516290": {
+    "name": "Erganakli jome masjidi",
+    "names": { "uz-Cyrl": "Эрганакли жоме масжиди" },
+    "osmTags": { "addr:full": "Булунғур тумани Эрганакли маҳалласи", "note": "Эрганакли" },
+    "source": "https://sammuslim.uz/oz/press/news/samarqand-viloyatida-tarovih-namozida-xatmi-quron-oqiladigan-masjidlar-royxati-2026"
+  },
+  "node/7139516286": {
+    "name": "Sarqipchoq jome masjidi",
+    "names": { "uz-Cyrl": "Сарқипчоқ жоме масжиди" },
+    "osmTags": { "addr:full": "Булунғур тумани Сариқипчоқ маҳалласи", "note": "Сарқипчоқ" },
+    "source": "https://sammuslim.uz/oz/press/news/samarqand-viloyatida-tarovih-namozida-xatmi-quron-oqiladigan-masjidlar-royxati-2026"
+  },
+  "node/7139516287": {
+    "name": "Suluvqo‘rg‘on jome masjidi",
+    "names": { "uz-Cyrl": "Сулувқўрғон жоме масжиди" },
+    "osmTags": { "addr:full": "Булунғур тумани Сулувқўрғон маҳалласи", "note": "Сулувқўрғон" },
+    "source": "https://sammuslim.uz/oz/press/news/samarqand-viloyatida-tarovih-namozida-xatmi-quron-oqiladigan-masjidlar-royxati-2026"
+  },
+  "node/7139516292": {
+    "name": "Ibrohim ota jome masjidi",
+    "names": { "uz-Cyrl": "Иброҳим ота жоме масжиди" },
+    "osmTags": { "addr:full": "Жомбой тумани Қанғли маҳалласи", "note": "Иброҳим ота" },
+    "source": "https://sammuslim.uz/oz/press/news/samarqand-viloyatida-tarovih-namozida-xatmi-quron-oqiladigan-masjidlar-royxati-2026"
+  },
+  "node/7139516296": {
+    "name": "Ushuntepa jome masjidi",
+    "names": { "uz-Cyrl": "Ушунтепа жоме масжиди" },
+    "osmTags": { "addr:full": "Жомбой тумани Каттақишлоқ маҳалласи", "note": "Ушунтепа" },
+    "source": "https://sammuslim.uz/oz/press/news/samarqand-viloyatida-tarovih-namozida-xatmi-quron-oqiladigan-masjidlar-royxati-2026"
+  },
+  "node/7139516301": {
+    "name": "Loyish jome masjidi",
+    "names": { "uz-Cyrl": "Лойиш жоме масжиди" },
+    "osmTags": { "addr:full": "Оқдарё туман Лойиш мфй", "note": "Лойиш" },
+    "source": "https://sammuslim.uz/oz/press/news/samarqand-viloyatida-tarovih-namozida-xatmi-quron-oqiladigan-masjidlar-royxati-2026"
+  },
+  "node/7139516305": {
+    "name": "Pichoqchi jome masjidi",
+    "names": { "uz-Cyrl": "Пичоқчи жоме масжиди" },
+    "osmTags": { "addr:full": "Оқдарё туман Пичоқчи мфй", "note": "Пичоқчи" },
+    "source": "https://sammuslim.uz/oz/press/news/samarqand-viloyatida-tarovih-namozida-xatmi-quron-oqiladigan-masjidlar-royxati-2026"
+  },
+  "node/7139516310": {
+    "name": "Boylata jome masjidi",
+    "names": { "uz-Cyrl": "Бойлата жоме масжиди" },
+    "osmTags": { "addr:full": "Иштихон тумани Бойли ота маҳалла", "note": "Бойлата" },
+    "source": "https://sammuslim.uz/oz/press/news/samarqand-viloyatida-tarovih-namozida-xatmi-quron-oqiladigan-masjidlar-royxati-2026"
+  },
+  "node/7139516312": {
+    "name": "Zarband jome masjidi",
+    "names": { "uz-Cyrl": "Зарбанд жоме масжиди" },
+    "osmTags": { "addr:full": "Иштихон тумани Зарбанд маҳалла", "note": "Зарбанд" },
+    "source": "https://sammuslim.uz/oz/press/news/samarqand-viloyatida-tarovih-namozida-xatmi-quron-oqiladigan-masjidlar-royxati-2026"
+  },
+  "node/7139516313": {
+    "name": "Ishtixon jome masjidi",
+    "names": { "uz-Cyrl": "Иштихон жоме масжиди" },
+    "osmTags": { "addr:full": "Иштихон шаҳри Ғофур Ғулом маҳалла", "note": "Иштихон" },
+    "source": "https://sammuslim.uz/oz/press/news/samarqand-viloyatida-tarovih-namozida-xatmi-quron-oqiladigan-masjidlar-royxati-2026"
+  },
+  "node/7139516314": {
+    "name": "Qalandarxo‘ja jome masjidi",
+    "names": { "uz-Cyrl": "Қаландархўжа жоме масжиди" },
+    "osmTags": { "addr:full": "Иштихон тумани Қаландархўжа маҳалла", "note": "Қаландархўжа" },
+    "source": "https://sammuslim.uz/oz/press/news/samarqand-viloyatida-tarovih-namozida-xatmi-quron-oqiladigan-masjidlar-royxati-2026"
+  },
+  "node/7139516316": {
+    "name": "Oqqo‘rg‘on jome masjidi",
+    "names": { "uz-Cyrl": "Оққўрғон жоме масжиди" },
+    "osmTags": { "addr:full": "Иштихон тумани Оққўрғон маҳалла", "note": "Оққўрғон" },
+    "source": "https://sammuslim.uz/oz/press/news/samarqand-viloyatida-tarovih-namozida-xatmi-quron-oqiladigan-masjidlar-royxati-2026"
+  },
+  "node/7139516319": {
+    "name": "So‘fi Ollayor jome masjidi",
+    "names": { "uz-Cyrl": "Сўфи Оллаёр жоме масжиди" },
+    "osmTags": { "addr:full": "Иштихон тумани Шайхлар маҳалла", "note": "Сўфи Оллаёр" },
+    "source": "https://sammuslim.uz/oz/press/news/samarqand-viloyatida-tarovih-namozida-xatmi-quron-oqiladigan-masjidlar-royxati-2026"
+  },
+  "node/7139516318": {
+    "name": "Sug‘ot jome masjidi",
+    "names": { "uz-Cyrl": "Суғот жоме масжиди" },
+    "osmTags": { "addr:full": "Иштихон тумани Суғот маҳалла", "note": "Суғот" },
+    "source": "https://sammuslim.uz/oz/press/news/samarqand-viloyatida-tarovih-namozida-xatmi-quron-oqiladigan-masjidlar-royxati-2026"
+  },
+  "node/7139516321": {
+    "name": "Imom al-Buxoriy jome masjidi",
+    "names": { "uz-Cyrl": "Имом ал-Бухорий жоме масжиди" },
+    "osmTags": { "addr:full": "Пайариқ тумани Хўжа Исмоил маҳалла", "note": "Имом ал-Бухорий" },
+    "source": "https://sammuslim.uz/oz/press/news/samarqand-viloyatida-tarovih-namozida-xatmi-quron-oqiladigan-masjidlar-royxati-2026"
+  },
+  "node/7139516323": {
+    "name": "Langar ota jome masjidi",
+    "names": { "uz-Cyrl": "Лангар ота жоме масжиди" },
+    "osmTags": { "addr:full": "Пайариқ тумани Ғаллакор маҳалла", "note": "Лангар ота" },
+    "source": "https://sammuslim.uz/oz/press/news/samarqand-viloyatida-tarovih-namozida-xatmi-quron-oqiladigan-masjidlar-royxati-2026"
+  },
+  "node/7139516325": {
+    "name": "Mulla To‘raxon jome masjidi",
+    "names": { "uz-Cyrl": "Мулла Тўрахон жоме масжиди" },
+    "osmTags": { "addr:full": "Пайариқ тумани Ўзбекистон маҳалла", "note": "Мулла Тўрахон" },
+    "source": "https://sammuslim.uz/oz/press/news/samarqand-viloyatida-tarovih-namozida-xatmi-quron-oqiladigan-masjidlar-royxati-2026"
+  },
+  "node/7139516326": {
+    "name": "Oqtosh ota jome masjidi",
+    "names": { "uz-Cyrl": "Оқтош ота жоме масжиди" },
+    "osmTags": { "addr:full": "Пайариқ тумани Оқтош маҳалла", "note": "Оқтош ота" },
+    "source": "https://sammuslim.uz/oz/press/news/samarqand-viloyatida-tarovih-namozida-xatmi-quron-oqiladigan-masjidlar-royxati-2026"
+  },
+  "node/7139516327": {
+    "name": "Olim Shayx jome masjidi",
+    "names": { "uz-Cyrl": "Олим Шайх жоме масжиди" },
+    "osmTags": { "addr:full": "Пайариқ тумани Алиобод маҳалла", "note": "Олим Шайх" },
+    "source": "https://sammuslim.uz/oz/press/news/samarqand-viloyatida-tarovih-namozida-xatmi-quron-oqiladigan-masjidlar-royxati-2026"
+  },
+  "node/7139516329": {
+    "name": "Sog‘ish ota jome masjidi",
+    "names": { "uz-Cyrl": "Соғиш ота жоме масжиди" },
+    "osmTags": { "addr:full": "Пайариқ тумани Маданият маҳалла", "note": "Соғиш ота" },
+    "source": "https://sammuslim.uz/oz/press/news/samarqand-viloyatida-tarovih-namozida-xatmi-quron-oqiladigan-masjidlar-royxati-2026"
+  },
+  "node/7139516331": {
+    "name": "Chinobod jome masjidi",
+    "names": { "uz-Cyrl": "Чинобод жоме масжиди" },
+    "osmTags": { "addr:full": "Пайариқ тумани Бешқўрғон маҳалла", "note": "Чинобод" },
+    "source": "https://sammuslim.uz/oz/press/news/samarqand-viloyatida-tarovih-namozida-xatmi-quron-oqiladigan-masjidlar-royxati-2026"
+  },
+  "node/7139516332": {
+    "name": "Cho‘qmozor ota jome masjidi",
+    "names": { "uz-Cyrl": "Чўқмозор ота жоме масжиди" },
+    "osmTags": { "addr:full": "Пайариқ тумани Накурт маҳалла", "note": "Чўқмозор ота" },
+    "source": "https://sammuslim.uz/oz/press/news/samarqand-viloyatida-tarovih-namozida-xatmi-quron-oqiladigan-masjidlar-royxati-2026"
+  },
+  "node/7139516336": {
+    "name": "Davriqo‘rg‘on jome masjidi",
+    "names": { "uz-Cyrl": "Давриқўрғон жоме масжиди" },
+    "osmTags": { "addr:full": "Қўшработ тумани Қўшработ МФЙ", "note": "Давриқўрғон" },
+    "source": "https://sammuslim.uz/oz/press/news/samarqand-viloyatida-tarovih-namozida-xatmi-quron-oqiladigan-masjidlar-royxati-2026"
+  },
+  "node/7139516349": {
+    "name": "Abul Hasan Andoqiy jome masjidi",
+    "names": { "uz-Cyrl": "Абул Ҳасан Андоқий жоме масжиди" },
+    "osmTags": { "addr:full": "Каттақўрғон тумани Андоқсой маҳалла", "note": "Абул Ҳасан Андоқий" },
+    "source": "https://sammuslim.uz/oz/press/news/samarqand-viloyatida-tarovih-namozida-xatmi-quron-oqiladigan-masjidlar-royxati-2026"
+  },
+  "node/7139516354": {
+    "name": "Ibrohim ota jome masjidi",
+    "names": { "uz-Cyrl": "Иброҳим ота жоме масжиди" },
+    "osmTags": { "addr:full": "Каттақўрғон тумани Кадан маҳалла", "note": "Иброҳим ота" },
+    "source": "https://sammuslim.uz/oz/press/news/samarqand-viloyatida-tarovih-namozida-xatmi-quron-oqiladigan-masjidlar-royxati-2026"
+  },
+  "node/7139516356": {
+    "name": "Kichik Ko‘rpa jome masjidi",
+    "names": { "uz-Cyrl": "Кичик Кўрпа жоме масжиди" },
+    "osmTags": { "addr:full": "Каттақўрғон тумани Кичик Кўрпа маҳалла", "note": "Кичик Кўрпа" },
+    "source": "https://sammuslim.uz/oz/press/news/samarqand-viloyatida-tarovih-namozida-xatmi-quron-oqiladigan-masjidlar-royxati-2026"
+  },
+  "node/7139516357": {
+    "name": "Kichik Mundiyon jome masjidi",
+    "names": { "uz-Cyrl": "Кичик Мундиён жоме масжиди" },
+    "osmTags": { "addr:full": "Каттақўрғон тумани Кичик Мундиён маҳалла", "note": "Кичик Мундиён" },
+    "source": "https://sammuslim.uz/oz/press/news/samarqand-viloyatida-tarovih-namozida-xatmi-quron-oqiladigan-masjidlar-royxati-2026"
+  },
+  "node/7139516358": {
+    "name": "Koshon ota jome masjidi",
+    "names": { "uz-Cyrl": "Кошон ота жоме масжиди" },
+    "osmTags": { "addr:full": "Каттақўрғон тумани Файзикент маҳалла", "note": "Кошон ота" },
+    "source": "https://sammuslim.uz/oz/press/news/samarqand-viloyatida-tarovih-namozida-xatmi-quron-oqiladigan-masjidlar-royxati-2026"
+  },
+  "node/7139516361": {
+    "name": "Qoqsoy jome masjidi",
+    "names": { "uz-Cyrl": "Қоқсой жоме масжиди" },
+    "osmTags": { "addr:full": "Каттақўрғон тумани Қоқсой маҳалла", "note": "Қоқсой" },
+    "source": "https://sammuslim.uz/oz/press/news/samarqand-viloyatida-tarovih-namozida-xatmi-quron-oqiladigan-masjidlar-royxati-2026"
+  },
+  "node/7139516362": {
+    "name": "Qumoq jome masjidi",
+    "names": { "uz-Cyrl": "Қумоқ жоме масжиди" },
+    "osmTags": { "addr:full": "Каттақўрғон тумани Қумоқ маҳалла", "note": "Қумоқ" },
+    "source": "https://sammuslim.uz/oz/press/news/samarqand-viloyatida-tarovih-namozida-xatmi-quron-oqiladigan-masjidlar-royxati-2026"
+  },
+  "node/7139516363": {
+    "name": "Mahmud ota jome masjidi",
+    "names": { "uz-Cyrl": "Маҳмуд ота жоме масжиди" },
+    "osmTags": { "addr:full": "Каттақўрғон тумани Дурбуш маҳалла", "note": "Маҳмуд ота" },
+    "source": "https://sammuslim.uz/oz/press/news/samarqand-viloyatida-tarovih-namozida-xatmi-quron-oqiladigan-masjidlar-royxati-2026"
+  },
+  "node/7139516368": {
+    "name": "Mo‘min Xo‘ja jome masjidi",
+    "names": { "uz-Cyrl": "Мўмин Хўжа жоме масжиди" },
+    "osmTags": { "addr:full": "Каттақўрғон тумани Мўминхужа маҳалла", "note": "Мўмин Хўжа" },
+    "source": "https://sammuslim.uz/oz/press/news/samarqand-viloyatida-tarovih-namozida-xatmi-quron-oqiladigan-masjidlar-royxati-2026"
+  },
+  "node/7139516370": {
+    "name": "Tavaron jome masjidi",
+    "names": { "uz-Cyrl": "Таварон жоме масжиди" },
+    "osmTags": { "addr:full": "Каттақўрғон тумани Таварон маҳалла", "note": "Таварон" },
+    "source": "https://sammuslim.uz/oz/press/news/samarqand-viloyatida-tarovih-namozida-xatmi-quron-oqiladigan-masjidlar-royxati-2026"
+  },
+  "node/7139516371": {
+    "name": "Tarnov jome masjidi",
+    "names": { "uz-Cyrl": "Тарнов жоме масжиди" },
+    "osmTags": { "addr:full": "Каттақўрғон тумани Тарнов маҳалла", "note": "Тарнов" },
+    "source": "https://sammuslim.uz/oz/press/news/samarqand-viloyatida-tarovih-namozida-xatmi-quron-oqiladigan-masjidlar-royxati-2026"
+  },
+  "node/7139516372": {
+    "name": "Xalfa Xudoyberdi jome masjidi",
+    "names": { "uz-Cyrl": "Халфа Худойберди жоме масжиди" },
+    "osmTags": { "addr:full": "Каттақўрғон тумани Нисбат маҳалла", "note": "Халфа Худойберди" },
+    "source": "https://sammuslim.uz/oz/press/news/samarqand-viloyatida-tarovih-namozida-xatmi-quron-oqiladigan-masjidlar-royxati-2026"
+  },
+  "node/7139516373": {
+    "name": "Xo‘ja Jarrox jome masjidi",
+    "names": { "uz-Cyrl": "Хўжа Жаррох жоме масжиди" },
+    "osmTags": { "addr:full": "Каттақўрғон тумани Қорадарё маҳалла", "note": "Хўжа Жаррох" },
+    "source": "https://sammuslim.uz/oz/press/news/samarqand-viloyatida-tarovih-namozida-xatmi-quron-oqiladigan-masjidlar-royxati-2026"
+  },
+  "node/7139516376": {
+    "name": "Cho‘yanchi jome masjidi",
+    "names": { "uz-Cyrl": "Чўянчи жоме масжиди" },
+    "osmTags": { "addr:full": "Каттақўрғон тумани Чўянчи маҳалла", "note": "Чўянчи" },
+    "source": "https://sammuslim.uz/oz/press/news/samarqand-viloyatida-tarovih-namozida-xatmi-quron-oqiladigan-masjidlar-royxati-2026"
+  },
+  "node/7139516377": {
+    "name": "Yangi Ravot jome masjidi",
+    "names": { "uz-Cyrl": "Янги Равот жоме масжиди" },
+    "osmTags": { "addr:full": "Каттақўрғон тумани Ёдгорхўжа маҳалла", "note": "Янги Равот" },
+    "source": "https://sammuslim.uz/oz/press/news/samarqand-viloyatida-tarovih-namozida-xatmi-quron-oqiladigan-masjidlar-royxati-2026"
+  },
+  "node/7139516378": {
+    "name": "Abdurahmon ota jome masjidi",
+    "names": { "uz-Cyrl": "Абдураҳмон ота жоме масжиди" },
+    "osmTags": { "addr:full": "Нарпай тумани Олтиўғил маҳалла", "note": "Абдураҳмон ота" },
+    "source": "https://sammuslim.uz/oz/press/news/samarqand-viloyatida-tarovih-namozida-xatmi-quron-oqiladigan-masjidlar-royxati-2026"
+  },
+  "node/7139516381": {
+    "name": "Ko‘k ota jome masjidi",
+    "names": { "uz-Cyrl": "Кўк ота жоме масжиди" },
+    "osmTags": { "addr:full": "Нарпай тумани Кўк ота маҳалла", "note": "Кўк ота" },
+    "source": "https://sammuslim.uz/oz/press/news/samarqand-viloyatida-tarovih-namozida-xatmi-quron-oqiladigan-masjidlar-royxati-2026"
+  },
+  "node/7139516382": {
+    "name": "Qozikent jome masjidi",
+    "names": { "uz-Cyrl": "Қозикент жоме масжиди" },
+    "osmTags": { "addr:full": "Нарпай тумани Қозикент маҳалла", "note": "Қозикент" },
+    "source": "https://sammuslim.uz/oz/press/news/samarqand-viloyatida-tarovih-namozida-xatmi-quron-oqiladigan-masjidlar-royxati-2026"
+  },
+  "node/7139516384": {
+    "name": "Mulla Ziyodullox jome masjidi",
+    "names": { "uz-Cyrl": "Мулла Зиёдуллох жоме масжиди" },
+    "osmTags": { "addr:full": "Нарпай тумани Чорбоғ МФЙ", "note": "Мулла Зиёдуллох" },
+    "source": "https://sammuslim.uz/oz/press/news/samarqand-viloyatida-tarovih-namozida-xatmi-quron-oqiladigan-masjidlar-royxati-2026"
+  },
+  "node/7139516389": {
+    "name": "Salovot ota jome masjidi",
+    "names": { "uz-Cyrl": "Саловот ота жоме масжиди" },
+    "osmTags": { "addr:full": "Нарпай тумани Саловат маҳалла", "note": "Саловот ота" },
+    "source": "https://sammuslim.uz/oz/press/news/samarqand-viloyatida-tarovih-namozida-xatmi-quron-oqiladigan-masjidlar-royxati-2026"
+  },
+  "node/7139516390": {
+    "name": "So‘fi Zirak jome masjidi",
+    "names": { "uz-Cyrl": "Сўфи Зирак жоме масжиди" },
+    "osmTags": { "addr:full": "Нарпай тумани Мушкент маҳалла", "note": "Сўфи Зирак" },
+    "source": "https://sammuslim.uz/oz/press/news/samarqand-viloyatida-tarovih-namozida-xatmi-quron-oqiladigan-masjidlar-royxati-2026"
+  },
+  "node/7139516392": {
+    "name": "Xo‘ja Karzon jome masjidi",
+    "names": { "uz-Cyrl": "Хўжа Карзон жоме масжиди" },
+    "osmTags": { "addr:full": "Нарпай тумани Хўжакарзон маҳалла", "note": "Хўжа Карзон" },
+    "source": "https://sammuslim.uz/oz/press/news/samarqand-viloyatida-tarovih-namozida-xatmi-quron-oqiladigan-masjidlar-royxati-2026"
+  },
+  "node/7139516393": {
+    "name": "Xo‘ja Qo‘rg‘on jome masjidi",
+    "names": { "uz-Cyrl": "Хўжа Қўрғон жоме масжиди" },
+    "osmTags": { "addr:full": "Нарпай тумани Хўжақўрғон маҳалла", "note": "Хўжа Қўрғон" },
+    "source": "https://sammuslim.uz/oz/press/news/samarqand-viloyatida-tarovih-namozida-xatmi-quron-oqiladigan-masjidlar-royxati-2026"
+  },
+  "node/7139516395": {
+    "name": "Yangi Salovot jome masjidi",
+    "names": { "uz-Cyrl": "Янги Саловот жоме масжиди" },
+    "osmTags": { "addr:full": "Нарпай тумани Ўзбекистон маҳалла", "note": "Янги Саловот" },
+    "source": "https://sammuslim.uz/oz/press/news/samarqand-viloyatida-tarovih-namozida-xatmi-quron-oqiladigan-masjidlar-royxati-2026"
+  },
+  "node/7139516400": {
+    "name": "Yorman jome masjidi",
+    "names": { "uz-Cyrl": "Ёрман жоме масжиди" },
+    "osmTags": { "addr:full": "Пахтачи тумани Тадбиркор маҳалла", "note": "Ёрман" },
+    "source": "https://sammuslim.uz/oz/press/news/samarqand-viloyatida-tarovih-namozida-xatmi-quron-oqiladigan-masjidlar-royxati-2026"
+  },
+  "node/7139516401": {
+    "name": "Qoraminos jome masjidi",
+    "names": { "uz-Cyrl": "Қораминос жоме масжиди" },
+    "osmTags": { "addr:full": "Пахтачи тумани Қилтамғали маҳалла", "note": "Қораминос" },
+    "source": "https://sammuslim.uz/oz/press/news/samarqand-viloyatida-tarovih-namozida-xatmi-quron-oqiladigan-masjidlar-royxati-2026"
+  },
+  "node/7139516408": {
+    "name": "Abdurasulboy jome masjidi",
+    "names": { "uz-Cyrl": "Абдурасулбой жоме масжиди" },
+    "osmTags": { "addr:full": "Пастдарғом тумани Чархин қўрғони Чархин МФЙ", "note": "Абдурасулбой" },
+    "source": "https://sammuslim.uz/oz/press/news/samarqand-viloyatida-tarovih-namozida-xatmi-quron-oqiladigan-masjidlar-royxati-2026"
+  },
+  "way/1497862744": {
+    "name": "Xazrati Ali jome masjidi",
+    "names": { "uz-Cyrl": "Хазрати Али жоме масжиди" },
+    "osmTags": { "addr:full": "Нуробод шаҳри Ўзбекистон кўчаси", "note": "Хазрати Али" },
+    "source": "https://sammuslim.uz/oz/press/news/samarqand-viloyatida-tarovih-namozida-xatmi-quron-oqiladigan-masjidlar-royxati-2026"
+  },
   "node/7139515280": {
     "name": "Faqih Abulays",
     "names": { "uz-Cyrl": "Фақиҳ Абулайс" },

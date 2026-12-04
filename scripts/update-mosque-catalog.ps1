@@ -128,6 +128,9 @@ $mosques = @(
             $place.name = $verified.name
             if (!$place.names) { $place.names = [ordered]@{} }
             foreach ($key in $verified.names.Keys) { $place.names[$key] = $verified.names[$key] }
+            if ($verified.aliases) {
+                $place.aliases = @(@($place.aliases) + @($verified.aliases) | Where-Object { $_ } | Select-Object -Unique)
+            }
         } elseif (!$place.name -and $item.type -eq 'node') {
             $footprints = @($namedBuildings | Where-Object { Test-InFootprint $item.lat $item.lon $_.geometry })
             if ($footprints.Count -eq 1) {
