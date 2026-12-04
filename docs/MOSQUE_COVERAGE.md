@@ -16,3 +16,16 @@
 - Bag‘dod bo‘yicha 2020-yilgi ro‘yxatdagi 11 masjid katalogdan topildi. Qodirqul hoji yozuvida manbadagi imlo farqi qo‘lda tekshirildi.
 
 Urgutdagi Boybul uchun ikki xarita nuqtasi qariyb 3,2 km farq qiladi. Mavjud yozuv qoldirildi. Qo‘shtepadagi Umar ibn Xattob va Yozyovondagi Al Farg‘oniy masjidlarining ochilgani tasdiqlangan, bino koordinatalari esa hali tekshiruvda. [Farg‘ona viloyati vakilligi xabari](https://alhidoya.uz/yangiliklar/masuliyat-va-natijadorlik-diniy-sohada-asosiy-mezon/)
+
+## Toshkent va Namangan shaharlari
+
+| Manba | Maydon | Yozuvlar | Yagona nom mosligi | Qo‘shimcha tekshiruv |
+| --- | --- | ---: | ---: | ---: |
+| [Masjid.uz Toshkent](https://masjid.uz/uzbekiston-masjidlari/118-toshkent-sh.html) | 11 tuman | 122 | 74 | 48 |
+| [Masjid.uz Namangan](https://masjid.uz/namangan-v/230-namangan-shahri.html) | Namangan shahri | 50 | 37 | 13 |
+
+Jadvaldagi sonlar qo‘lda tuzatishdan oldingi dastlabki nom solishtiruvidan olingan. Yangihayot arxivdagi 11 tuman ro‘yxatida yo‘q. Uni alohida tekshirishda Niyozmat ota va Quddus Sharifning nuqtalari katalogda topildi. [Niyozmat ota haqida xabar](https://muslim.uz/uz/e/post/48032-yuzdan-ziyod-oilaga-ko-mak-berildi) · [Quddus Sharif manzili](https://api-portal.gov.uz/uploads/11/2026/10/30/dba23c81-fc73-8100-dd2e-c5e3606598c2_media_.pdf#page=136)
+
+- Uchtepada **Labi Zax**, Shayxontohurda **Sulton hoji** va **Shayx Zayniddin** jome masjidlari qo‘shildi. Bino nuqtalari katalogdagi mavjud joylar bilan solishtirildi. Shayx Zayniddinning OSM yozuvi majmua sifatida belgilanganligi sababli avvalgi masjid filtri uni qamramagan. [Koordinata manbalari](../scripts/verified-mosque-locations.json)
+- Toshkentdagi beshta nomsiz nuqtaga nom berildi, uchta mavjud nom rasmiy yozuvga moslandi. Namangandagi **Yahyoxon to‘ra** mavjud nuqtasida rasmiy imlo va muqobil yozilish saqlandi. [Nom manbalari](../scripts/mosque-name-sources.json)
+- Olmazordagi Masjidus-salom uchun eski ro‘yxat va amaldagi xaritada ikki xil nuqta chiqdi. Kogon shahri va tumanidagi ikki qurilish bo‘yicha rasmiy xabar tekshirildi. Faol bino joyi tasdiqlanmagan yozuvlar katalogga kiritilmadi. [Kogon masjidlari haqida rasmiy xabar](https://muslim.uz/uz/e/post/47676-buxoroda-ikki-yangi-jome-masjidi-qurilishi-ko-zdan-kechirildi)

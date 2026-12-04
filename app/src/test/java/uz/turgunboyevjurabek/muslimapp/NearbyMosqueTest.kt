@@ -76,6 +76,36 @@ class NearbyMosqueTest {
         assertTrue(renamed in search.search("Muhammad Said xo‘ja"))
     }
 
+    @Test
+    fun auditedToshkentMosquesAppearInNearbyResultsAndRegionalSearch() {
+        val catalog = readCatalog()
+        val origins = mapOf(
+            "verified/labi-zax-uchtepa" to MosqueCoordinates(41.31259, 69.15844),
+            "verified/sulton-hoji-shayxontohur" to MosqueCoordinates(41.31777, 69.19450),
+            "verified/shayx-zayniddin-shayxontohur" to MosqueCoordinates(41.32283, 69.20502),
+        )
+        for ((id, origin) in origins) {
+            assertEquals(id, nearbyMosques(origin, catalog.mosques).first().place.id)
+        }
+
+        val cityMosques = MosqueArea.ToshkentCity.selectMosques(catalog.mosques, emptyList())
+        val search = MosqueSearchIndex(cityMosques, catalog.cities)
+        assertTrue(search.search("Лаби зах").any { it.id == "verified/labi-zax-uchtepa" })
+        assertTrue(search.search("Abdulloh ibn Zubayr").any { it.id == "relation/18199933" })
+        val ubay = search.search("Ubay ibn Ka’b").single { it.id == "way/110906325" }
+        assertTrue(ubay in search.search("Bo‘rijar"))
+    }
+
+    @Test
+    fun officialNamanganNameAndPreviousSpellingFindTheSameMosque() {
+        val catalog = readCatalog()
+        val regionalMosques = MosqueArea.Namangan.selectMosques(catalog.mosques, emptyList())
+        val search = MosqueSearchIndex(regionalMosques, catalog.cities)
+
+        val yahyo = search.search("Yahyoxon to‘ra").single { it.id == "node/10095731794" }
+        assertTrue(yahyo in search.search("Yaxyoxon to‘ra"))
+    }
+
     private fun readCatalog(): MosqueCatalogData =
         File("src/main/assets/uzbekistan_mosques.json").bufferedReader().use { reader ->
             Gson().fromJson(reader, MosqueCatalogData::class.java)
