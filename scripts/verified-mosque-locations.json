@@ -1,0 +1,162 @@
+[
+  {
+    "id": "verified/qorovultepa-bagdod",
+    "coordinates": { "latitude": 40.51875, "longitude": 71.22537 },
+    "name": "Qorovultepa masjidi",
+    "names": { "uz-Cyrl": "Қоровултепа масжиди" },
+    "address": "Shifokorlar ko‘chasi 2, Bag‘dod tumani",
+    "locality": "Qorovultepa",
+    "source": "https://old.muslim.uz/pdf_2029/MASJIDLAR%20ROYXATI.pdf#page=44",
+    "locationSource": "https://www.google.com/maps?cid=3801403098699001951"
+  },
+  {
+    "id": "verified/qodirqul-hoji-bagdod",
+    "coordinates": { "latitude": 40.46906, "longitude": 71.20990 },
+    "name": "Qodirqul hoji masjidi",
+    "names": { "uz-Cyrl": "Қодирқул ҳожи масжиди" },
+    "address": "Navbahor ko‘chasi 20, Bag‘dod tumani",
+    "locality": "Bag‘dod",
+    "source": "https://old.muslim.uz/pdf_2029/MASJIDLAR%20ROYXATI.pdf#page=44",
+    "locationSource": "https://www.google.com/maps/place/Qodirqul+xoji+mosque/data=!4m2!3m1!1s0x38bb030057f6d153:0x4efabfb079749906"
+  },
+  {
+    "id": "verified/yangiobod-samarqand-shahri",
+    "coordinates": { "latitude": 39.65867, "longitude": 66.91299 },
+    "name": "Yangiobod jome masjidi",
+    "names": { "uz-Cyrl": "Янгиобод жоме масжиди" },
+    "address": "Mash’al mahallasi, Samarqand shahri",
+    "locality": "Samarqand",
+    "source": "https://sammuslim.uz/oz/press/news/samarqand-viloyatida-tarovih-namozida-xatmi-quron-oqiladigan-masjidlar-royxati-2026",
+    "locationSource": "https://yandex.com/maps/org/mechet_yangiabad/128942987157/"
+  },
+  {
+    "id": "verified/xoja-safoiy-vali-samarqand",
+    "coordinates": { "latitude": 39.64764, "longitude": 66.98742 },
+    "name": "Xo‘ja Safoiy Vali jome masjidi",
+    "names": { "uz-Cyrl": "Хўжа Сафоий Вали жоме масжиди" },
+    "address": "Xiva ko‘chasi 1, Samarqand shahri",
+    "locality": "Samarqand",
+    "source": "https://sammuslim.uz/oz/press/news/samarqand-viloyatida-tarovih-namozida-xatmi-quron-oqiladigan-masjidlar-royxati-2026",
+    "locationSource": "https://yandex.uz/maps/org/dedi_faxriddinxon_hoji_safo_vali/15068637985/"
+  },
+  {
+    "id": "verified/labi-zax-uchtepa",
+    "coordinates": { "latitude": 41.31253, "longitude": 69.15840 },
+    "name": "Labi Zax jome masjidi",
+    "names": { "uz-Cyrl": "Лаби зах жоме масжиди" },
+    "address": "Atoiy 2-tor ko‘chasi 1, Uchtepa tumani",
+    "locality": "Toshkent",
+    "source": "https://masjid.uz/toshkent-v/toshkent-sh/uchtepa-tumani/2643-labizah.html",
+    "locationSource": "https://yandex.uz/maps/org/labi_zax_jome_masjidi/9455113241/"
+  },
+  {
+    "id": "verified/sulton-hoji-shayxontohur",
+    "coordinates": { "latitude": 41.31773, "longitude": 69.19446 },
+    "name": "Sulton hoji jome masjidi",
+    "names": { "uz-Cyrl": "Султон ҳожи жоме масжиди" },
+    "address": "Uchqo‘rg‘on 1-tor ko‘chasi 2, Shayxontohur tumani",
+    "locality": "Toshkent",
+    "source": "https://masjid.uz/toshkent-v/toshkent-sh/shayhontohur-tumani/258-sulton-x.html",
+    "locationSource": "https://yandex.uz/maps/org/sulton_xoji_masjidi/189108763523/"
+  },
+  {
+    "id": "verified/shayx-zayniddin-shayxontohur",
+    "coordinates": { "latitude": 41.32279, "longitude": 69.20496 },
+    "name": "Shayx Zayniddin jome masjidi",
+    "names": { "uz-Cyrl": "Шайх Зайниддин жоме масжиди" },
+    "address": "Ko‘kcha Darvoza ko‘chasi 390/1, Shayxontohur tumani",
+    "locality": "Toshkent",
+    "source": "https://masjid.uz/toshkent-v/toshkent-sh/shayhontohur-tumani/235-shayx-zayniddin.html",
+    "locationSource": "https://www.openstreetmap.org/relation/2317149"
+  },
+  {
+    "id": "verified/sarkor-beshariq",
+    "coordinates": { "latitude": 40.37357, "longitude": 70.46288 },
+    "name": "Sarkor jome masjidi",
+    "names": { "uz-Cyrl": "Саркор жоме масжиди" },
+    "address": "Sarkor ko‘chasi 48, Beshariq tumani",
+    "locality": "Andarxon",
+    "source": "https://old.muslim.uz/pdf_2029/MASJIDLAR%20ROYXATI.pdf#page=46",
+    "locationSource": "https://t.me/shukurullohdomla_rasmiy/317"
+  },
+  {
+    "id": "verified/jannatlar-kaliti-margilon",
+    "coordinates": { "latitude": 40.46105, "longitude": 71.73416 },
+    "name": "Jannatlar kaliti jome masjidi",
+    "names": { "uz-Cyrl": "Жаннатлар калити жоме масжиди" },
+    "address": "Furqat ko‘chasi 29V, Marg‘ilon shahri",
+    "locality": "Marg‘ilon",
+    "source": "https://old.muslim.uz/pdf_2029/MASJIDLAR%20ROYXATI.pdf#page=43",
+    "locationSource": "https://www.google.com/maps/search/?api=1&query=FP6M%2BG4G%2C%20Margilan%2C%20Uzbekistan"
+  },
+  {
+    "id": "verified/sulton-sanjar-moziy-pitnak",
+    "coordinates": { "latitude": 41.21768, "longitude": 61.31329 },
+    "name": "Sulton Sanjar Moziy jome masjidi",
+    "names": { "uz-Cyrl": "Султон Санжар Мозий жоме масжиди" },
+    "address": "Do‘stlik ko‘chasi, Muhabbat mahallasi, Tuproqqal’a tumani",
+    "locality": "Pitnak",
+    "source": "https://muslim.uz/uz/e/post/44203-xorazmda-sulton-sanjar-moziy-masjidi-foydalanishga-topshirildi-foto",
+    "locationSource": "https://yandex.uz/maps/org/masjid/40414969648/"
+  },
+  {
+    "id": "verified/abdul-marjon-pitnak",
+    "coordinates": { "latitude": 41.18667, "longitude": 61.30231 },
+    "name": "Abdul Marjon jome masjidi",
+    "names": { "uz-Cyrl": "Абдул Маржон жоме масжиди", "en": "Abul Marjan Jame Mosque" },
+    "address": "Pitnak shahri, Tuproqqal’a tumani",
+    "locality": "Pitnak",
+    "source": "https://old.muslim.uz/pdf_2029/MASJIDLAR%20ROYXATI.pdf#page=53",
+    "locationSource": "https://prayersconnect.com/mosques/86008825-abul-marjan-jame-mosque-pitnak-xorazm-region-uzbekistan"
+  },
+  {
+    "id": "verified/nazar-ota-bogot",
+    "coordinates": { "latitude": 41.32473, "longitude": 60.82497 },
+    "name": "Nazar ota jome masjidi",
+    "names": { "uz-Cyrl": "Назар ота жоме масжиди" },
+    "address": "Bejganik aholi punkti, Bog‘ot tumani",
+    "locality": "Bejganik",
+    "source": "https://masjid.uz/xorazm-v/288-bogot-tumani/2260-nazar-ota.html",
+    "locationSource": "https://prayersconnect.com/mosques/86022660-nazar-ota-mosque-bagat-xorazm-region-uzbekistan"
+  },
+  {
+    "id": "verified/ismoil-shayx-bobo-bogot",
+    "coordinates": { "latitude": 41.33184, "longitude": 60.86818 },
+    "name": "Ismoil Shayx bobo jome masjidi",
+    "names": { "uz-Cyrl": "Исмоил Шайх бобо жоме масжиди" },
+    "address": "Sohibkor mahallasi, Mirishkor qishlog‘i, Bog‘ot tumani",
+    "locality": "Mirishkor",
+    "source": "https://masjid.uz/xorazm-v/288-bogot-tumani/2266-ismoil-shayx-bobo.html",
+    "locationSource": "https://web.prayersconnect.com/en/mosques/86019127-ismail-sheikh-mosque-bagat-xorazm-region-uzbekistan"
+  },
+  {
+    "id": "verified/darvesh-bobo-bogot",
+    "coordinates": { "latitude": 41.36780, "longitude": 60.82361 },
+    "name": "Darvesh bobo jome masjidi",
+    "names": { "uz-Cyrl": "Дарвеш бобо жоме масжиди" },
+    "address": "Nurafshon shaharchasi, Bog‘ot tumani",
+    "locality": "Nurafshon",
+    "source": "https://muslim.uz/uz/e/post/42201-xushxabar-xorazmdagi-yangi-darvesh-bobo-masjidi-foydalanishga-topshirildi",
+    "locationSource": "https://yandex.uz/maps/org/darvesh_bobo_jome_masjidi/180211860609/"
+  },
+  {
+    "id": "verified/abdol-bobo-bogot",
+    "coordinates": { "latitude": 41.35714, "longitude": 60.84511 },
+    "name": "Abdol bobo jome masjidi",
+    "names": { "uz-Cyrl": "Абдол бобо жоме масжиди" },
+    "address": "Bog‘ot tumani",
+    "locality": "Bog‘ot",
+    "source": "https://old.muslim.uz/pdf_2029/MASJIDLAR%20ROYXATI.pdf#page=52",
+    "locationSource": "https://masjid4all.com/masjid/abdol-bobo-zhome-maszhidi/"
+  },
+  {
+    "id": "verified/usmon-bin-mazun-yakkasaroy",
+    "coordinates": { "latitude": 41.26554, "longitude": 69.24498 },
+    "name": "Usmon bin Ma’zun jome masjidi",
+    "names": { "uz-Cyrl": "Усмон бин Маъзун жоме масжиди" },
+    "address": "Kichik halqa yo‘li, Qushbegi, Yakkasaroy tumani",
+    "locality": "Toshkent",
+    "source": "https://masjid.uz/toshkent-v/toshkent-sh/yakkasaroy-tumani/215-usmon-bin-m.html",
+    "locationSource": "https://t.me/s/masjidtozalash?before=2049"
+  }
+]
