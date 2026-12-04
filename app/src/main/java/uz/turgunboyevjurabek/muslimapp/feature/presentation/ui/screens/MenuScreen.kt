@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.selection.selectable
@@ -29,6 +30,7 @@ import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Surface
@@ -57,12 +59,16 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.DialogProperties
 import uz.turgunboyevjurabek.muslimapp.R
 import uz.turgunboyevjurabek.muslimapp.core.utils.AppLanguage
 import uz.turgunboyevjurabek.muslimapp.feature.data.local.MosquePhotos
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.theme.AppThemeMode
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.pressScale
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.rememberPressScale
+import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.AdaptivePanes
+import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.isTabletWindow
+import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.isWideTabletWindow
 
 @Composable
 internal fun MenuScreen(
@@ -77,12 +83,12 @@ internal fun MenuScreen(
     var showAbout by rememberSaveable { mutableStateOf(false) }
     var showPhotoLicenses by rememberSaveable { mutableStateOf(false) }
     var showPrivacy by rememberSaveable { mutableStateOf(false) }
+    val tablet = isTabletWindow()
+    val tabletLandscape = isWideTabletWindow()
+    val dialogModifier = if (tablet) Modifier.padding(24.dp).widthIn(max = 520.dp).fillMaxWidth() else Modifier
+    val dialogProperties = DialogProperties(usePlatformDefaultWidth = !tablet)
 
-    Column(
-        modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState())
-            .padding(start = 16.dp, end = 16.dp, top = topPadding + 12.dp, bottom = bottomPadding + 16.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp),
-    ) {
+    val themePanel: @Composable () -> Unit = {
         Surface(
             color = MaterialTheme.colorScheme.surfaceContainerLow,
             shape = RoundedCornerShape(22.dp),
@@ -107,26 +113,51 @@ internal fun MenuScreen(
                 }
             }
         }
-        MenuRow(
-            title = stringResource(R.string.language),
-            value = language.label,
-            onClick = { showLanguage = true },
-        )
-        MenuRow(
-            title = stringResource(R.string.privacy_policy),
-            icon = Icons.Default.Lock,
-            onClick = { showPrivacy = true },
-        )
-        MenuRow(
-            title = stringResource(R.string.about_app),
-            icon = Icons.Default.Info,
-            onClick = { showAbout = true },
+    }
+    val settings: @Composable () -> Unit = {
+        Column(verticalArrangement = Arrangement.spacedBy(if (tablet) 0.dp else 10.dp)) {
+            MenuRow(
+                title = stringResource(R.string.language), value = language.label, grouped = tablet,
+                onClick = { showLanguage = true },
+            )
+            if (tablet) HorizontalDivider(Modifier.padding(horizontal = 14.dp))
+            MenuRow(
+                title = stringResource(R.string.privacy_policy), icon = Icons.Default.Lock, grouped = tablet,
+                onClick = { showPrivacy = true },
+            )
+            if (tablet) HorizontalDivider(Modifier.padding(horizontal = 14.dp))
+            MenuRow(
+                title = stringResource(R.string.about_app), icon = Icons.Default.Info, grouped = tablet,
+                onClick = { showAbout = true },
+            )
+        }
+    }
+    Column(
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState())
+            .padding(start = 16.dp, end = 16.dp, top = topPadding + 12.dp, bottom = bottomPadding + 16.dp),
+    ) {
+        AdaptivePanes(
+            tabletLandscape,
+            stackedSpacing = if (tablet) 16.dp else 10.dp,
+            firstWeight = 1.15f,
+            first = themePanel,
+            second = {
+                if (tablet) {
+                    Surface(shape = RoundedCornerShape(22.dp), color = MaterialTheme.colorScheme.surfaceContainerLow) {
+                        settings()
+                    }
+                } else {
+                    settings()
+                }
+            },
         )
     }
 
     if (showLanguage) {
         AlertDialog(
             onDismissRequest = { showLanguage = false },
+            modifier = dialogModifier,
+            properties = dialogProperties,
             title = { Text(stringResource(R.string.language)) },
             text = {
                 Column(Modifier.verticalScroll(rememberScrollState()).selectableGroup()) {
@@ -157,6 +188,8 @@ internal fun MenuScreen(
     if (showPrivacy) {
         AlertDialog(
             onDismissRequest = { showPrivacy = false },
+            modifier = dialogModifier,
+            properties = dialogProperties,
             title = { Text(stringResource(R.string.privacy_policy)) },
             text = {
                 Column(
@@ -175,6 +208,8 @@ internal fun MenuScreen(
     if (showAbout) {
         AlertDialog(
             onDismissRequest = { showAbout = false },
+            modifier = dialogModifier,
+            properties = dialogProperties,
             title = { Text(stringResource(R.string.app_name)) },
             text = {
                 Column {
@@ -190,16 +225,18 @@ internal fun MenuScreen(
             },
         )
     }
-    if (showPhotoLicenses) MosquePhotoLicensesDialog {
+    if (showPhotoLicenses) MosquePhotoLicensesDialog(dialogModifier, dialogProperties) {
         showPhotoLicenses = false
         showAbout = true
     }
 }
 
 @Composable
-private fun MosquePhotoLicensesDialog(onClose: () -> Unit) {
+private fun MosquePhotoLicensesDialog(modifier: Modifier, properties: DialogProperties, onClose: () -> Unit) {
     AlertDialog(
         onDismissRequest = onClose,
+        modifier = modifier,
+        properties = properties,
         title = { Text(stringResource(R.string.mosque_photo_licenses)) },
         text = {
             SelectionContainer {
@@ -226,15 +263,17 @@ private fun MosquePhotoLicensesDialog(onClose: () -> Unit) {
 }
 
 @Composable
-private fun MenuRow(title: String, value: String? = null, icon: ImageVector? = null, onClick: () -> Unit) {
+private fun MenuRow(
+    title: String, value: String? = null, icon: ImageVector? = null, grouped: Boolean, onClick: () -> Unit,
+) {
     val colors = MaterialTheme.colorScheme
     val interaction = remember { MutableInteractionSource() }
     Surface(
         onClick = onClick,
         interactionSource = interaction,
         modifier = Modifier.fillMaxWidth().pressScale(rememberPressScale(interaction)),
-        shape = RoundedCornerShape(18.dp),
-        color = colors.surfaceContainerLow,
+        shape = RoundedCornerShape(if (grouped) 0.dp else 18.dp),
+        color = if (grouped) Color.Transparent else colors.surfaceContainerLow,
     ) {
         Row(
             modifier = Modifier.heightIn(min = 54.dp).padding(horizontal = 14.dp, vertical = 9.dp),

@@ -40,8 +40,10 @@ import uz.turgunboyevjurabek.muslimapp.core.utils.vibrateDevice
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.state.qibla.QiblaState
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.AdaptivePanes
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.CompactWindowHeight
-import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.ExpandedWindowWidth
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.MaxListWidth
+import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.TabletPortraitWidth
+import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.isTabletWindow
+import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.isWideTabletWindow
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.pressScale
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.rememberPressScale
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.shimmers.ShimmerPlaceholder
@@ -69,13 +71,32 @@ fun QiblaScreen(
         derivedStateOf(structuralEqualityPolicy()) { qiblaStatus(state.value) }
     }
     val scrollState = rememberScrollState()
+    val tablet = isTabletWindow()
+    val wideTablet = isWideTabletWindow()
     BoxWithConstraints(modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
         val shortWide = maxWidth >= 600.dp && maxHeight < CompactWindowHeight
-        val sideBySide = shortWide || maxWidth >= ExpandedWindowWidth
-        val dialWidth = if (shortWide) (maxHeight - topPadding - 56.dp).coerceIn(160.dp, 360.dp) else 360.dp
+        val sideBySide = wideTablet || shortWide
+        val dialWidth = when {
+            shortWide -> (maxHeight - topPadding - 56.dp).coerceIn(160.dp, 360.dp)
+            tablet -> 318.dp
+            else -> 360.dp
+        }
+        val bearingText = bearing?.let { "${it.roundToInt().mod(360)}°" } ?: "—"
+        val bearingDescription = stringResource(R.string.qibla_direction, bearingText)
+        val bearingLabel: @Composable () -> Unit = {
+            AnimatedValueText(
+                text = bearingText,
+                modifier = Modifier.clearAndSetSemantics { contentDescription = bearingDescription },
+                color = if (tablet) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
+                style = if (tablet) MaterialTheme.typography.displaySmall else MaterialTheme.typography.labelMedium,
+            )
+        }
+        val page = Modifier.widthIn(max = if (tablet) TabletPortraitWidth else MaxListWidth)
+            .fillMaxSize().verticalScroll(scrollState)
+        val padding = PaddingValues(start = 16.dp, end = 16.dp, top = topPadding + 16.dp, bottom = 16.dp)
         Box(
-            Modifier.widthIn(max = MaxListWidth).fillMaxSize().verticalScroll(scrollState)
-                .padding(start = 16.dp, end = 16.dp, top = topPadding + 16.dp, bottom = 16.dp),
+            modifier = (if (tablet) page.heightIn(min = maxHeight) else page).padding(padding),
+            contentAlignment = if (tablet) Alignment.Center else Alignment.TopCenter,
         ) {
             AdaptivePanes(
                 sideBySide,
@@ -84,19 +105,28 @@ fun QiblaScreen(
                 first = {
                     Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
                         QiblaCompassDial(state, facingQibla, maxWidth = dialWidth)
-                        val bearingText = bearing?.let { "${it.roundToInt().mod(360)}°" } ?: "—"
-                        val bearingDescription = stringResource(R.string.qibla_direction, bearingText)
-                        AnimatedValueText(
-                            text = bearingText,
-                            modifier = Modifier.clearAndSetSemantics { contentDescription = bearingDescription },
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            style = MaterialTheme.typography.labelMedium,
-                        )
+                        if (!tablet) bearingLabel()
                     }
                 },
                 second = {
                     Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
-                        QiblaStatusCard(status, facingQibla) { showCalibration = true }
+                        if (tablet) {
+                            Surface(
+                                modifier = Modifier.widthIn(max = 390.dp).fillMaxWidth(),
+                                shape = RoundedCornerShape(22.dp),
+                                color = MaterialTheme.colorScheme.surfaceContainerLow,
+                            ) {
+                                Column(
+                                    Modifier.padding(16.dp),
+                                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                                ) {
+                                    bearingLabel()
+                                    QiblaStatusCard(status, facingQibla, inset = true) { showCalibration = true }
+                                }
+                            }
+                        } else {
+                            QiblaStatusCard(status, facingQibla) { showCalibration = true }
+                        }
                     }
                 },
             )
@@ -136,10 +166,17 @@ internal fun qiblaStatus(state: QiblaState): QiblaStatus {
 }
 
 @Composable
-private fun QiblaStatusCard(status: QiblaStatus, facingQibla: Boolean, onCalibrate: () -> Unit) {
+private fun QiblaStatusCard(
+    status: QiblaStatus, facingQibla: Boolean, inset: Boolean = false, onCalibrate: () -> Unit,
+) {
     val colors = MaterialTheme.colorScheme
     val background by animateColorAsState(
-        if (facingQibla) colors.primaryContainer else colors.surfaceContainerLow, label = "Qibla status background",
+        when {
+            facingQibla -> colors.primaryContainer
+            inset -> colors.surfaceContainerHigh
+            else -> colors.surfaceContainerLow
+        },
+        label = "Qibla status background",
     )
     val foreground by animateColorAsState(
         if (facingQibla) colors.onPrimaryContainer else colors.onSurface, label = "Qibla status text",

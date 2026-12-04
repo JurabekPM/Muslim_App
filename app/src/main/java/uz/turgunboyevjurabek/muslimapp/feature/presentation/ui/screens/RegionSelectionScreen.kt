@@ -24,9 +24,11 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
@@ -66,6 +68,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.isTabletWindow
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import java.io.IOException
 import kotlinx.coroutines.delay
@@ -105,7 +108,8 @@ internal fun RegionSelectionScreen(
 
     val group = groupSlug?.let(RegionHierarchy.groupsBySlug::get)
     val displayedSelection = outgoingSelection ?: selection
-    val listState = rememberLazyListState()
+    val tablet = isTabletWindow()
+    val listState = rememberLazyGridState()
     val matching = remember(query, group) {
         when {
             query.isNotBlank() -> RegionSearchIndex.search(
@@ -199,12 +203,14 @@ internal fun RegionSelectionScreen(
             )
         }
 
-        LazyColumn(
+        LazyVerticalGrid(
+            columns = GridCells.Fixed(if (tablet) 2 else 1),
             modifier = Modifier.fillMaxSize(),
             state = listState,
+            horizontalArrangement = Arrangement.spacedBy(16.dp),
             contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 16.dp),
         ) {
-            item(key = "location") {
+            item(key = "location", span = { GridItemSpan(maxLineSpan) }) {
                 Surface(
                     shape = RoundedCornerShape(22.dp),
                     color = colors.surfaceContainerHigh,
@@ -214,17 +220,31 @@ internal fun RegionSelectionScreen(
                         modifier = Modifier.fillMaxWidth().padding(12.dp),
                         verticalArrangement = Arrangement.spacedBy(10.dp),
                     ) {
-                        displayedSelection?.let {
-                            SelectedRegion(it.region, it.fromGps && outgoingSelection == null)
+                        val selectedRegion: @Composable () -> Unit = {
+                            displayedSelection?.let {
+                                SelectedRegion(it.region, it.fromGps && outgoingSelection == null)
+                            }
                         }
-                        CurrentLocationButton(
-                            finding = findingLocation,
-                            enabled = !saving && !findingLocation,
-                        ) {
-                            message = null
-                            focusManager.clearFocus()
-                            keyboard?.hide()
-                            onLocate()
+                        val locate: @Composable (Modifier) -> Unit = { modifier ->
+                            CurrentLocationButton(findingLocation, !saving && !findingLocation, modifier) {
+                                message = null
+                                focusManager.clearFocus()
+                                keyboard?.hide()
+                                onLocate()
+                            }
+                        }
+                        if (tablet) {
+                            Row(
+                                Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Box(Modifier.weight(1.2f)) { selectedRegion() }
+                                locate(Modifier.weight(1f))
+                            }
+                        } else {
+                            selectedRegion()
+                            locate(Modifier.fillMaxWidth())
                         }
                         (message ?: (gpsState as? RegionGpsState.Failed)?.message)?.let {
                             Text(
@@ -237,12 +257,12 @@ internal fun RegionSelectionScreen(
                     }
                 }
             }
-            item(key = "search") {
+            item(key = "search", span = { GridItemSpan(maxLineSpan) }) {
                 Box(Modifier.padding(top = 12.dp, bottom = 6.dp)) {
                     RegionSearch(query, onValueChange = { query = it }, onSearch = { keyboard?.hide() })
                 }
             }
-            item(key = "heading") {
+            item(key = "heading", span = { GridItemSpan(maxLineSpan) }) {
                 Crossfade(
                     targetState = group?.region?.displayName() ?: stringResource(R.string.main_regions),
                     animationSpec = tween(160),
@@ -258,7 +278,7 @@ internal fun RegionSelectionScreen(
                 }
             }
             if (matching.isEmpty()) {
-                item(key = "empty") {
+                item(key = "empty", span = { GridItemSpan(maxLineSpan) }) {
                     Text(
                         stringResource(R.string.region_not_found),
                         modifier = Modifier.animateItem().fillMaxWidth().padding(vertical = 24.dp),
@@ -418,14 +438,14 @@ private fun RegionSearch(value: String, onValueChange: (String) -> Unit, onSearc
 }
 
 @Composable
-private fun CurrentLocationButton(finding: Boolean, enabled: Boolean, onClick: () -> Unit) {
+private fun CurrentLocationButton(finding: Boolean, enabled: Boolean, modifier: Modifier, onClick: () -> Unit) {
     val colors = MaterialTheme.colorScheme
     val interaction = remember { MutableInteractionSource() }
     Surface(
         onClick = onClick,
         enabled = enabled,
         interactionSource = interaction,
-        modifier = Modifier.fillMaxWidth().pressScale(rememberPressScale(interaction)),
+        modifier = modifier.pressScale(rememberPressScale(interaction)),
         shape = CircleShape,
         color = colors.secondaryContainer,
         contentColor = colors.onSecondaryContainer,

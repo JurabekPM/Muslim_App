@@ -97,9 +97,10 @@ fun MyTopBar(
     val colors = MaterialTheme.colorScheme
     val darkGlass = colors.surface.luminance() < 0.35f
     val contentWidth = when (route) {
-        AppRoute.WEEKLY, AppRoute.QIBLA -> MaxListWidth
-        AppRoute.MENU -> MaxMenuWidth
-        else -> MaxPageWidth
+        AppRoute.QIBLA -> if (isTabletWindow()) TabletPortraitWidth else MaxListWidth
+        AppRoute.MENU -> menuPageWidth()
+        AppRoute.TASBEX -> if (isWideTabletWindow()) 880.dp else schedulePageWidth()
+        else -> schedulePageWidth()
     }
 
     Box(modifier.fillMaxWidth().zIndex(1f), contentAlignment = Alignment.TopCenter) {

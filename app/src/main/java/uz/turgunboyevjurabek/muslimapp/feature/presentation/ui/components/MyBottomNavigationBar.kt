@@ -158,7 +158,8 @@ fun MyBottomNavigationBar(
     )
     val indicatorScale = pressScales.getOrNull(previewIndex)
     val dockInput = remember(backdrop) { HazeInput.Sources(backdrop) }
-    val dockFill = colors.surfaceContainerHigh
+    val tablet = isTabletWindow()
+    val dockFill = if (tablet) colors.surfaceContainerLow else colors.surfaceContainerHigh
     val darkDock = dockFill.luminance() < 0.35f
     val lightweight = LocalLightweightRendering.current
     val dockRim = remember(darkDock, colors.outline) {
@@ -199,7 +200,7 @@ fun MyBottomNavigationBar(
                     .clip(dockShape)
                     .border(0.75.dp, dockRim, dockShape)
                     .then(
-                        if (lightweight) {
+                        if (lightweight || tablet) {
                             Modifier.background(dockFill.copy(alpha = 0.96f))
                         } else {
                             Modifier.drawWithContent {

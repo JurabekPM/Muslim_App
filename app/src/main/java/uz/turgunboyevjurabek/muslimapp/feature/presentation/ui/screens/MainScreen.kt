@@ -9,14 +9,15 @@ import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.animation.textTra
 import androidx.compose.foundation.layout.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.layout.Layout
-import androidx.compose.ui.unit.Constraints
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.constrainHeight
 import androidx.compose.ui.unit.dp
 import uz.turgunboyevjurabek.muslimapp.core.utils.Status
 import uz.turgunboyevjurabek.muslimapp.feature.domain.model.daily.Bugungi
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.AdaptiveSchedulePage
+import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.isTabletWindow
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.PrayerTimesError
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.FeaturedPrayerCard
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.HomeShortcutCards
@@ -51,13 +52,14 @@ fun MainScreen(
     val requestedPeriod = now.toLocalDate().toString()
     val savedLabel = load.savedLabel(connection, requestedPeriod)
     val refresh: () -> Unit = { key?.let { schedule.daily.load(it, force = true) } }
+    val tablet = isTabletWindow()
 
     ScheduleRefresh(load, refresh, topPadding, bottomPadding) {
         AdaptiveSchedulePage(
             padding = PaddingValues(start = 16.dp, end = 16.dp, top = topPadding + 12.dp, bottom = 12.dp + bottomPadding),
             spacing = 16.dp,
         ) { sideBySide ->
-            val shortcuts: @Composable () -> Unit = { HomeShortcutCards(onNearbyMosques, onQibla) }
+            val shortcuts: @Composable () -> Unit = { HomeShortcutCards(onNearbyMosques, onQibla, horizontal = tablet) }
             AnimatedContent(
                 targetState = load.result to load.snapshot?.period,
                 contentKey = { it.first.status },
@@ -100,7 +102,7 @@ fun MainScreen(
                                 Column {
                                     FeaturedPrayerCard(
                                         featured, interval, slots.getOrNull(nextIndex)?.first,
-                                        modifier = if (sideBySide) Modifier.heightIn(min = 192.dp) else Modifier,
+                                        modifier = if (tablet) Modifier.heightIn(min = 210.dp) else Modifier,
                                     )
                                     Spacer(Modifier.height(12.dp))
                                     PrayerLocationDate(region?.displayName() ?: today.region, today.date)
@@ -108,10 +110,18 @@ fun MainScreen(
                                 }
                             },
                             second = {
-                                PrayerTimeline(
-                                    slots, currentIndex,
-                                    verticalArrangement = if (sideBySide) Arrangement.SpaceBetween else Arrangement.Top,
-                                )
+                                if (tablet) {
+                                    Surface(
+                                        shape = RoundedCornerShape(22.dp),
+                                        color = MaterialTheme.colorScheme.surfaceContainerLow,
+                                    ) {
+                                        Box(Modifier.padding(12.dp)) {
+                                            PrayerTimeline(slots, currentIndex)
+                                        }
+                                    }
+                                } else {
+                                    PrayerTimeline(slots, currentIndex)
+                                }
                             },
                         )
                     } ?: if (sideBySide) shortcuts() else Unit
@@ -130,27 +140,12 @@ private fun HomeSchedulePanes(
     second: @Composable () -> Unit,
 ) {
     if (sideBySide) {
-        Layout(
-            modifier = Modifier.fillMaxWidth(),
-            content = {
-                Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                    first()
-                    shortcuts()
-                }
-                Box(propagateMinConstraints = true) { second() }
-            },
-        ) { measurables, constraints ->
-            val gap = 24.dp.roundToPx()
-            val paneWidth = constraints.maxWidth - gap
-            val startWidth = (paneWidth * 56) / 100
-            val start = measurables[0].measure(Constraints.fixedWidth(startWidth))
-            val end = measurables[1].measure(
-                Constraints.fixedWidth(paneWidth - startWidth).copy(minHeight = start.height),
-            )
-            layout(constraints.maxWidth, constraints.constrainHeight(maxOf(start.height, end.height))) {
-                start.placeRelative(0, 0)
-                end.placeRelative(start.width + gap, 0)
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(20.dp)) {
+            Column(Modifier.weight(1.32f), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                first()
+                shortcuts()
             }
+            Box(Modifier.weight(1f)) { second() }
         }
     } else {
         Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {

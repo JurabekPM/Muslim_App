@@ -116,11 +116,15 @@ class OfflinePrayerScheduleTest {
             tapTab(localized.getString(R.string.weekly))
             assertVisible(hasText(savedScheduleLabel, substring = true))
             for (time in weeklyTimes) assertVisible(hasText(time))
-            compose.onNode(hasScrollToIndexAction()).performScrollToIndex(7)
+            if (compose.onAllNodes(hasScrollToIndexAction()).fetchSemanticsNodes().isNotEmpty()) {
+                compose.onNode(hasScrollToIndexAction()).performScrollToIndex(7)
+            }
             val lastDay = today.plusDays(6)
             val monthName = localized.resources.getStringArray(R.array.calendar_month_names)[lastDay.monthValue - 1]
             val lastDayLabel = localized.getString(R.string.schedule_date, lastDay.dayOfMonth, monthName)
-            compose.onNode(hasText(lastDayLabel) and hasClickAction()).performSemanticsAction(SemanticsActions.OnClick)
+            val lastWeekDay = hasText(lastDayLabel) or hasContentDescription(lastDayLabel, substring = true)
+            compose.onNode(lastWeekDay and hasClickAction()).performScrollTo()
+                .performSemanticsAction(SemanticsActions.OnClick)
             for (time in lastWeeklyTimes) assertVisible(hasText(time))
 
             tapTab(localized.getString(R.string.monthly))
