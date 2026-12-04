@@ -1,5 +1,10 @@
 package uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.screens
 
+import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.DustMotion
+import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.OnDustChange
+import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.drawDust
+import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.rememberDustFeedback
+
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -102,6 +107,8 @@ private fun TasbexFeedbackControls(
         )
         feedbackLabels.forEach { (option, label) ->
             val checked = option in feedback
+            val dust = rememberDustFeedback()
+            OnDustChange(checked) { _, enabled -> if (enabled) dust?.play(DustMotion.Micro) }
             Row(
                 modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)
                     .clip(RoundedCornerShape(14.dp))
@@ -111,7 +118,7 @@ private fun TasbexFeedbackControls(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(stringResource(label), Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
-                Switch(checked = checked, onCheckedChange = null)
+                Switch(checked = checked, onCheckedChange = null, modifier = Modifier.drawDust(dust))
             }
         }
         TasbexDialogButton(

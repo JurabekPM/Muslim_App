@@ -1,5 +1,9 @@
 package uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.screens
 
+import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.DustMotion
+import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.drawDust
+import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.rememberDustFeedback
+
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.BorderStroke
@@ -91,6 +95,7 @@ internal fun TasbexHistorySheet(history: List<DhikrSession>, onDismiss: () -> Un
     var focusedDay by rememberSaveable { mutableStateOf<String?>(null) }
     var showDatePicker by rememberSaveable { mutableStateOf(false) }
     val listState = rememberLazyListState()
+    val dateDust = rememberDustFeedback()
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -154,7 +159,8 @@ internal fun TasbexHistorySheet(history: List<DhikrSession>, onDismiss: () -> Un
                                             dateMonthNames[date.monthValue - 1],
                                         ),
                                         modifier = Modifier.animateItem().semantics { heading() }
-                                            .padding(start = 12.dp, top = 6.dp, bottom = 2.dp),
+                                            .padding(start = 12.dp, top = 6.dp, bottom = 2.dp)
+                                            .drawDust(if (focused) dateDust else null),
                                         color = if (focused) colors.tertiary else colors.onSurface,
                                         style = MaterialTheme.typography.titleSmall,
                                         fontWeight = FontWeight.SemiBold,
@@ -203,6 +209,7 @@ internal fun TasbexHistorySheet(history: List<DhikrSession>, onDismiss: () -> Un
                 focusedDay = date.toString()
                 showDatePicker = false
                 listState.requestScrollToItem(monthIndex + 1 + precedingDayRows)
+                dateDust?.play(DustMotion.Spark)
             }
         }
     }

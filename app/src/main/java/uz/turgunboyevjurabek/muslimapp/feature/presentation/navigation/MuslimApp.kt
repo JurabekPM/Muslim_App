@@ -90,6 +90,7 @@ internal fun MuslimApp(
             val navController = rememberNavController()
             val chromeBackdrop = rememberHazeState()
             val entry by navController.currentBackStackEntryAsState()
+            var manualRegionChanged by remember { mutableStateOf(false) }
             val hasOwnBars = when (entry?.destination?.route) {
                 AppRoute.REGIONS, AppRoute.MOSQUES -> true
                 else -> false
@@ -111,6 +112,8 @@ internal fun MuslimApp(
                             backdrop = chromeBackdrop,
                             connection = connection,
                             refreshing = refreshing?.value == true,
+                            regionConfirmed = manualRegionChanged,
+                            onRegionConfirmationShown = { manualRegionChanged = false },
                             onRegionClick = {
                                 navController.navigate(AppRoute.REGIONS) { launchSingleTop = true }
                             },
@@ -158,6 +161,7 @@ internal fun MuslimApp(
                                 RegionSelectionRoute(
                                     viewModel = regionViewModel,
                                     lookupLocation = regionLocationLookup::find,
+                                    onManualRegionSaved = { manualRegionChanged = true },
                                     onClose = { navController.popBackStack() },
                                 )
                             }

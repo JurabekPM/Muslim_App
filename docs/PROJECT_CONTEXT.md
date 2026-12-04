@@ -45,6 +45,20 @@ Muslim App O‘zbekiston uchun namoz vaqtlari, tasbeh va Qibla funksiyalarini be
 
 ## Hozir amalda bor funksiyalar
 
+### Dust Dissolve animatsiyalari
+
+2026-12-04 kuni foydalanuvchi avvalgi maketlar va keyingi to‘qqizta taklifni tasdiqladi. Yigirmata holat umumiy Compose chizish qatlami bilan ulandi. Bor komponentlarning kichik ikonka, chet va tanlov belgilarida 3–24 ta zarracha chiziladi. Tasbix bosishidagi 10 zarracha 150 ms ichida so‘nadi. Bir necha tez bosish sanoqqa darhol qo‘shiladi va mavjud bosish zarrachalari tugaguncha yangisi qo‘shilmaydi. Chizish tinch holatda kadr so‘ramaydi. Ilovaning yengil rejimi va tizimda o‘chirilgan animatsiya sozlamasi hisobga olinadi.
+
+- **Tasbix** — bosish, maqsadga yetish, nollangandan keyingi Tarix ikonchasi, yangi maqsad halqasi, tarixda sanaga o‘tish va ovoz yoki tebranishni yoqish.
+- **Qibla** — yo‘nalishni tasdiqlash va kompas aniqligi tiklanishi.
+- **Namoz jadvallari** — Asosiydagi joriy namoz belgisi, 7 Kunlikda tanlangan kun, 30 Kunlikda sana va oy almashishi.
+- **Hudud va Menyu** — GPS aniqlagan hudud tasdig‘i, qo‘lda saqlangan hududning AppBar belgisi va mavzu kartasidagi tasdiq belgisi.
+- **Yaqin masjidlar** — xaritada tanlangan masjid, guruhga bosib yaqinlashish, pastki qidiruvni yopish, galereyadan qaytish va saralashni almashtirish. Pastki qidiruv hamda ro‘yxat/xarita tablari avvalgi joyida.
+
+Animatsiyalar [DustFeedback.kt](../app/src/main/java/uz/turgunboyevjurabek/muslimapp/feature/presentation/ui/components/DustFeedback.kt) orqali chiziladi. Tashqi JitPack paketi o‘rniga ilovada kichik Compose zarrachalari ishlatiladi. GPS tasdig‘i hudud muvaffaqiyatli saqlangach ko‘rinadi. Bosish, navigatsiya, saqlash va lokallashtirilgan matnlar mavjud komponentlarga tayangan.
+
+Debug va test APK’lari, 54 ta unit test va `lintRelease` o‘tdi. Samsung SM-S916N’da 9 ta instrumentatsiya testi o‘tdi. Ular zarrachalarning chizilishi va vaqtida yo‘qolishi, tez bosishdagi takrorlar, yengil rejim, Tasbixning ikkala mavzudagi amallari va Qibla tasdig‘ini qamrab oldi. Debug ilova Samsung’da odatdagi kirish nuqtasidan sovuq ishga tushdi. Haqiqiy GPS aniqlanishi, jonli xaritadagi zarrachalar va kadr vaqtining alohida o‘lchovi uchun qurilma sinovi qolgan.
+
 ### Planshet va o‘zgaruvchan ekran o‘lchami
 
 - 2026-12-04 kuni foydalanuvchi haqiqiy planshet skrinshotlari asosidagi [tik](designs/tablet-portrait-approved.jpg) va [yotiq](designs/tablet-landscape-approved.jpg) maketlarni tasdiqladi. «Yaqin masjidlar» sahifasida qidiruv hamda ro‘yxat/xarita pastda qolishi tasdiqlandi. Ushbu sahifa ro‘yxati, xaritasi va dialoglari avvalgi joylashuvda.

@@ -1,5 +1,12 @@
 package uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.screens
 
+import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.DustAnchor
+import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.DustMotion
+import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.drawDust
+import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.dustAnchor
+import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.rememberDustFeedback
+import androidx.compose.runtime.withFrameNanos
+
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.displayName
 import androidx.compose.ui.res.stringResource
 import androidx.activity.compose.BackHandler
@@ -93,6 +100,7 @@ internal fun RegionSelectionScreen(
     gpsState: RegionGpsState,
     onLocate: () -> Unit,
     onCancelLocation: () -> Unit,
+    onManualRegionSaved: () -> Unit,
     onClose: () -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
@@ -137,6 +145,9 @@ internal fun RegionSelectionScreen(
         if (!saving) goBack()
     }
 
+    val gpsDust = rememberDustFeedback()
+    val locateAnchor = remember { DustAnchor() }
+    val selectionAnchor = remember { DustAnchor() }
     fun saveSelection(next: RegionSelection) {
         if (saving) return
         onCancelLocation()
@@ -152,7 +163,16 @@ internal fun RegionSelectionScreen(
                         listState.layoutInfo.visibleItemsInfo.any { it.key == "location" }
                     if (animateBadge) outgoingSelection = previous
                     selectRegionViewModel.saveRegion(next)
+                    if (!next.fromGps && previous?.region?.slug != next.region.slug) onManualRegionSaved()
                     if (animateBadge) delay(gpsBadgeExitMillis.toLong())
+                }
+                if (next.fromGps && gpsDust != null) {
+                    if (selectionAnchor.centerInWindow() == null) withFrameNanos { }
+                    val from = locateAnchor.centerInWindow()
+                    val to = selectionAnchor.centerInWindow()
+                    if (from != null && to != null && gpsDust.play(DustMotion.Transfer, from = from, to = to)) {
+                        delay(DustMotion.Transfer.millis.toLong())
+                    }
                 }
                 onClose()
             } catch (_: IOException) {
@@ -217,16 +237,16 @@ internal fun RegionSelectionScreen(
                     tonalElevation = 1.dp,
                 ) {
                     Column(
-                        modifier = Modifier.fillMaxWidth().padding(12.dp),
+                        modifier = Modifier.fillMaxWidth().padding(12.dp).drawDust(gpsDust, tracksWindow = true),
                         verticalArrangement = Arrangement.spacedBy(10.dp),
                     ) {
                         val selectedRegion: @Composable () -> Unit = {
                             displayedSelection?.let {
-                                SelectedRegion(it.region, it.fromGps && outgoingSelection == null)
+                                SelectedRegion(it.region, it.fromGps && outgoingSelection == null, selectionAnchor)
                             }
                         }
                         val locate: @Composable (Modifier) -> Unit = { modifier ->
-                            CurrentLocationButton(findingLocation, !saving && !findingLocation, modifier) {
+                            CurrentLocationButton(findingLocation, !saving && !findingLocation, modifier, locateAnchor) {
                                 message = null
                                 focusManager.clearFocus()
                                 keyboard?.hide()
@@ -312,7 +332,7 @@ internal fun RegionSelectionScreen(
 }
 
 @Composable
-private fun SelectedRegion(region: Regions, showGpsBadge: Boolean) {
+private fun SelectedRegion(region: Regions, showGpsBadge: Boolean, selectionAnchor: DustAnchor) {
     val colors = MaterialTheme.colorScheme
     Row(
         modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp),
@@ -346,7 +366,7 @@ private fun SelectedRegion(region: Regions, showGpsBadge: Boolean) {
             }
         }
         Surface(shape = CircleShape, color = colors.secondaryContainer, contentColor = colors.onSecondaryContainer) {
-            Box(Modifier.size(27.dp), contentAlignment = Alignment.Center) {
+            Box(Modifier.size(27.dp).dustAnchor(selectionAnchor), contentAlignment = Alignment.Center) {
                 Icon(painterResource(R.drawable.ic_qibla_check), null, Modifier.size(16.dp))
             }
         }
@@ -438,7 +458,9 @@ private fun RegionSearch(value: String, onValueChange: (String) -> Unit, onSearc
 }
 
 @Composable
-private fun CurrentLocationButton(finding: Boolean, enabled: Boolean, modifier: Modifier, onClick: () -> Unit) {
+private fun CurrentLocationButton(
+    finding: Boolean, enabled: Boolean, modifier: Modifier, anchor: DustAnchor, onClick: () -> Unit,
+) {
     val colors = MaterialTheme.colorScheme
     val interaction = remember { MutableInteractionSource() }
     Surface(
@@ -457,14 +479,14 @@ private fun CurrentLocationButton(finding: Boolean, enabled: Boolean, modifier: 
         ) {
             if (finding) {
                 ShimmerPlaceholder(
-                    modifier = Modifier.size(16.dp),
+                    modifier = Modifier.size(16.dp).dustAnchor(anchor),
                     cornerRadius = 8.dp,
                 )
             } else {
                 Icon(
                     painter = painterResource(R.drawable.ic_qibla_target),
                     contentDescription = null,
-                    modifier = Modifier.size(16.dp),
+                    modifier = Modifier.size(16.dp).dustAnchor(anchor),
                 )
             }
             Text(

@@ -121,6 +121,8 @@ private fun MosqueSortButton(byName: Boolean, canSortByDistance: Boolean, onChan
     val distance = stringResource(R.string.mosque_sort_distance)
     val name = stringResource(R.string.mosque_sort_name)
     val colors = MaterialTheme.colorScheme
+    val dust = rememberDustFeedback()
+    OnDustChange(byName) { _, _ -> dust?.play(DustMotion.Spark) }
     Box(Modifier.width(52.dp)) {
         Surface(
             onClick = { expanded = true },
@@ -140,7 +142,7 @@ private fun MosqueSortButton(byName: Boolean, canSortByDistance: Boolean, onChan
                     shadowElevation = 1.dp,
                 ) {
                     Box(contentAlignment = Alignment.Center) {
-                        Icon(painterResource(R.drawable.ic_mosque_sort), null, Modifier.size(20.dp))
+                        Icon(painterResource(R.drawable.ic_mosque_sort), null, Modifier.size(20.dp).drawDust(dust))
                     }
                 }
             }

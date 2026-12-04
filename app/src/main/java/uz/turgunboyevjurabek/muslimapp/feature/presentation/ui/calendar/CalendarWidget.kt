@@ -7,6 +7,7 @@ import androidx.compose.material3.HorizontalDivider
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
@@ -21,7 +22,7 @@ fun CalendarWidget(
     onPreviousMonthButtonClicked: (YearMonth) -> Unit,
     onNextMonthButtonClicked: (YearMonth) -> Unit,
     dayHeight: Dp = 29.dp,
-    onDateClickListener: (CalendarUiState.Date) -> Unit,
+    onDateClickListener: (CalendarUiState.Date, Offset?) -> Unit,
 ) {
     Column(
         modifier = Modifier

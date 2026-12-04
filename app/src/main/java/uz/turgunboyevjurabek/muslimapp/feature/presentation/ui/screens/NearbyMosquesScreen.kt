@@ -354,6 +354,7 @@ internal fun NearbyMosquesScreen(
                                             selectedMosque = focusedMosque,
                                             darkTheme = darkTheme,
                                             onSelect = { detailId = it },
+                                            highlightSelection = true,
                                         )
                                     }
                                 }

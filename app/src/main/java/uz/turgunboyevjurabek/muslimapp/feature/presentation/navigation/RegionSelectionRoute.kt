@@ -24,6 +24,7 @@ import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.screens.RegionSel
 internal fun RegionSelectionRoute(
     viewModel: SelectRegionViewModel,
     lookupLocation: suspend () -> RegionLocationResult,
+    onManualRegionSaved: () -> Unit,
     onClose: () -> Unit,
 ) {
     val context = LocalContext.current
@@ -71,6 +72,7 @@ internal fun RegionSelectionRoute(
             }
         },
         onCancelLocation = ::cancelLocation,
+        onManualRegionSaved = onManualRegionSaved,
         onClose = {
             cancelLocation()
             onClose()

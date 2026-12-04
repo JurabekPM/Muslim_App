@@ -93,6 +93,8 @@ internal fun MosqueSearchDock(
     val searchScale = rememberPressScale(searchInteraction, bounce = true)
     val expanded by remember(progress) { derivedStateOf { progress.value == 1f } }
     val canShowTabs = !searching
+    val collapseDust = rememberDustFeedback()
+    OnDustChange(searching) { _, open -> if (!open) collapseDust?.play(DustMotion.Gather) }
     Layout(
         modifier = modifier.widthIn(max = 460.dp).fillMaxWidth(),
         content = {
@@ -138,6 +140,7 @@ internal fun MosqueSearchDock(
                 morphProgress = progress,
                 highlightAtEnd = true,
             ) {
+                if (collapseDust != null) Box(Modifier.matchParentSize().drawDust(collapseDust))
                 androidx.compose.animation.AnimatedVisibility(
                     visible = canShowTabs,
                     modifier = Modifier.matchParentSize(),
