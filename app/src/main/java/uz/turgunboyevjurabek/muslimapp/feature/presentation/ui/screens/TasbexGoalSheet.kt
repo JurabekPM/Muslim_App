@@ -21,6 +21,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
@@ -52,6 +53,7 @@ import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
 import uz.turgunboyevjurabek.muslimapp.R
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.pressScale
+import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.isTabletWindow
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.rememberPressScale
 
 private val goalPresets = listOf(33, 99)
@@ -99,6 +101,7 @@ internal fun TasbexGoalSheet(target: Int?, onDismiss: () -> Unit, onSelect: (Int
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheet,
+        sheetMaxWidth = if (isTabletWindow()) 448.dp else BottomSheetDefaults.SheetMaxWidth,
         shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
         containerColor = colors.surfaceContainer,
         contentColor = colors.onSurface,

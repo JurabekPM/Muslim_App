@@ -96,6 +96,12 @@ fun MyTopBar(
     val onQiblaScreen = route == AppRoute.QIBLA
     val colors = MaterialTheme.colorScheme
     val darkGlass = colors.surface.luminance() < 0.35f
+    val contentWidth = when (route) {
+        AppRoute.QIBLA -> if (isTabletWindow()) TabletPortraitWidth else MaxListWidth
+        AppRoute.MENU -> menuPageWidth()
+        AppRoute.TASBEX -> if (isWideTabletWindow()) 880.dp else schedulePageWidth()
+        else -> schedulePageWidth()
+    }
 
     Box(modifier.fillMaxWidth().zIndex(1f), contentAlignment = Alignment.TopCenter) {
         AppBarGlassBackground(Modifier.matchParentSize(), backdrop)
@@ -103,7 +109,7 @@ fun MyTopBar(
         TopAppBar(
             modifier = Modifier
                 .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal))
-                .widthIn(max = MaxPageWidth)
+                .widthIn(max = contentWidth)
                 .fillMaxWidth(),
             expandedHeight = 58.dp,
             windowInsets = WindowInsets(0, 0, 0, 0),

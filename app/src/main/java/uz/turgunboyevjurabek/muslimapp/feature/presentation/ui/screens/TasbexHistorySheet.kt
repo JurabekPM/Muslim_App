@@ -21,6 +21,7 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
@@ -59,6 +60,7 @@ import kotlinx.coroutines.launch
 import uz.turgunboyevjurabek.muslimapp.R
 import uz.turgunboyevjurabek.muslimapp.feature.domain.model.DhikrSession
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.pressScale
+import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.isTabletWindow
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.rememberPressScale
 import java.text.DateFormat
 import java.text.NumberFormat
@@ -93,6 +95,7 @@ internal fun TasbexHistorySheet(history: List<DhikrSession>, onDismiss: () -> Un
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheet,
+        sheetMaxWidth = if (isTabletWindow()) 480.dp else BottomSheetDefaults.SheetMaxWidth,
         shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
         containerColor = colors.surfaceContainer,
         contentColor = colors.onSurface,

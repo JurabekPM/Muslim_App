@@ -19,6 +19,7 @@ import androidx.compose.ui.unit.dp
 import uz.turgunboyevjurabek.muslimapp.core.utils.Status
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.AdaptivePanes
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.AdaptiveSchedulePage
+import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.isTabletWindow
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.PrayerTimesError
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.PrayerScheduleRows
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.ScheduleRegion
@@ -70,7 +71,8 @@ fun DayOf30Screen(
         }
     }
 
-    val ovalShape = RoundedCornerShape(36.dp)
+    val tablet = isTabletWindow()
+    val ovalShape = RoundedCornerShape(if (tablet) 22.dp else 36.dp)
     ScheduleRefresh(load, refresh, topPadding, bottomPadding) {
         AdaptiveSchedulePage(
             padding = PaddingValues(start = 18.dp, end = 18.dp, top = topPadding + 14.dp, bottom = 14.dp + bottomPadding),
@@ -97,7 +99,7 @@ fun DayOf30Screen(
                             days = stringArrayResource(R.array.weekday_short_names),
                             yearMonth = month,
                             dates = datedSelection,
-                            dayHeight = if (sideBySide) 48.dp else 29.dp,
+                            dayHeight = if (tablet) 48.dp else 29.dp,
                             onPreviousMonthButtonClicked = calendarViewModel::selectMonth,
                             onNextMonthButtonClicked = calendarViewModel::selectMonth,
                             onDateClickListener = { date -> date.dayOfMonth.toIntOrNull()?.let { selectedDay = it } },
@@ -127,22 +129,37 @@ fun DayOf30Screen(
                                     if (entry == null) {
                                         PrayerTimesError(stringResource(R.string.no_day), refresh)
                                     } else {
-                                        AnimatedValueText(
-                                            scheduleDate(entry.date),
-                                            modifier = Modifier.padding(start = 8.dp),
-                                            style = MaterialTheme.typography.titleLarge,
-                                        )
+                                        val date = scheduleDate(entry.date)
+                                        if (!tablet) {
+                                            AnimatedValueText(
+                                                date,
+                                                modifier = Modifier.padding(start = 8.dp),
+                                                style = MaterialTheme.typography.titleLarge,
+                                            )
+                                        }
                                         Surface(
                                             modifier = Modifier.fillMaxWidth(),
                                             shape = ovalShape,
                                             color = MaterialTheme.colorScheme.surfaceContainerLow,
                                         ) {
-                                            Column(Modifier.padding(horizontal = 10.dp, vertical = 10.dp)) {
+                                            Column(
+                                                Modifier.padding(
+                                                    horizontal = if (tablet) 18.dp else 10.dp,
+                                                    vertical = if (tablet) 16.dp else 10.dp,
+                                                ),
+                                            ) {
+                                                if (tablet) {
+                                                    AnimatedValueText(
+                                                        date,
+                                                        modifier = Modifier.padding(start = 8.dp, bottom = 8.dp),
+                                                        style = MaterialTheme.typography.titleLarge,
+                                                    )
+                                                }
                                                 val times = entry.times
                                                 PrayerScheduleRows(
                                                     times?.bomdod, times?.quyosh, times?.peshin,
                                                     times?.asr, times?.shom, times?.xufton,
-                                                    rowHeight = if (sideBySide) 42.dp else 35.dp,
+                                                    rowHeight = if (tablet) 42.dp else 35.dp,
                                                 )
                                             }
                                         }

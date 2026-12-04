@@ -38,6 +38,8 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.pressScale
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.rememberPressScale
 import androidx.compose.foundation.lazy.LazyColumn
@@ -46,11 +48,19 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.semantics
 import uz.turgunboyevjurabek.muslimapp.R
 import uz.turgunboyevjurabek.muslimapp.feature.domain.model.weekly.BirhaftalikItem
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.theme.ScheduleCardColor
+import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.AdaptivePanes
+import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.AdaptiveSchedulePage
+import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.isTabletWindow
+import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.scheduleDayOfMonth
+import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.scheduleShortWeekday
 
 @Composable
 fun Dayof7Screen(
@@ -88,19 +98,24 @@ fun Dayof7Screen(
                     var expandedDate by rememberSaveable(displayedRegion.slug, days.firstOrNull()?.date) {
                         mutableStateOf(days.firstOrNull()?.date)
                     }
+                    val padding = PaddingValues(
+                        start = 16.dp, end = 16.dp, top = topPadding + 12.dp, bottom = 12.dp + bottomPadding,
+                    )
+                    val range = listOfNotNull(days.firstOrNull()?.date, days.lastOrNull()?.date)
+                        .map { scheduleDate(it) }.joinToString(" – ")
+                    if (isTabletWindow()) {
+                        TabletWeek(
+                            days, expandedDate, displayedRegion.displayName(), range, savedLabel, padding,
+                            onSelect = { expandedDate = it },
+                        )
+                        return@AnimatedContent
+                    }
                     LazyColumn(
                         modifier = Modifier.fillMaxSize(),
-                        contentPadding = PaddingValues(
-                            start = 16.dp,
-                            end = 16.dp,
-                            top = topPadding + 12.dp,
-                            bottom = 12.dp + bottomPadding,
-                        ),
+                        contentPadding = padding,
                         verticalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
                         item {
-                            val range = listOfNotNull(days.firstOrNull()?.date, days.lastOrNull()?.date)
-                                .map { scheduleDate(it) }.joinToString(" – ")
                             ScheduleRegion(displayedRegion.displayName(), range)
                             SavedScheduleLabel(savedLabel)
                             Spacer(Modifier.height(4.dp))
@@ -112,6 +127,134 @@ fun Dayof7Screen(
                         }
                     }
                 }
+            }
+        }
+    }
+}
+
+@Composable
+private fun TabletWeek(
+    days: List<BirhaftalikItem>,
+    selectedDate: String?,
+    region: String,
+    range: String,
+    savedLabel: String?,
+    padding: PaddingValues,
+    onSelect: (String?) -> Unit,
+) {
+    val selected = days.firstOrNull { it.date == selectedDate } ?: days.firstOrNull()
+    val compactLabels = LocalDensity.current.fontScale <= 1.5f && days.size <= 7
+    val colors = MaterialTheme.colorScheme
+    AdaptiveSchedulePage(padding, spacing = 14.dp) { sideBySide ->
+        Column {
+            ScheduleRegion(region, range, inline = compactLabels)
+            SavedScheduleLabel(savedLabel)
+        }
+        if (selected == null) return@AdaptiveSchedulePage
+        AdaptivePanes(
+            sideBySide,
+            stackedSpacing = 14.dp,
+            firstWeight = 0.85f,
+            secondWeight = 1.15f,
+            first = {
+                Surface(shape = RoundedCornerShape(22.dp), color = colors.surfaceContainerLow) {
+                    if (!sideBySide && compactLabels) {
+                        Row(
+                            Modifier.fillMaxWidth().padding(10.dp).selectableGroup(),
+                            horizontalArrangement = Arrangement.spacedBy(5.dp),
+                        ) {
+                            days.forEach { day ->
+                                WeekDateOption(day, day == selected, compact = true, Modifier.weight(1f)) {
+                                    onSelect(day.date)
+                                }
+                            }
+                        }
+                    } else {
+                        Column(
+                            Modifier.fillMaxWidth().padding(10.dp).selectableGroup(),
+                            verticalArrangement = Arrangement.spacedBy(4.dp),
+                        ) {
+                            days.forEach { day ->
+                                WeekDateOption(day, day == selected, compact = false, Modifier.fillMaxWidth()) {
+                                    onSelect(day.date)
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            second = {
+                Surface(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(22.dp),
+                    color = colors.surfaceContainerLow,
+                ) {
+                    AnimatedContent(
+                        targetState = selected,
+                        transitionSpec = { textTransition() },
+                        label = "Selected week day",
+                    ) { day ->
+                        Column(Modifier.fillMaxWidth().padding(12.dp)) {
+                            Row(
+                                Modifier.fillMaxWidth().padding(start = 12.dp, end = 12.dp, bottom = 6.dp),
+                                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Text(scheduleDate(day.date), Modifier.weight(1f), style = MaterialTheme.typography.titleLarge)
+                                Text(scheduleWeekday(day.date), style = MaterialTheme.typography.bodySmall)
+                            }
+                            val times = day.times
+                            PrayerScheduleRows(
+                                times?.bomdod, times?.quyosh, times?.peshin,
+                                times?.asr, times?.shom, times?.xufton, rowHeight = 43.dp,
+                            )
+                        }
+                    }
+                }
+            },
+        )
+    }
+}
+
+@Composable
+private fun WeekDateOption(
+    day: BirhaftalikItem,
+    selected: Boolean,
+    compact: Boolean,
+    modifier: Modifier,
+    onClick: () -> Unit,
+) {
+    val colors = MaterialTheme.colorScheme
+    val interaction = remember { MutableInteractionSource() }
+    val date = scheduleDate(day.date)
+    val weekday = scheduleWeekday(day.date)
+    Surface(
+        modifier = modifier.pressScale(rememberPressScale(interaction)),
+        shape = RoundedCornerShape(12.dp),
+        color = if (selected) colors.tertiaryContainer else colors.surfaceContainer,
+        contentColor = if (selected) colors.onTertiaryContainer else colors.onSurface,
+    ) {
+        val cell = Modifier.selectable(
+            selected, interactionSource = interaction, indication = null, role = Role.Tab, onClick = onClick,
+        ).semantics {
+            if (compact) contentDescription = "$date, $weekday"
+        }.heightIn(min = 48.dp)
+        if (compact) {
+            Column(
+                cell.padding(vertical = 6.dp), horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center,
+            ) {
+                Text(scheduleDayOfMonth(day.date), style = MaterialTheme.typography.titleMedium)
+                Text(scheduleShortWeekday(day.date), style = MaterialTheme.typography.bodySmall)
+            }
+        } else {
+            Row(
+                cell.padding(horizontal = 12.dp, vertical = 6.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(date, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
+                Text(weekday, Modifier.weight(1f), style = MaterialTheme.typography.bodySmall)
             }
         }
     }

@@ -39,11 +39,11 @@ import uz.turgunboyevjurabek.muslimapp.R
 internal fun HomeShortcutCards(
     onNearbyMosques: () -> Unit,
     onQibla: () -> Unit,
-    sideBySide: Boolean,
+    horizontal: Boolean = false,
 ) {
     val colors = MaterialTheme.colorScheme
     val darkTheme = colors.background.luminance() < 0.35f
-    AdaptivePanes(sideBySide, stackedSpacing = 10.dp, first = {
+    val nearby: @Composable (Modifier) -> Unit = { modifier ->
         HomeShortcutCard(
             title = R.string.nearby_mosques,
             subtitle = R.string.home_mosques_subtitle,
@@ -56,8 +56,11 @@ internal fun HomeShortcutCards(
             },
             contentColor = if (darkTheme) colors.onSurface else colors.onTertiaryContainer,
             onClick = onNearbyMosques,
+            modifier = modifier,
+            compact = horizontal,
         )
-    }, second = {
+    }
+    val compass: @Composable (Modifier) -> Unit = { modifier ->
         HomeShortcutCard(
             title = R.string.qibla,
             subtitle = R.string.home_qibla_subtitle,
@@ -70,8 +73,21 @@ internal fun HomeShortcutCards(
             },
             contentColor = colors.onSurface,
             onClick = onQibla,
+            modifier = modifier,
+            compact = horizontal,
         )
-    })
+    }
+    if (horizontal) {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            nearby(Modifier.weight(1f))
+            compass(Modifier.weight(1f))
+        }
+    } else {
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            nearby(Modifier)
+            compass(Modifier)
+        }
+    }
 }
 
 @Composable
@@ -83,10 +99,12 @@ private fun HomeShortcutCard(
     background: Brush,
     contentColor: Color,
     onClick: () -> Unit,
+    modifier: Modifier,
+    compact: Boolean,
 ) {
     val interaction = remember { MutableInteractionSource() }
     Row(
-        modifier = Modifier.fillMaxWidth()
+        modifier = modifier.fillMaxWidth()
             .pressScale(rememberPressScale(interaction))
             .clip(RoundedCornerShape(20.dp))
             .background(background)
@@ -130,7 +148,8 @@ private fun HomeShortcutCard(
         Image(
             painter = painterResource(illustration),
             contentDescription = null,
-            modifier = Modifier.fillMaxWidth(0.39f).height(96.dp).padding(top = 4.dp, bottom = 4.dp),
+            modifier = Modifier.fillMaxWidth(if (compact) 0.30f else 0.39f)
+                .height(if (compact) 84.dp else 96.dp).padding(top = 4.dp, bottom = 4.dp),
             contentScale = ContentScale.Fit,
             alignment = illustrationAlignment,
         )

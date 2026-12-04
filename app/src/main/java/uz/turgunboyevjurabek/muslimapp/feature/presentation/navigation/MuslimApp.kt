@@ -26,7 +26,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.unit.dp
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
@@ -56,6 +55,9 @@ import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.MyTopB
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.MyBottomNavigationBar
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.CenteredContent
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.MaxListWidth
+import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.menuPageWidth
+import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.isTabletWindow
+import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.schedulePageWidth
 
 @Composable
 internal fun MuslimApp(
@@ -152,7 +154,7 @@ internal fun MuslimApp(
                             .background(MaterialTheme.colorScheme.background),
                     ) {
                         composable(AppRoute.REGIONS) {
-                            CenteredContent(MaxListWidth) {
+                            CenteredContent(if (isTabletWindow()) schedulePageWidth() else MaxListWidth) {
                                 RegionSelectionRoute(
                                     viewModel = regionViewModel,
                                     lookupLocation = regionLocationLookup::find,
@@ -183,7 +185,7 @@ internal fun MuslimApp(
                             }
                         }
                         composable(AppRoute.WEEKLY) {
-                            CenteredContent(MaxListWidth) {
+                            CenteredContent(schedulePageWidth()) {
                                 Dayof7Screen(
                                     selectRegionViewModel = regionViewModel,
                                     schedule = scheduleViewModel,
@@ -201,7 +203,7 @@ internal fun MuslimApp(
                             )
                         }
                         composable(AppRoute.MENU) {
-                            CenteredContent(640.dp) {
+                            CenteredContent(menuPageWidth()) {
                                 MenuScreen(
                                     theme = theme,
                                     onThemeChange = {

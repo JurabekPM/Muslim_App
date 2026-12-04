@@ -9,6 +9,8 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.animation.AnimatedValueText
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -17,6 +19,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import java.time.LocalDate
@@ -31,14 +34,23 @@ import uz.turgunboyevjurabek.muslimapp.feature.presentation.theme.ScheduleCardCo
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.theme.ScheduleCardContent
 
 @Composable
-internal fun ScheduleRegion(region: String, dateRange: String = "") {
+internal fun ScheduleRegion(region: String, dateRange: String = "", inline: Boolean = false) {
     Surface(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(16.dp),
         color = ScheduleCardColor,
         contentColor = Color.White,
     ) {
-        Column(Modifier.padding(horizontal = 16.dp, vertical = 10.dp)) {
+        if (inline && dateRange.isNotBlank()) {
+            Row(
+                Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                AnimatedValueText(region, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
+                AnimatedValueText(dateRange, style = MaterialTheme.typography.bodySmall, color = ScheduleCardContent)
+            }
+        } else Column(Modifier.padding(horizontal = 16.dp, vertical = 10.dp)) {
             AnimatedValueText(region, style = MaterialTheme.typography.titleMedium)
             if (dateRange.isNotBlank()) {
                 AnimatedValueText(dateRange, style = MaterialTheme.typography.bodySmall, color = ScheduleCardContent)
@@ -69,6 +81,15 @@ internal fun scheduleWeekday(value: String?): String {
     val date = value?.let { LocalDate.parse(it, apiDate) } ?: return ""
     return stringArrayResource(R.array.weekday_names)[date.dayOfWeek.ordinal]
 }
+
+@Composable
+internal fun scheduleShortWeekday(value: String?): String {
+    val date = value?.let { LocalDate.parse(it, apiDate) } ?: return ""
+    return stringArrayResource(R.array.weekday_short_names)[date.dayOfWeek.ordinal]
+}
+
+internal fun scheduleDayOfMonth(value: String?): String =
+    value?.let { LocalDate.parse(it, apiDate).dayOfMonth.toString() }.orEmpty()
 
 @Composable
 internal fun ScheduleLoad<*>.savedLabel(connection: InternetConnection, requestedPeriod: String): String? {
