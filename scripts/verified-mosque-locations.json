@@ -108,5 +108,55 @@
     "locality": "Pitnak",
     "source": "https://old.muslim.uz/pdf_2029/MASJIDLAR%20ROYXATI.pdf#page=53",
     "locationSource": "https://prayersconnect.com/mosques/86008825-abul-marjan-jame-mosque-pitnak-xorazm-region-uzbekistan"
+  },
+  {
+    "id": "verified/nazar-ota-bogot",
+    "coordinates": { "latitude": 41.32473, "longitude": 60.82497 },
+    "name": "Nazar ota jome masjidi",
+    "names": { "uz-Cyrl": "Назар ота жоме масжиди" },
+    "address": "Bejganik aholi punkti, Bog‘ot tumani",
+    "locality": "Bejganik",
+    "source": "https://masjid.uz/xorazm-v/288-bogot-tumani/2260-nazar-ota.html",
+    "locationSource": "https://prayersconnect.com/mosques/86022660-nazar-ota-mosque-bagat-xorazm-region-uzbekistan"
+  },
+  {
+    "id": "verified/ismoil-shayx-bobo-bogot",
+    "coordinates": { "latitude": 41.33184, "longitude": 60.86818 },
+    "name": "Ismoil Shayx bobo jome masjidi",
+    "names": { "uz-Cyrl": "Исмоил Шайх бобо жоме масжиди" },
+    "address": "Sohibkor mahallasi, Mirishkor qishlog‘i, Bog‘ot tumani",
+    "locality": "Mirishkor",
+    "source": "https://masjid.uz/xorazm-v/288-bogot-tumani/2266-ismoil-shayx-bobo.html",
+    "locationSource": "https://web.prayersconnect.com/en/mosques/86019127-ismail-sheikh-mosque-bagat-xorazm-region-uzbekistan"
+  },
+  {
+    "id": "verified/darvesh-bobo-bogot",
+    "coordinates": { "latitude": 41.36780, "longitude": 60.82361 },
+    "name": "Darvesh bobo jome masjidi",
+    "names": { "uz-Cyrl": "Дарвеш бобо жоме масжиди" },
+    "address": "Nurafshon shaharchasi, Bog‘ot tumani",
+    "locality": "Nurafshon",
+    "source": "https://muslim.uz/uz/e/post/42201-xushxabar-xorazmdagi-yangi-darvesh-bobo-masjidi-foydalanishga-topshirildi",
+    "locationSource": "https://yandex.uz/maps/org/darvesh_bobo_jome_masjidi/180211860609/"
+  },
+  {
+    "id": "verified/abdol-bobo-bogot",
+    "coordinates": { "latitude": 41.35714, "longitude": 60.84511 },
+    "name": "Abdol bobo jome masjidi",
+    "names": { "uz-Cyrl": "Абдол бобо жоме масжиди" },
+    "address": "Bog‘ot tumani",
+    "locality": "Bog‘ot",
+    "source": "https://old.muslim.uz/pdf_2029/MASJIDLAR%20ROYXATI.pdf#page=52",
+    "locationSource": "https://masjid4all.com/masjid/abdol-bobo-zhome-maszhidi/"
+  },
+  {
+    "id": "verified/usmon-bin-mazun-yakkasaroy",
+    "coordinates": { "latitude": 41.26554, "longitude": 69.24498 },
+    "name": "Usmon bin Ma’zun jome masjidi",
+    "names": { "uz-Cyrl": "Усмон бин Маъзун жоме масжиди" },
+    "address": "Kichik halqa yo‘li, Qushbegi, Yakkasaroy tumani",
+    "locality": "Toshkent",
+    "source": "https://masjid.uz/toshkent-v/toshkent-sh/yakkasaroy-tumani/215-usmon-bin-m.html",
+    "locationSource": "https://t.me/s/masjidtozalash?before=2049"
   }
 ]
