@@ -55,6 +55,7 @@ import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
@@ -94,10 +95,11 @@ fun MyTopBar(
     onBackClick: () -> Unit,
 ) {
     val onQiblaScreen = route == AppRoute.QIBLA
+    val tablet = isTabletWindow()
     val colors = MaterialTheme.colorScheme
     val darkGlass = colors.surface.luminance() < 0.35f
     val contentWidth = when (route) {
-        AppRoute.QIBLA -> if (isTabletWindow()) TabletPortraitWidth else MaxListWidth
+        AppRoute.QIBLA -> if (tablet) TabletPortraitWidth else MaxListWidth
         AppRoute.MENU -> menuPageWidth()
         AppRoute.TASBEX -> if (isWideTabletWindow()) 880.dp else schedulePageWidth()
         else -> schedulePageWidth()
@@ -106,39 +108,52 @@ fun MyTopBar(
     Box(modifier.fillMaxWidth().zIndex(1f), contentAlignment = Alignment.TopCenter) {
         AppBarGlassBackground(Modifier.matchParentSize(), backdrop)
 
-        TopAppBar(
+        Column(
             modifier = Modifier
                 .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal))
                 .widthIn(max = contentWidth)
                 .fillMaxWidth(),
-            expandedHeight = 58.dp,
-            windowInsets = WindowInsets(0, 0, 0, 0),
-            colors = TopAppBarDefaults.topAppBarColors(
-                containerColor = Color.Transparent,
-                scrolledContainerColor = Color.Transparent,
-                titleContentColor = colors.onSurface,
-            ),
-            title = {
-                Column {
-                    AppBarTitle(stringResource(titleForRoute(route)))
-                    ConnectionSubtitle(connection, refreshing)
+        ) {
+            TopAppBar(
+                expandedHeight = if (tablet) 58.dp else 48.dp,
+                windowInsets = WindowInsets(0, 0, 0, 0),
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = Color.Transparent,
+                    scrolledContainerColor = Color.Transparent,
+                    titleContentColor = colors.onSurface,
+                ),
+                title = {
+                    Column {
+                        AppBarTitle(stringResource(titleForRoute(route)))
+                        if (tablet) ConnectionSubtitle(connection, refreshing)
+                    }
+                },
+                navigationIcon = {
+                    if (onQiblaScreen) {
+                        AppBarBackButton(onClick = onBackClick)
+                    }
+                },
+                actions = {
+                    if (!onQiblaScreen) {
+                        AppBarRegionButton(
+                            regionName = region?.localizedBaseName(appLocale()),
+                            darkTheme = darkGlass,
+                            onClick = onRegionClick,
+                        )
+                    }
+                },
+            )
+            if (!tablet) {
+                val lineHeight = MaterialTheme.typography.labelSmall.lineHeight
+                val statusHeight = with(LocalDensity.current) { lineHeight.toDp() } + 2.dp
+                Box(
+                    modifier = Modifier.fillMaxWidth().heightIn(min = statusHeight).padding(horizontal = 16.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    ConnectionSubtitle(connection, refreshing, animateSize = false)
                 }
-            },
-            navigationIcon = {
-                if (onQiblaScreen) {
-                    AppBarBackButton(onClick = onBackClick)
-                }
-            },
-            actions = {
-                if (!onQiblaScreen) {
-                    AppBarRegionButton(
-                        regionName = region?.localizedBaseName(appLocale()),
-                        darkTheme = darkGlass,
-                        onClick = onRegionClick,
-                    )
-                }
-            },
-        )
+            }
+        }
     }
 }
 
@@ -240,7 +255,7 @@ private enum class ConnectionNotice(val title: Int, val busy: Boolean = false) {
 }
 
 @Composable
-private fun ConnectionSubtitle(connection: InternetConnection, refreshing: Boolean) {
+private fun ConnectionSubtitle(connection: InternetConnection, refreshing: Boolean, animateSize: Boolean = true) {
     val colors = MaterialTheme.colorScheme
     var interrupted by remember { mutableStateOf(false) }
     var connecting by remember { mutableStateOf(false) }
@@ -273,7 +288,10 @@ private fun ConnectionSubtitle(connection: InternetConnection, refreshing: Boole
     AnimatedContent(
         targetState = notice,
         contentAlignment = Alignment.Center,
-        transitionSpec = { fadeIn(tween(180)) togetherWith fadeOut(tween(135)) },
+        transitionSpec = {
+            val fade = fadeIn(tween(180)) togetherWith fadeOut(tween(135))
+            if (animateSize) fade else fade.using(null)
+        },
         label = "Internet status",
         modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
     ) { current ->
