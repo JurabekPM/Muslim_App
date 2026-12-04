@@ -40,9 +40,7 @@ class NearbyMosqueTest {
 
     @Test
     fun bundledQorovultepaMosqueAppearsNearbyAndInFargonaSearch() {
-        val catalog = File("src/main/assets/uzbekistan_mosques.json").bufferedReader().use { reader ->
-            Gson().fromJson(reader, MosqueCatalogData::class.java)
-        }
+        val catalog = readCatalog()
         val nearest = nearbyMosques(MosqueCoordinates(40.51880, 71.22545), catalog.mosques).first()
         assertEquals("verified/qorovultepa-bagdod", nearest.place.id)
         assertTrue(nearest.distanceMeters < 20)
@@ -53,6 +51,35 @@ class NearbyMosqueTest {
         assertTrue(nearest.place in search.search("Қоровултепа"))
         assertTrue(search.search("Qodirqul hoji").any { it.id == "verified/qodirqul-hoji-bagdod" })
     }
+
+    @Test
+    fun auditedSamarqandMosquesAppearNearbyAndInRegionalSearch() {
+        val catalog = readCatalog()
+        val nearest = nearbyMosques(MosqueCoordinates(39.65870, 66.91303), catalog.mosques).first()
+        assertEquals("verified/yangiobod-samarqand-shahri", nearest.place.id)
+        assertTrue(nearest.distanceMeters < 20)
+
+        val regionalMosques = MosqueArea.Samarqand.selectMosques(catalog.mosques, emptyList())
+        val search = MosqueSearchIndex(regionalMosques, catalog.cities)
+        assertTrue(nearest.place in search.search("Янгиобод"))
+        assertTrue(search.search("Xo‘ja Safoiy Vali").any { it.id == "verified/xoja-safoiy-vali-samarqand" })
+        assertTrue(search.search("Zarband").any { it.id == "node/7139516312" })
+    }
+
+    @Test
+    fun renamedMosqueCanBeFoundByEitherNameWithTheSameId() {
+        val catalog = readCatalog()
+        val regionalMosques = MosqueArea.Fargona.selectMosques(catalog.mosques, emptyList())
+        val search = MosqueSearchIndex(regionalMosques, catalog.cities)
+
+        val renamed = search.search("Masjidul Latif").single { it.id == "way/1164547240" }
+        assertTrue(renamed in search.search("Muhammad Said xo‘ja"))
+    }
+
+    private fun readCatalog(): MosqueCatalogData =
+        File("src/main/assets/uzbekistan_mosques.json").bufferedReader().use { reader ->
+            Gson().fromJson(reader, MosqueCatalogData::class.java)
+        }
 
     private fun mosque(id: String, latitude: Double) = MosquePlace(id, MosqueCoordinates(latitude, 69.0), id)
 }
