@@ -250,6 +250,55 @@ class TasbexScreenTest {
     }
 
     @Test
+    fun completedSunsetRingBlendsAcrossItsJoinInBothThemes() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val scope = CoroutineScope(Dispatchers.IO + SupervisorJob())
+        val file = File(context.cacheDir, "${UUID.randomUUID()}.preferences_pb")
+        val store = PreferenceDataStoreFactory.create(scope = scope) { file }
+        val repository = DataStoreTasbihRepository(store)
+        val viewModels = ViewModelStore()
+        val viewModel = CounterViewModel(repository)
+        viewModels.put("tasbih", viewModel)
+        val darkTheme = mutableStateOf(false)
+        try {
+            runBlocking {
+                repository.setTarget(33)
+                store.edit { it[intPreferencesKey("counter")] = 33 }
+            }
+            compose.setContent {
+                MuslimAppTheme(darkTheme = darkTheme.value) {
+                    Surface { Box(Modifier.fillMaxSize().padding(vertical = 48.dp)) { TasbexScreen(viewModel) } }
+                }
+            }
+            compose.waitUntil(5_000) { viewModel.state.value?.let { it.target == 33 && it.count == 33 } == true }
+            val counter = compose.onNodeWithContentDescription(context.getString(R.string.dhikr))
+            val complete = SemanticsMatcher.expectValue(SemanticsProperties.ProgressBarRangeInfo, ProgressBarRangeInfo(1f, 0f..1f))
+            for (dark in listOf(false, true)) {
+                compose.runOnIdle { darkTheme.value = dark }
+                val image = counter.assert(complete).captureToImage()
+                val pixels = image.toPixelMap()
+                fun ringGreen(x: Int): Float {
+                    val warmest = (0 until image.height / 5).maxBy { y ->
+                        val pixel = pixels[x, y]
+                        pixel.red - pixel.blue
+                    }
+                    val pixel = pixels[x, warmest]
+                    assertTrue("The top of the ring should be visible on both sides, dark=$dark", pixel.red - pixel.blue > 0.18f)
+                    return pixel.green
+                }
+                val offset = image.width / 42
+                val left = ringGreen(image.width / 2 - offset)
+                val right = ringGreen(image.width / 2 + offset)
+                assertTrue("The top of the completed ring should blend, dark=$dark, left=$left, right=$right", abs(left - right) < 0.24f)
+            }
+        } finally {
+            compose.runOnIdle { viewModels.clear() }
+            scope.cancel()
+            file.delete()
+        }
+    }
+
+    @Test
     fun feedbackSettingsAreIndependentAndCompletionAppearsThenFades() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         val scope = CoroutineScope(Dispatchers.IO + SupervisorJob())

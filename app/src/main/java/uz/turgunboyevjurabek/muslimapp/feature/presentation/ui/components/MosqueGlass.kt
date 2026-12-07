@@ -41,6 +41,7 @@ internal fun MosqueGlassPill(
     pressScale: State<Float>,
     morphProgress: State<Float>,
     highlightAtEnd: Boolean = false,
+    foreground: @Composable BoxScope.() -> Unit = {},
     content: @Composable BoxScope.() -> Unit,
 ) {
     val lightweight = LocalLightweightRendering.current
@@ -126,5 +127,6 @@ internal fun MosqueGlassPill(
                 ),
         )
         Box(Modifier.matchParentSize().clip(CircleShape), content = content)
+        foreground()
     }
 }

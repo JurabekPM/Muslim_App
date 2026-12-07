@@ -1,6 +1,6 @@
 # Muslim App davom ettirish qaydi
 
-Oxirgi yangilanish 2026-12-04. Ushbu qayd foydalanuvchining suhbatdagi qarorlari va tekshirilgan kod holati asosida tuzildi. Keyingi ish tugagach qaydni yangilash uchun ildizdagi `AGENTS.md` ko‘rsatmalarini o‘qing.
+Oxirgi yangilanish 2026-12-07. Ushbu qayd foydalanuvchining suhbatdagi qarorlari va tekshirilgan kod holati asosida tuzildi. Keyingi ish tugagach qaydni yangilash uchun ildizdagi `AGENTS.md` ko‘rsatmalarini o‘qing.
 
 ## Qanday davom ettirish kerak
 
@@ -60,6 +60,12 @@ Animatsiyalar [DustFeedback.kt](../app/src/main/java/uz/turgunboyevjurabek/musli
 Debug va test APK’lari, 54 ta unit test va `lintRelease` o‘tdi. Samsung SM-S916N’da 13 ta instrumentatsiya testi o‘tdi. Ular zarrachalarning chizilishi va vaqtida yo‘qolishi, tez bosishdagi takrorlar, yengil rejim, Tasbixning ikkala mavzudagi amallari, Qibla tasdig‘i, masjid galereyasi va pastki qidiruvni qamrab oldi. Debug ilova Samsung’da odatdagi kirish nuqtasidan sovuq ishga tushdi.
 
 Android 16 emulyatorida 800 × 1280 va 1280 × 800 dp oynalarning oq hamda qora mavzularida oflayn jadvallar va kun tanlash testlari o‘tdi. Masjid galereyasiga kiradigan ikkita test emulyatorda qidiruv tayyor bo‘lishini kutishda to‘xtadi. Ikkalasi Samsung’da qayta o‘tkazildi va o‘tdi. Vaqtinchalik emulyator yopildi. Haqiqiy GPS aniqlanishi, jonli xaritadagi zarrachalar va kadr vaqtining alohida o‘lchovi uchun qurilma sinovi qolgan.
+
+2026-12-07 kuni foydalanuvchi effektlar ayrim amallarda xira ko‘rinishini aytdi. Zarrachalar ikkala mavzuda yirikroq va kontrastliroq chiziladi, tarqalish tez boshlanib asta so‘nadi. Tasbixdagi bosish effekti 220 ms, tasdiq halqasi 460 ms davom etadi. Xarita halqalari belgi o‘lchamiga mos. Qidiruv yopilganda zarrachalar shisha qatlam ustidan lupa tomon yig‘iladi. Ovoz va tebranish tugmalaridagi uchqun kalitning yoqilgan tomoni yonida chiqadi.
+
+Debug APK, test APK, 54 ta unit test va `lintRelease` o‘tdi. Yangi APK Samsung SM-S916N’ga o‘rnatildi va sovuq ishga tushdi. Qurilmada 11 ta test o‘tdi. Effekt kadrlarining piksel sinovi tasdiq halqasining oq va qora fondagi kontrastini, bosish zarrachalarining 150 ms dan keyin ham ko‘rinishini, yakunida iz qolmasligini hamda tez bosishda bir-biriga qo‘shilmasligini tekshirdi. Tasbix, Qibla va masjidlarning pastki qidiruvi testlari ham o‘tdi. Jonli xarita halqalarini alohida ko‘rib chiqish qolgan.
+
+Tasbix progress halqasi to‘lganda, yuqoridagi sariq va to‘q sariq ranglar tutashuvga yaqin asta aralashadi. Oddiy holatdagi progress uchining yaltirashi halqa yopilguncha so‘nadi, bosishdagi qisqa yaltirash saqlanadi. To‘la halqaning chap va o‘ng qirralari Samsung’da oq va qora mavzuda piksel bo‘yicha tekshirildi. Halqa tuzatishidan keyin debug va test APK’lari yig‘ildi, 54 ta unit test va 12 ta qurilma testi o‘tdi. Yakuniy APK Samsung’da ochildi.
 
 ### Planshet va o‘zgaruvchan ekran o‘lchami
 

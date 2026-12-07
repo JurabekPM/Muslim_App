@@ -118,7 +118,11 @@ private fun TasbexFeedbackControls(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(stringResource(label), Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
-                Switch(checked = checked, onCheckedChange = null, modifier = Modifier.drawDust(dust))
+                Switch(
+                    checked = checked,
+                    onCheckedChange = null,
+                    modifier = Modifier.drawDust(dust, alignWithEnd = true),
+                )
             }
         }
         TasbexDialogButton(

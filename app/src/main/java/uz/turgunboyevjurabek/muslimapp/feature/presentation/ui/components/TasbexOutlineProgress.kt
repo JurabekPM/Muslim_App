@@ -16,6 +16,7 @@ import androidx.compose.ui.graphics.ShaderBrush
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.unit.dp
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.animation.rememberSunsetProgressPhase
@@ -60,8 +61,12 @@ internal fun Modifier.tasbexOutlineProgress(
         val startAngle = (measure.getPosition(start) - center).angleDegrees()
         val tipAngle = (tip - center).angleDegrees()
         val endAngle = if (filled == length) 1f else ((tipAngle - startAngle + 360f) % 360f / 360f)
+        val closing = ((endAngle - 0.94f) / 0.06f).coerceIn(0f, 1f)
+        val seamBlend = if (filled == length) 1f else closing * closing * (3f - 2f * closing)
         val segment = if (filled == length) contour else measure.wrappedSegment(start, filled)
-        val sunset = if (filled > 0f) sunsetSweep(center, startAngle, endAngle.coerceAtLeast(0.001f)) else null
+        val sunset = if (filled > 0f) {
+            sunsetSweep(center, startAngle, endAngle.coerceAtLeast(0.001f), seamBlend)
+        } else null
         val tipGlow = Brush.radialGradient(
             listOf(sunsetProgressLight, Color.Transparent),
             center = tip,
@@ -100,9 +105,9 @@ internal fun Modifier.tasbexOutlineProgress(
                     alpha = sin(PI * age).toFloat() * if (insideFill) 0.85f else 0.32f,
                 )
             }
-            if (filled >= strokeWidth) {
+            if (filled >= strokeWidth && seamBlend < 1f) {
                 val pulse = 0.8f + 0.2f * sin(2 * PI * phase).toFloat()
-                drawCircle(tipGlow, radius = strokeWidth / 2f, center = tip, alpha = pulse)
+                drawCircle(tipGlow, radius = strokeWidth / 2f, center = tip, alpha = pulse * (1f - seamBlend))
             }
             val flash = pressLight.tipOpacity
             if (flash > 0f) {
@@ -125,11 +130,21 @@ internal fun PathMeasure.nearestDistance(point: Offset): Float {
 
 private fun Offset.angleDegrees(): Float = Math.toDegrees(atan2(y.toDouble(), x.toDouble())).toFloat()
 
-private fun sunsetSweep(center: Offset, angle: Float, end: Float): ShaderBrush {
-    // Return to the start color just before the sweep seam around the rounded start cap.
-    val colors = sunsetProgressColors.map(Color::toArgb)
-    val stops = floatArrayOf(0f, end / 3f, end * 2f / 3f, end, 1f)
-    val shader = SweepGradient(center.x, center.y, (colors + colors.first()).toIntArray(), stops)
+private fun sunsetSweep(center: Offset, angle: Float, end: Float, seamBlend: Float): ShaderBrush {
+    val first = sunsetProgressColors.first()
+    val colors = sunsetProgressColors.toMutableList()
+    val stops = mutableListOf(0f, end / 3f, end * 2f / 3f, end)
+    // Make room for the return color as the contour closes. A closed sweep has exactly one stop at 1.
+    if (seamBlend > 0f) {
+        stops[3] = end - 0.072f * seamBlend
+        stops += end
+        colors += lerp(colors.last(), first, seamBlend)
+    }
+    if (end < 1f) {
+        stops += 1f
+        colors += first
+    }
+    val shader = SweepGradient(center.x, center.y, colors.map(Color::toArgb).toIntArray(), stops.toFloatArray())
     shader.setLocalMatrix(Matrix().apply { setRotate(angle, center.x, center.y) })
     return ShaderBrush(shader)
 }
