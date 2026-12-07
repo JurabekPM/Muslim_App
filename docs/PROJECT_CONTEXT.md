@@ -54,7 +54,9 @@ Muslim App O‘zbekiston uchun namoz vaqtlari, tasbeh va Qibla funksiyalarini be
 - Menyuning uch chizig‘i 48 ms oralig‘ida qisqarib qayta yoyiladi. O‘rta chiziq o‘ng tomonga, qolganlari chap tomonga tortiladi.
 - Telefon va planshetda bitta chizish kodi ishlaydi. Ikonka harakati tasdiqlangan navigatsiya holatiga bog‘langan. Surish paytida kapsula va rang barmoqqa ergashadi. Qora mavzuda ikonka va yorliq rangi kapsula holatiga moslashadi. Faol bo‘limni qayta bosish yoki Qibladan o‘sha bo‘limga qaytish ikonka animatsiyasini qayta boshlatmaydi. Tizim animatsiyasi o‘chiq bo‘lsa, ikonka yakuniy shaklini darhol oladi.
 
-Debug va instrumentatsiya APK’lari yig‘ildi. 54 ta unit test va `lintRelease` o‘tdi. Lintda 0 xato va o‘zgarishdan tashqari 6 ta ogohlantirish bor. Yangi APK Samsung SM-S916N’ga o‘rnatildi. Foydalanuvchi so‘rovi bilan emulyator yopildi va boshlangan instrumentatsiya sinovi yakuniga yetmasdan to‘xtatildi. Oq va qora mavzudagi BottomNav qurilma sinovi keyin Samsung’da ADB orqali bajariladi.
+Debug va instrumentatsiya APK’lari yig‘ildi. 54 ta unit test va `lintRelease` o‘tdi. Lintda 0 xato va o‘zgarishdan tashqari 6 ta ogohlantirish bor.
+
+Samsung SM-S916N’da ADB orqali uchta `BottomNavigationTest` sinovi o‘tdi. Ular Menyu chiziqlarining navbat bilan qisqarishini, o‘tish teskari ketganda shakl tiklanishini, animatsiya o‘chiq holatda yakuniy shakl darhol ko‘rinishini va tez bosilganda oxirgi jadval tanlanishini tekshirdi. Ilovaning o‘zida oq va qora mavzularda beshta tab, Tasbexni qayta bosish, Qibladan Asosiyga qaytish va 30 Kunlikdan Menyuga sudrash tekshirildi. Tasbex tanlangan holatidagi panel ikkala mavzuda ko‘rildi. Sinovdan keyin Qora mavzu tiklandi.
 
 ### Dust Dissolve animatsiyalari
 
