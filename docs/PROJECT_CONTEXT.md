@@ -45,6 +45,17 @@ Muslim App O‘zbekiston uchun namoz vaqtlari, tasbeh va Qibla funksiyalarini be
 
 ## Hozir amalda bor funksiyalar
 
+### BottomNav ikonka animatsiyalari
+
+2026-12-07 kuni `BottomNav_animatsiya_qollanma.docx` va `BottomNav_prompt.txt` dagi DillerNative harakatlari Muslim App’ning beshta belgisiga moslandi. Oldingi ikonka almashinuvi konturli va to‘liq vektor orasidagi 160 ms so‘nish edi. Endi tanlov progressi 320 ms, tanlovdan chiqish 245 ms davom etadi. Harakat yangi yo‘nalishda joriy qiymatidan davom etadi.
+
+- Asosiydagi uy biroz ko‘tarilib, pastdan yuqoriga to‘ladi. Tasbex donalari ketma-ket to‘ladi va ip uchi mayin tebranadi.
+- 7 va 30 Kunlik kalendarlari avval tepadan, keyin sana raqami joylashgan qismdan to‘ladi. Uy eshigi va kalendar raqamining kesimlaridan tagidagi fon ko‘rinadi.
+- Menyuning uch chizig‘i 48 ms oralig‘ida qisqarib qayta yoyiladi. O‘rta chiziq o‘ng tomonga, qolganlari chap tomonga tortiladi.
+- Telefon va planshetda bitta chizish kodi ishlaydi. Ikonka harakati tasdiqlangan navigatsiya holatiga bog‘langan. Surish paytida kapsula va rang barmoqqa ergashadi. Qora mavzuda ikonka va yorliq rangi kapsula holatiga moslashadi. Faol bo‘limni qayta bosish yoki Qibladan o‘sha bo‘limga qaytish ikonka animatsiyasini qayta boshlatmaydi. Tizim animatsiyasi o‘chiq bo‘lsa, ikonka yakuniy shaklini darhol oladi.
+
+Debug va instrumentatsiya APK’lari yig‘ildi. 54 ta unit test va `lintRelease` o‘tdi. Lintda 0 xato va o‘zgarishdan tashqari 6 ta ogohlantirish bor. Yangi APK Samsung SM-S916N’ga o‘rnatildi. Foydalanuvchi so‘rovi bilan emulyator yopildi va boshlangan instrumentatsiya sinovi yakuniga yetmasdan to‘xtatildi. Oq va qora mavzudagi BottomNav qurilma sinovi keyin Samsung’da ADB orqali bajariladi.
+
 ### Dust Dissolve animatsiyalari
 
 2026-12-04 kuni foydalanuvchi avvalgi maketlar va keyingi to‘qqizta taklifni tasdiqladi. Yigirmata holat umumiy Compose chizish qatlami bilan ulandi. Bor komponentlarning kichik ikonka, chet va tanlov belgilarida 3–24 ta zarracha chiziladi. Tasbix bosishidagi 10 zarracha 150 ms ichida so‘nadi. Bir necha tez bosish sanoqqa darhol qo‘shiladi va mavjud bosish zarrachalari tugaguncha yangisi qo‘shilmaydi. Chizish tinch holatda kadr so‘ramaydi. Ilovaning yengil rejimi va tizimda o‘chirilgan animatsiya sozlamasi hisobga olinadi.

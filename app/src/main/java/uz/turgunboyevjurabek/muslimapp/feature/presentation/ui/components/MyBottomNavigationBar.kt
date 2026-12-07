@@ -1,7 +1,6 @@
 package uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components
 
 import androidx.compose.ui.res.stringResource
-import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.core.spring
@@ -14,7 +13,6 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -22,11 +20,13 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.MotionDurationScale
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.draw.drawWithContent
@@ -46,7 +46,6 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.semantics.Role
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
@@ -58,6 +57,7 @@ import dev.chrisbanes.haze.glass.OpticalSizeValue
 import dev.chrisbanes.haze.glass.hazeGlass
 import kotlin.math.abs
 import kotlin.math.roundToInt
+import kotlin.coroutines.coroutineContext
 import uz.turgunboyevjurabek.muslimapp.R
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.navigation.AppRoute
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.navigation.BottomNavigationItem
@@ -90,12 +90,18 @@ fun MyBottomNavigationBar(
 ) {
     val items = dockItems
     val entry by navController.currentBackStackEntryAsState()
-    val route = entry?.destination?.route ?: AppRoute.HOME
+    val activeEntry = entry ?: navController.currentBackStackEntry
+    val route = activeEntry?.destination?.route ?: AppRoute.HOME
     val colors = MaterialTheme.colorScheme
     val interactionSources = remember { List(items.size) { MutableInteractionSource() } }
     val pressScales = interactionSources.map { rememberPressScale(it, bounce = true) }
     val pressedTabs = interactionSources.map { it.collectIsPressedAsState().value }
     val selectedIndex = items.indexOfFirst { it.route == route }
+    // Qibla hides the selection, but returning to its parent tab isn't a new selection.
+    val artworkIndex = if (route == AppRoute.QIBLA) {
+        val parentRoute = navController.previousBackStackEntry?.destination?.route
+        items.indexOfFirst { it.route == parentRoute }
+    } else selectedIndex
     val pressedIndex = pressedTabs.indexOfFirst { it }
     val selectionRequest = remember { mutableStateOf<DockSelection?>(null) }
     val pending = selectionRequest.value
@@ -140,7 +146,8 @@ fun MyBottomNavigationBar(
         }
         val destination = items[request.index].route
         if (destination != request.from?.destination?.route &&
-            (destination == AppRoute.WEEKLY || destination == AppRoute.MONTHLY)
+            (destination == AppRoute.WEEKLY || destination == AppRoute.MONTHLY) &&
+            (coroutineContext[MotionDurationScale]?.scaleFactor ?: 1f) > 0f
         ) {
             // Let the indicator draw before building the schedule screen on the UI thread.
             withFrameNanos {}
@@ -267,7 +274,12 @@ fun MyBottomNavigationBar(
                             item = item,
                             index = index,
                             selected = index == selectedIndex,
+                            navigationReady = activeEntry != null,
+                            artworkSelected = index == artworkIndex,
+                            showSelection = selectedIndex >= 0,
                             previewVisible = previewIndex >= 0 || dragging,
+                            dragging = dragging,
+                            darkDock = darkDock,
                             position = position,
                             dragStretch = dragStretch,
                             interaction = interactionSources[index],
@@ -343,7 +355,12 @@ private fun DockTab(
     item: BottomNavigationItem,
     index: Int,
     selected: Boolean,
+    navigationReady: Boolean,
+    artworkSelected: Boolean,
+    showSelection: Boolean,
     previewVisible: Boolean,
+    dragging: Boolean,
+    darkDock: Boolean,
     position: State<Float>,
     dragStretch: State<Float>,
     interaction: MutableInteractionSource,
@@ -351,14 +368,13 @@ private fun DockTab(
     onClick: () -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
-    val emphasis by remember(position, index, previewVisible) {
+    val emphasis = remember(position, index, previewVisible) {
         derivedStateOf { if (previewVisible) (1f - abs(index - position.value)).coerceIn(0f, 1f) else 0f }
     }
-    val emphasized = emphasis > 0.5f
-    val tint = if (emphasis > 0f) {
-        val selectedTint = lerp(colors.onSecondaryContainer, colors.onSurface, dragStretch.value.coerceIn(0f, 1f))
-        lerp(colors.onSurface, selectedTint, emphasis)
-    } else colors.onSurface
+    val emphasized = if (dragging) emphasis.value > 0.5f else selected
+    val tint = if (darkDock || dragging) {
+        dockForeground(colors.onSurface, colors.onSecondaryContainer, emphasis.value, dragStretch.value)
+    } else if (selected) colors.onSecondaryContainer else colors.onSurface
     Column(
         modifier = modifier.heightIn(min = 52.dp).clip(dockShape)
             .selectable(selected, interaction, null, role = Role.Tab, onClick = onClick)
@@ -367,17 +383,17 @@ private fun DockTab(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(2.dp, Alignment.CenterVertically),
     ) {
-        Crossfade(
-            targetState = emphasized,
-            modifier = Modifier.size(22.dp),
-            animationSpec = tween(160),
-            label = "Tab icon fill",
-        ) { filled ->
-            Icon(
-                painter = painterResource(if (filled) item.filledIcon else item.outlineIcon),
-                contentDescription = null,
-                modifier = Modifier.fillMaxSize(),
-                tint = tint,
+        key(navigationReady) {
+            AnimatedDockIcon(
+                item = item,
+                selected = artworkSelected,
+                showSelection = showSelection,
+                modifier = Modifier.size(22.dp),
+                tint = { colorProgress ->
+                    // On a dark dock the foreground follows the capsule for contrast during travel.
+                    val amount = if (darkDock || dragging) emphasis.value else colorProgress
+                    dockForeground(colors.onSurface, colors.onSecondaryContainer, amount, dragStretch.value)
+                },
             )
         }
         Text(
@@ -391,6 +407,9 @@ private fun DockTab(
         )
     }
 }
+
+private fun dockForeground(inactive: Color, active: Color, emphasis: Float, stretch: Float): Color =
+    lerp(inactive, active, emphasis * (1f - stretch.coerceIn(0f, 1f)))
 
 private fun NavController.dismissQibla() {
     while (currentDestination?.route == AppRoute.QIBLA) {
