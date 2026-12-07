@@ -139,8 +139,12 @@ internal fun MosqueSearchDock(
                 pressScale = searchScale,
                 morphProgress = progress,
                 highlightAtEnd = true,
+                foreground = {
+                    if (collapseDust != null) {
+                        Box(Modifier.matchParentSize().drawDust(collapseDust, alignWithEnd = true))
+                    }
+                },
             ) {
-                if (collapseDust != null) Box(Modifier.matchParentSize().drawDust(collapseDust))
                 androidx.compose.animation.AnimatedVisibility(
                     visible = canShowTabs,
                     modifier = Modifier.matchParentSize(),

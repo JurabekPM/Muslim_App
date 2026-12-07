@@ -253,7 +253,11 @@ internal fun NearbyMosqueMap(
             val center = clusterCenter ?: return@LaunchedEffect
             if (mapDust != null) {
                 state.screenLocationFromPosition(center)?.let { point ->
-                    mapDust.play(DustMotion.Ring, point = with(density) { Offset(point.x.toPx(), point.y.toPx()) })
+                    mapDust.play(
+                        DustMotion.Ring,
+                        point = with(density) { Offset(point.x.toPx(), point.y.toPx()) },
+                        originRadius = 16.dp,
+                    )
                 }
             }
             state.animateCamera(CameraUpdate(center = center, zoom = (state.cameraPosition.zoom + 2).coerceAtMost(16.0)))
@@ -271,6 +275,7 @@ internal fun NearbyMosqueMap(
             focusHighlighted = mapDust.play(
                 DustMotion.Ring,
                 point = with(density) { Offset(point.x.toPx(), point.y.toPx()) },
+                originRadius = 21.dp,
             )
         }
         val surface = MaterialTheme.colorScheme.surface
