@@ -65,6 +65,8 @@ Android 16 emulyatorida 800 × 1280 va 1280 × 800 dp oynalarning oq hamda qora 
 
 Debug APK, test APK, 54 ta unit test va `lintRelease` o‘tdi. Yangi APK Samsung SM-S916N’ga o‘rnatildi va sovuq ishga tushdi. Qurilmada 11 ta test o‘tdi. Effekt kadrlarining piksel sinovi tasdiq halqasining oq va qora fondagi kontrastini, bosish zarrachalarining 150 ms dan keyin ham ko‘rinishini, yakunida iz qolmasligini hamda tez bosishda bir-biriga qo‘shilmasligini tekshirdi. Tasbix, Qibla va masjidlarning pastki qidiruvi testlari ham o‘tdi. Jonli xarita halqalarini alohida ko‘rib chiqish qolgan.
 
+Tasbix progress halqasi to‘lganda, yuqoridagi sariq va to‘q sariq ranglar tutashuvga yaqin asta aralashadi. Oddiy holatdagi progress uchining yaltirashi halqa yopilguncha so‘nadi, bosishdagi qisqa yaltirash saqlanadi. To‘la halqaning chap va o‘ng qirralari Samsung’da oq va qora mavzuda piksel bo‘yicha tekshirildi. Halqa tuzatishidan keyin debug va test APK’lari yig‘ildi, 54 ta unit test va 12 ta qurilma testi o‘tdi. Yakuniy APK Samsung’da ochildi.
+
 ### Planshet va o‘zgaruvchan ekran o‘lchami
 
 - 2026-12-04 kuni foydalanuvchi haqiqiy planshet skrinshotlari asosidagi [tik](designs/tablet-portrait-approved.jpg) va [yotiq](designs/tablet-landscape-approved.jpg) maketlarni tasdiqladi. «Yaqin masjidlar» sahifasida qidiruv hamda ro‘yxat/xarita pastda qolishi tasdiqlandi. Ushbu sahifa ro‘yxati, xaritasi va dialoglari avvalgi joylashuvda.
