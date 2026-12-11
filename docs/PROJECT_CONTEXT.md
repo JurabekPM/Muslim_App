@@ -1,6 +1,14 @@
 # Muslim App davom ettirish qaydi
 
-Oxirgi yangilanish 2026-12-07. Ushbu qayd foydalanuvchining suhbatdagi qarorlari va tekshirilgan kod holati asosida tuzildi. Keyingi ish tugagach qaydni yangilash uchun ildizdagi `AGENTS.md` ko‘rsatmalarini o‘qing.
+Oxirgi yangilanish 2026-12-11. Ushbu qayd foydalanuvchining suhbatdagi qarorlari va tekshirilgan kod holati asosida tuzildi. Keyingi ish tugagach qaydni yangilash uchun ildizdagi `AGENTS.md` ko‘rsatmalarini o‘qing.
+
+## Namoz eslatmalari uchun rasmlar va harakat namunasi
+
+Samsung’dagi mavjud sozlamalar joylashuvi saqlandi. Yangi variantda «Signal» bo‘limi mayin ovoz va tebranish uchun ikkita alohida boshqaruvni ko‘rsatadi. Qulf ekranida vaqt, namoz nomi va «To‘xtatish» joyida turadi. Ularning atrofidagi yorug‘ halqa, suv to‘lqinlari va ovoz chiziqlari harakatlanadi. Qalquvchi va ixcham kartada yagona amal «To‘xtatish». Rasmlar dizayn muhokamasi uchun tayyorlandi. [Umumiy ko‘rinish](designs/prayer-reminder-liquid/barcha-holatlar.jpg) · [Harakat videosi](designs/prayer-reminder-liquid/signal-harakati.webm)
+
+[Qulf ekrani](designs/prayer-reminder-liquid/01-qulf-ekrani.png) · [Eslatmalar o‘chiq](designs/prayer-reminder-liquid/02-eslatmalar-ochiq.png) · [Eslatmalar yoqilgan](designs/prayer-reminder-liquid/03-eslatmalar-yoqilgan.png) · [Qalquvchi karta](designs/prayer-reminder-liquid/04-qalquvchi-karta.png) · [Ixcham karta](designs/prayer-reminder-liquid/05-ixcham-karta.png)
+
+Beshta PNG o‘lchami va videodagi kadrlar tekshirildi. Video 10 soniya, 24 kadr/s. Unda chapda faol signal, o‘ngda alohida sinovning boshlanishi ko‘rinadi. Dizayn tanlangach Android’da qo‘llash va haqiqiy Samsung’da tekshirish qoladi. Ochiq telefonda signal kartasini bosish ixcham holatni ko‘rsatishi, qulf ekranida esa faol signalga qaytish va uni to‘xtatish mumkin bo‘lishi kerak. Jiringlashning 60 soniyalik muddati dastlabki boshlanishidan hisoblanadi. Tizim bildirishnomasining yakuniy ko‘rinishiga Android shabloni ta’sir qiladi. [Oldingi dizayn muhokamasi](https://github.com/JurabekPM/Muslim_App/pull/50) · [Android bildirishnoma shabloni](https://developer.android.com/about/versions/12/behavior-changes-12#custom-notifications)
 
 ## Qanday davom ettirish kerak
 
