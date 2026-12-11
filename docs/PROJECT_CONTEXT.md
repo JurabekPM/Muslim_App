@@ -1,6 +1,21 @@
 # Muslim App davom ettirish qaydi
 
-Oxirgi yangilanish 2026-12-07. Ushbu qayd foydalanuvchining suhbatdagi qarorlari va tekshirilgan kod holati asosida tuzildi. Keyingi ish tugagach qaydni yangilash uchun ildizdagi `AGENTS.md` ko‘rsatmalarini o‘qing.
+Oxirgi yangilanish 2026-12-11. Ushbu qayd foydalanuvchining suhbatdagi qarorlari va tekshirilgan kod holati asosida tuzildi. Keyingi ish tugagach qaydni yangilash uchun ildizdagi `AGENTS.md` ko‘rsatmalarini o‘qing.
+
+## Namoz eslatmalari dizayni muhokamasi
+
+2026-12-11. Qulf ekrani, eslatmalarning o‘chiq va yoqilgan holati, qalquvchi bildirishnoma va uni bosgandagi ixcham karta uchun ikkita dizayn taklif qilindi. [Manzarali maket](designs/prayer-reminder-redesign-scenic.png) · [Ixcham maket](designs/prayer-reminder-redesign-compact.png) · [Samsung’dagi amaldagi ko‘rinishlar](https://github.com/JurabekPM/Muslim_App/pull/49)
+
+Foydalanuvchi qulfdagi signal oynasidan pastdan surib chiqqanda ovoz davom etgani, telefonni qayta qulflaganda esa signal oynasi qaytmaganini aytdi. Telefonda o‘rnatilgan versiyada jiringlashni xizmat boshqaradi. Oyna yaratilganda yoki yangi signal intenti kelganda uning qulf yoki ixcham ko‘rinishi tanlanadi. Qulf oynasida Android «Orqaga» amali signalni to‘xtatishga ulangan. Bu bosh ekranga qaytish ishorasidan farq qiladi. [Signal implementatsiyasi](https://github.com/JurabekPM/Muslim_App/pull/48)
+
+Maketda taklif etilgan xatti-harakatlar:
+
+- Bosh ekranga surish signal oynasini yig‘adi. Bildirishnomada «To‘xtatish» qoladi. Ochiq telefonda kartani bosish ixcham oynani ko‘rsatadi.
+- Qayta qulflab ekranni yoqqanda davom etayotgan signalni qulf kartasidan to‘xtatish yoki ustiga bosib katta oynasiga qaytish mumkin. Barcha oynalar bir signalning qolgan vaqtini ko‘rsatadi. Qulflash signalni qaytadan boshlamaydi. Android to‘liq ekran va qulf bildirishnomalarini ruxsatlar hamda telefon sozlamalariga qarab ko‘rsatadi. [Android Developers](https://developer.android.com/develop/ui/compose/notifications/create-notification#urgent-message)
+- «To‘xtatish» va jiringlash boshlanganidan 60 soniya o‘tishi ovoz, tebranish va signal kartalarini birga yakunlaydi. Sinovdagi 10 soniyalik kutish bu muddatdan oldin keladi.
+- Umumiy kalit o‘chirilganda shaxsiy tanlovlar saqlanadi. Yoqilganda keyingi tanlangan namoz chiqadi. Tanlov bo‘sh bo‘lsa foydalanuvchiga namoz tanlash ko‘rsatiladi. Sinov kundalik jadvaldan mustaqil.
+
+Brauzerdagi maketda beshta holat, oq va qora mavzu, pastdan surish, qayta qulflash, taymerning davom etishi, «To‘xtatish» va avtomatik tugash tekshirildi. Ikki variantdan birini tanlash hamda tasdiqlangan xatti-harakatlarni ilovaga tatbiq etib Samsung’da qayta sinash keyingi bosqich.
 
 ## Qanday davom ettirish kerak
 
