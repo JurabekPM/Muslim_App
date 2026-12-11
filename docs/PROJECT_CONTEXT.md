@@ -1,6 +1,6 @@
 # Muslim App davom ettirish qaydi
 
-Oxirgi yangilanish 2026-12-07. Ushbu qayd foydalanuvchining suhbatdagi qarorlari va tekshirilgan kod holati asosida tuzildi. Keyingi ish tugagach qaydni yangilash uchun ildizdagi `AGENTS.md` ko‘rsatmalarini o‘qing.
+Oxirgi yangilanish 2026-12-11. Ushbu qayd foydalanuvchining suhbatdagi qarorlari va tekshirilgan kod holati asosida tuzildi. Keyingi ish tugagach qaydni yangilash uchun ildizdagi `AGENTS.md` ko‘rsatmalarini o‘qing.
 
 ## Qanday davom ettirish kerak
 
@@ -473,3 +473,13 @@ Har ish tugagach quyidagilarni dolzarb tuting.
 4. Muhim rasm yoki faylning repozitoriy ichidagi yo‘li.
 
 Kod va ushbu qaydni GitHub’ga birga yuklash qaydni boshqa kompyuterda ham olish imkonini beradi. Noutbukdagi papkani o‘chirish yoki diskni yo‘qotishdan himoya uchun remote’ga push qilinganini alohida tekshiring.
+
+## Namoz eslatmalarining Samsung’dagi joriy dizayni
+
+2026-12-11. SM-S916N telefonida o‘rnatilgan [signal versiyasi](https://github.com/JurabekPM/Muslim_App/pull/48) asosida to‘qqizta haqiqiy holat saqlandi. Rasmlar keyingi dizayn muhokamasi uchun boshlang‘ich nuqta.
+
+- [Menyu va eslatmalar](designs/prayer-reminder-menu-settings-samsung.png) menyudagi kirish qatori, umumiy kalitning o‘chiq va yoqilgan holatlarini ko‘rsatadi.
+- [Sinov va signal sozlamalari](designs/prayer-reminder-test-settings-samsung.png) ovoz va tebranish, 10 soniyalik sinovni boshlash va kutish vaqtida bekor qilish hamda Samsung’ning ilovaga tegishli bildirishnoma sozlamalarini ko‘rsatadi.
+- [Telefon ochiq va qulflanganda](designs/prayer-reminder-phone-alerts-samsung.png) signalning Samsung kartasi, uni bosgandagi ixcham oyna va qulf ustidagi to‘liq ekranni ko‘rsatadi.
+
+Signal ko‘rinishlari «Sinov signali» bilan suratga olingan. Qulf oynasi shu versiyaning oldingi ADB sinovidan olingan. Qolgan kadrlar joriy seansda olindi. Tekshiruvdan keyin eslatmalarning umumiy kaliti dastlabki yoqilgan holatiga qaytarildi. Qaysi joylar qayta chizilishini foydalanuvchi ushbu tasvirlar bo‘yicha tanlaydi.
