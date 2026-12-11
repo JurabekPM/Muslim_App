@@ -1,6 +1,6 @@
 # Muslim App davom ettirish qaydi
 
-Oxirgi yangilanish 2026-12-07. Ushbu qayd foydalanuvchining suhbatdagi qarorlari va tekshirilgan kod holati asosida tuzildi. Keyingi ish tugagach qaydni yangilash uchun ildizdagi `AGENTS.md` ko‘rsatmalarini o‘qing.
+Oxirgi yangilanish 2026-12-11. Ushbu qayd foydalanuvchining suhbatdagi qarorlari va tekshirilgan kod holati asosida tuzildi. Keyingi ish tugagach qaydni yangilash uchun ildizdagi `AGENTS.md` ko‘rsatmalarini o‘qing.
 
 ## Qanday davom ettirish kerak
 
@@ -462,6 +462,10 @@ Gradle va SDK keshi workspace tashqarisida. Sandbox muhiti sabab ularga kirish y
 Foydalanuvchi fizik Samsung SM_S916N’da tekshirishni afzal ko‘radi va oldin bunga ruxsat bergan. Wi-Fi ADB seriali o‘zgarishi mumkin. `adb devices -l` bilan tekshiring, boshqa ilovadagi ishiga xalal bermaslikka harakat qiling. Qulf yoki uzilgan qurilma bo‘lsa tekshirilmagan qismni aniq yozing.
 
 Oxirgi kod ishida build va unit testlar o‘tgan. Samsung’da `Koknad` so‘rovi rus tilida `город Коканд`, o‘zbek kirillda `Қўқон шаҳри` topgan. Sinovdan keyin telefon o‘zbek lotin tiliga qaytarilgan. Avvalgi sessiyada sakkiz til menyusi, yangi besh tilda Home va oylik kalendar, ingliz tilining restartdan keyin saqlanishi, ruscha namoz va Qibla tekshirilgan. Bu eski tekshiruvlar keyingi o‘zgarishlarni avtomatik tasdiqlamaydi.
+
+## Namoz eslatmalari dizayni
+
+2026-12-11. Foydalanuvchi besh mahal namoz kirganda azonsiz, mayin ovoz va tebranish bilan ogohlantirish uchun avval dizayn so‘radi. [Oq va qora mavzu hamda qulf ekranidagi bildirishnoma maketi](designs/prayer-reminders.png), [ovoz namunasi](designs/prayer-reminder-tone.wav) va [ishlash tartibi](designs/prayer-reminders.md) tayyorlandi. Kirish nuqtasi, ovoz va tebranish ritmi tanlov uchun taklif. WAV davomiyligi 1,4 soniya ekanligi tekshirildi. Samsung’da ovoz, tebranish va yetkazish vaqti keyingi bosqichda tekshiriladi.
 
 ## Qaydni yangilash
 
