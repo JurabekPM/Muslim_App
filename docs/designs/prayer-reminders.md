@@ -4,7 +4,7 @@
 
 ## Kirish va birinchi yoqish
 
-**Qabul qilingan UX.** Menyudagi qator «Ilova tili» ostidan ochiladi. [Uchinchi maket](prayer-reminders-menu-v3.png) shu oqimning uslubiy taklifi. Namoz vaqtlari o‘qishga qulay bitta ustunda, ovoz va tebranish alohida guruhda joylashadi. Asosiy ekrandagi qo‘shimcha kirish nuqtasi oldingi muhokama varianti bo‘lib qoladi.
+Foydalanuvchi uchinchi maketni tanladi. Menyudagi «Namoz eslatmalari» qatori «Ilova tili» ostida turadi. Ichki ekranda besh namoz vaqti bitta ustunga tekislangan, ovoz va tebranish alohida boshqariladi. [Tanlangan maket](prayer-reminders-menu-v3.png) · [Samsung ekranidan surat](../screenshots/prayer-reminders.png)
 
 [Yangilangan maketda](prayer-reminders-menu-v2.png) chapda «Menyu → Ilova tili» qatoridan keyingi kirish nuqtasi, o‘rtada ochilgan ekran, o‘ngda uning qora mavzusi tasvirlangan. Qatorni bosish sozlamani ochadi. Menyudagi fon rasmi va mavzu eskizlari illyustrativ. Asosiy dizayn taklifi eslatma qatori va uning ichki ekraniga tegishli.
 

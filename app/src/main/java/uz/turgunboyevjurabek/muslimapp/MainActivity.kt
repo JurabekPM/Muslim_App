@@ -35,6 +35,7 @@ import javax.inject.Inject
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
+    @Inject internal lateinit var reminders: uz.turgunboyevjurabek.muslimapp.feature.data.reminder.PrayerReminders
     @Inject
     lateinit var qiblaSensors: QiblaSensors
 
@@ -75,6 +76,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             MuslimApp(
+                reminders = reminders,
                 scheduleViewModel = scheduleViewModel,
                 regionViewModel = regionViewModel,
                 counterViewModel = counterViewModel,

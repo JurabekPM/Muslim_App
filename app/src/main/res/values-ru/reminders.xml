@@ -1,0 +1,16 @@
+<resources>
+    <string name="reminder_title">Напоминания о намазе</string>
+    <string name="reminder_master">Напоминания</string>
+    <string name="reminder_next">Следующее напоминание</string>
+    <string name="reminder_off">Выключено</string>
+    <string name="reminder_select">Выберите намаз</string>
+    <string name="reminder_blocked">Уведомления отключены</string>
+    <string name="reminder_no_times">Ожидание расписания</string>
+    <string name="reminder_sound">Мягкий звук</string>
+    <string name="reminder_vibration">Вибрация</string>
+    <string name="reminder_silent">Без звука</string>
+    <string name="reminder_preview">Попробовать</string>
+    <string name="reminder_arrived">Время намаза — %1$s</string>
+    <string name="reminder_settings">Открыть настройки уведомлений</string>
+    <string name="reminder_exact">Возможна задержка · Включить точное время</string>
+</resources>

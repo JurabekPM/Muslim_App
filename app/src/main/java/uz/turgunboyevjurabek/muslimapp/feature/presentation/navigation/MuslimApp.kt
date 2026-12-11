@@ -39,6 +39,9 @@ import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.screens.Dayof7Scr
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.screens.MainScreen
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.screens.TasbexScreen
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.screens.MenuScreen
+import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.screens.PrayerReminderScreen
+import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.screens.reminderSubtitle
+import uz.turgunboyevjurabek.muslimapp.feature.data.reminder.PrayerReminders
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.theme.AppThemeMode
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.state.preferences.CounterViewModel
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.state.preferences.MosqueBrowseViewModel
@@ -61,6 +64,7 @@ import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.schedu
 
 @Composable
 internal fun MuslimApp(
+    reminders: PrayerReminders,
     scheduleViewModel: PrayerScheduleViewModel,
     regionViewModel: SelectRegionViewModel,
     counterViewModel: CounterViewModel,
@@ -92,7 +96,7 @@ internal fun MuslimApp(
             val entry by navController.currentBackStackEntryAsState()
             var manualRegionChanged by remember { mutableStateOf(false) }
             val hasOwnBars = when (entry?.destination?.route) {
-                AppRoute.REGIONS, AppRoute.MOSQUES -> true
+                AppRoute.REGIONS, AppRoute.MOSQUES, AppRoute.REMINDERS -> true
                 else -> false
             }
 
@@ -206,9 +210,22 @@ internal fun MuslimApp(
                                 topPadding = topPadding,
                             )
                         }
+                        composable(AppRoute.REMINDERS) {
+                            CenteredContent(schedulePageWidth()) {
+                                PrayerReminderScreen(reminders) { navController.popBackStack() }
+                            }
+                        }
                         composable(AppRoute.MENU) {
+                            val reminderSettings by reminders.settings.collectAsStateWithLifecycle()
+                            val reminderStatus by reminders.status.collectAsStateWithLifecycle()
+                            androidx.lifecycle.compose.LifecycleResumeEffect(Unit) {
+                                reminders.sync()
+                                onPauseOrDispose { }
+                            }
                             CenteredContent(menuPageWidth()) {
                                 MenuScreen(
+                                    reminderSummary = reminderSubtitle(reminderSettings, reminderStatus),
+                                    onReminders = { navController.navigate(AppRoute.REMINDERS) { launchSingleTop = true } },
                                     theme = theme,
                                     onThemeChange = {
                                         if (theme != it) {

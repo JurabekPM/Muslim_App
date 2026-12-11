@@ -1,0 +1,16 @@
+<resources>
+    <string name="reminder_title">Namoz eslatmalari</string>
+    <string name="reminder_master">Eslatmalar</string>
+    <string name="reminder_next">Keyingi eslatma</string>
+    <string name="reminder_off">O‘chiq</string>
+    <string name="reminder_select">Eslatma uchun namoz tanlang</string>
+    <string name="reminder_blocked">Bildirishnomalar yopiq</string>
+    <string name="reminder_no_times">Jadval kutilmoqda</string>
+    <string name="reminder_sound">Mayin ovoz</string>
+    <string name="reminder_vibration">Tebranish</string>
+    <string name="reminder_silent">Ovozsiz</string>
+    <string name="reminder_preview">Sinab ko‘rish</string>
+    <string name="reminder_arrived">%1$s vaqti kirdi</string>
+    <string name="reminder_settings">Bildirishnoma sozlamalarini ochish</string>
+    <string name="reminder_exact">Eslatma kechikishi mumkin · Aniq vaqtni yoqish</string>
+</resources>

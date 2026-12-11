@@ -463,11 +463,15 @@ Foydalanuvchi fizik Samsung SM_S916N’da tekshirishni afzal ko‘radi va oldin 
 
 Oxirgi kod ishida build va unit testlar o‘tgan. Samsung’da `Koknad` so‘rovi rus tilida `город Коканд`, o‘zbek kirillda `Қўқон шаҳри` topgan. Sinovdan keyin telefon o‘zbek lotin tiliga qaytarilgan. Avvalgi sessiyada sakkiz til menyusi, yangi besh tilda Home va oylik kalendar, ingliz tilining restartdan keyin saqlanishi, ruscha namoz va Qibla tekshirilgan. Bu eski tekshiruvlar keyingi o‘zgarishlarni avtomatik tasdiqlamaydi.
 
-## Namoz eslatmalari dizayni
+## Namoz eslatmalari
 
-Foydalanuvchi [ikkinchi maketdagi](designs/prayer-reminders-menu-v2.png) UX’ni qabul qildi. «Menyu → Namoz eslatmalari» qatori «Ilova tili» ostida turadi. [Uchinchi maket](designs/prayer-reminders-menu-v3.png) shu oqimni ilovaning oq va qora mavzulariga mos yumshoq yuzalar, ixcham vaqt kartasi va bir ustunga tekislangan namoz vaqtlari bilan ko‘rsatadi. Vizual uslub tanlov uchun chizildi.
+2026-12-11. Foydalanuvchi uchinchi maketni tanladi. «Menyu → Namoz eslatmalari» bo‘limi «Ilova tili» ostida joylashgan. Birinchi ochishda eslatmalar o‘chiq. Yoqilgach, tanlangan hudud jadvali bo‘yicha besh namozning har biri, 1,4 soniyalik mayin ovoz va ikki qisqa tebranish alohida boshqariladi. «Sinab ko‘rish» tanlangan signalni namoyish etadi. [Tasdiqlangan dizayn](designs/prayer-reminders-menu-v3.png) · [Samsung’dan surat](screenshots/prayer-reminders.png) · [Ovoz namunasi](designs/prayer-reminder-tone.wav)
 
-2026-12-11. Foydalanuvchi besh mahal namoz kirganda azonsiz, mayin ovoz va tebranish bilan ogohlantirish uchun avval dizayn so‘radi. [Oq va qora mavzu hamda qulf ekranidagi bildirishnoma maketi](designs/prayer-reminders.png), [ovoz namunasi](designs/prayer-reminder-tone.wav) va [ishlash tartibi](designs/prayer-reminders.md) tayyorlandi. Kirish nuqtasi, ovoz va tebranish ritmi tanlov uchun taklif. WAV davomiyligi 1,4 soniya ekanligi tekshirildi. Samsung’da ovoz, tebranish va yetkazish vaqti keyingi bosqichda tekshiriladi.
+Jadval telefonda saqlanadi. Hudud, sana yoki jadval o‘zgarganda ilova keyingi eslatmani qayta hisoblaydi. Aniq vaqt ruxsati o‘chiq bo‘lsa, taxminiy vaqt ishlatiladi va sozlamaga o‘tish tugmasi chiqadi. Telefon qayta yoqilganda ham reja tiklanadi.
+
+Samsung SM-S916N’da ADB orqali oq mavzuda menyudan kirish va signalni sinash, qora mavzuda namozlar va signal tugmalari tekshirildi. Alohida sinov nusxasida aniq vaqt ruxsati bilan Asr uchun hodisa rejalandi. Ekran o‘chiqligida Android bildirishnomani rejadan 72 ms keyin joyladi. Mayin ovoz URI’si va 70 hamda 90 ms davom etadigan ikki tebranish tasdiqlandi. Asosiy ilovadagi eslatma avvalgi o‘chiq holatiga qaytarildi. Telefonni qayta yoqish va «Bezovta qilmang» rejimi alohida qurilma sinovidan o‘tkazilmadi.
+
+Yakuniy debug APK Samsung’da foydalanuvchi ma’lumotlarini saqlagan holda yangilandi. 58 ta unit test o‘tdi. Release lint hisobotida 0 ta xato va 7 ta ogohlantirish bor.
 
 ## Qaydni yangilash
 

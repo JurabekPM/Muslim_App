@@ -1,0 +1,16 @@
+<resources>
+    <string name="reminder_title">Намаз еске салғыштары</string>
+    <string name="reminder_master">Еске салғыштар</string>
+    <string name="reminder_next">Келесі еске салғыш</string>
+    <string name="reminder_off">Өшірулі</string>
+    <string name="reminder_select">Намазды таңдаңыз</string>
+    <string name="reminder_blocked">Хабарландырулар өшірулі</string>
+    <string name="reminder_no_times">Кесте күтілуде</string>
+    <string name="reminder_sound">Жұмсақ дыбыс</string>
+    <string name="reminder_vibration">Діріл</string>
+    <string name="reminder_silent">Дыбыссыз</string>
+    <string name="reminder_preview">Сынап көру</string>
+    <string name="reminder_arrived">%1$s намазының уақыты кірді</string>
+    <string name="reminder_settings">Хабарландыру баптауларын ашу</string>
+    <string name="reminder_exact">Еске салғыш кешігуі мүмкін · Дәл уақытты қосу</string>
+</resources>

@@ -1,0 +1,16 @@
+<resources>
+    <string name="reminder_title">Ёдрасиҳои намоз</string>
+    <string name="reminder_master">Ёдрасиҳо</string>
+    <string name="reminder_next">Ёдрасии навбатӣ</string>
+    <string name="reminder_off">Хомӯш</string>
+    <string name="reminder_select">Намозро интихоб кунед</string>
+    <string name="reminder_blocked">Огоҳиномаҳо хомӯшанд</string>
+    <string name="reminder_no_times">Интизори ҷадвал</string>
+    <string name="reminder_sound">Овози нарм</string>
+    <string name="reminder_vibration">Ларзиш</string>
+    <string name="reminder_silent">Бесадо</string>
+    <string name="reminder_preview">Санҷидан</string>
+    <string name="reminder_arrived">Вақти намози %1$s расид</string>
+    <string name="reminder_settings">Кушодани танзимоти огоҳиномаҳо</string>
+    <string name="reminder_exact">Ёдрасӣ метавонад дер расад · Фаъол кардани вақти дақиқ</string>
+</resources>
