@@ -16,6 +16,7 @@ import android.os.Build
 import android.os.Bundle
 import android.os.SystemClock
 import androidx.core.content.ContextCompat
+import androidx.core.graphics.drawable.toBitmap
 import androidx.core.app.NotificationCompat
 import androidx.core.net.toUri
 import java.time.Instant
@@ -96,10 +97,12 @@ internal class ReminderNotifications(private val context: Context) {
         val title = event?.let { local.getString(R.string.reminder_arrived, local.getString(it.prayer.label)) }
             ?: local.getString(R.string.alarm_test)
         val regionName = region.localizedBaseName(local.resources.configuration.locales[0])
-        val time = TIME.format((event?.at ?: Instant.now()).atZone(scheduleZone))
+        val occurredAt = event?.at ?: Instant.now()
+        val time = TIME.format(occurredAt.atZone(scheduleZone))
         return Intent(context, PrayerAlarmService::class.java)
             .setData("prayer://ring/$token".toUri())
             .putExtra(EXTRA_DEADLINE, deadline).putExtra(EXTRA_TITLE, title)
+            .putExtra(EXTRA_AT, occurredAt.toEpochMilli())
             .putExtra(EXTRA_TIME, time).putExtra(EXTRA_REGION, regionName)
             .putExtra(EXTRA_TEST, event == null).putExtra(EXTRA_SOUND, settings.sound)
             .putExtra(EXTRA_VIBRATION, settings.vibration)
@@ -122,7 +125,10 @@ internal class ReminderNotifications(private val context: Context) {
         val deadline = signal.getLongExtra(EXTRA_DEADLINE, SystemClock.elapsedRealtime())
         val timerCaption = timeAndRegion.ifBlank { local.getString(R.string.alarm_time_left) }
         val builder = NotificationCompat.Builder(local, if (systemPlayback) channelId(settings) else SCREEN_CHANNEL)
-            .setSmallIcon(R.drawable.ic_reminder_bell).setContentTitle(signal.getStringExtra(EXTRA_TITLE))
+            .setSmallIcon(R.drawable.ic_reminder_dome)
+            .setColor(0xFF995F50.toInt())
+            .setLargeIcon(ContextCompat.getDrawable(local, R.drawable.reminder_notification_badge)?.toBitmap())
+            .setContentTitle(signal.getStringExtra(EXTRA_TITLE))
             .setContentText(timeAndRegion)
             .setCategory(NotificationCompat.CATEGORY_ALARM).setPriority(NotificationCompat.PRIORITY_MAX)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
@@ -147,6 +153,7 @@ internal class ReminderNotifications(private val context: Context) {
         const val RING_ID = 181
         const val DURATION_MS = 60_000L
         const val EXTRA_DEADLINE = "ring_deadline"
+        const val EXTRA_AT = "ring_at"
         const val EXTRA_TITLE = "ring_title"
         const val EXTRA_TIME = "ring_time"
         const val EXTRA_REGION = "ring_region"

@@ -4,7 +4,13 @@ Oxirgi yangilanish 2026-12-11. Ushbu qayd foydalanuvchining suhbatdagi qarorlari
 
 ## Namoz vaqtida jiringlaydigan signal
 
-2026-12-11. Foydalanuvchi 10 soniyalik sinov, takrorlanuvchi mayin ovoz va tebranish, «To‘xtatish» amali hamda 60 soniyada avtomatik tugashni tasdiqladi. Avval signal mantiqi va telefondagi ishlashi yakunlanadi. Ekranlarning vizual dizayni keyin qayta ko‘rib chiqiladi. [Ishchi maket](designs/prayer-alarm-flow.png) · [Ekranlarning ishlashi](designs/prayer-alarm-flow.md)
+2026-12-11. Foydalanuvchi shafaq va suyuq shisha dizaynini beshta holat uchun tasdiqladi. Eslatmalar o‘chiq va yoqilgan sahifalarida haqiqiy jadval, tanlangan hudud, mayin ovoz va tebranish boshqaruvlari ko‘rinadi. Sinov 10 soniyadan keyin boshlanadi. Signal «To‘xtatish» bosilganda yoki 60 soniya o‘tganda tugaydi. [Tasdiqlangan dizayn va harakat](https://github.com/JurabekPM/Muslim_App/pull/51) · [Signalning ishlashi](designs/prayer-alarm-flow.md)
+
+Qulf ekranida shafaq nurlari, qo‘ng‘iroq atrofidagi halqalar va shisha paneldagi ovoz chiziqlari harakatlanadi. Vaqt va boshqaruvlar joyida turadi. Ochiq telefonda Android qalquvchi kartani va jonli taymerni chizadi. Karta bosilganda ilovaning ixcham shisha oynasi ochiladi. Ikkala oynada ham taymer jiringlash boshlangan paytdan sanaladi.
+
+Samsung SM-S916N’da ADB orqali beshta holat ko‘rildi. Asosiy sozlama o‘chirib-yoqildi va avvalgi holatiga qaytarildi. Ikki kadrda shisha akslarining siljishi tekshirildi. Bosh ekrandan qalquvchi kartani bosganda 900 × 409 px ixcham oyna ochildi. Telefon qulflanganda signal to‘liq ekranda ochildi. Har ikkala oynadagi yagona «To‘xtatish» tugmasi jiringlashni yakunladi. 58 ta unit test o‘tdi. Release lint 0 ta xato va 6 ta ogohlantirish qayd etdi. [Samsung’dan olingan beshta holat](screenshots/shafaq-samsung.jpg)
+
+Samsung audio jurnali signalning budilnik ovoz kanalida boshlanganini ko‘rsatdi. Tebranishlar jiringlash boshlanganidan 33 soniya o‘tganda ham uch soniyalik oraliqda qayd etildi.
 
 Signal boshqa ilova ustida ajralib turishi kerak. Foydalanuvchi ochiq telefonda ixcham kartani va yagona «To‘xtatish» tugmasini tanladi. Kartani bosish ham ixcham oynaga olib o‘tadi. Katta signal oynasi faqat ekran qulflangan yoki o‘chiq paytga mo‘ljallangan. Samsung Clock’dagi status satri taymeri ixtiyoriy. SM-S916N’da birlamchi qisqacha uslubda suratda faqat qo‘ng‘iroq belgisi ko‘rindi. Muslim App uchun «Batafsil qalquvchi oyna» tanlangach, bosh ekranda signal kartasi ko‘rindi. «Namoz eslatmalari → Signal kartasini sozlash» Samsung’dagi ilova bildirishnoma sozlamalarini ochadi.
 

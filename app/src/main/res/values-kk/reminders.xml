@@ -1,4 +1,6 @@
 <resources>
+    <string name="reminder_signal">Дабыл</string>
+    <string name="alarm_ringing">Дабыл соғуда</string>
     <string name="reminder_title">Намаз еске салғыштары</string>
     <string name="reminder_master">Еске салғыштар</string>
     <string name="reminder_next">Келесі еске салғыш</string>

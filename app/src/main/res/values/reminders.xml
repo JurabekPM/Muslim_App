@@ -1,4 +1,6 @@
 <resources>
+    <string name="reminder_signal">Signal</string>
+    <string name="alarm_ringing">Signal yangramoqda</string>
     <string name="reminder_title">Namoz eslatmalari</string>
     <string name="reminder_master">Eslatmalar</string>
     <string name="reminder_next">Keyingi eslatma</string>
