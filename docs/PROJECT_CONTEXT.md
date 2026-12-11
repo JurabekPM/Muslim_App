@@ -10,7 +10,7 @@ Samsung Clock taymeri status satri va ochiladigan karta uchun namuna. Kutish pay
 
 Samsung SM-S916N (One UI 9) asosiy nusxasida ADB orqali 10 soniyalik sinov ilovadan chiqilganda ham chalindi. SystemUI sanagichni kutish va jiringlash paytida status satriga chiqardi. Jiringlash 60,024 soniyada tugadi. ADB ovoz 55-soniyada ham chalinganini va 57-soniyada navbatdagi tebranish berilganini qayd etdi. Sinovni kartadan bekor qilish, haqiqiy namozning sinovdan ustunligi, eski «To‘xtatish» amali keyingi signalga ta’sir qilmasligi va eslatma sozlamalari tekshirildi. 58 ta unit test o‘tdi. Release lint natijasi 0 ta xato va 7 ta ogohlantirish. Asosiy nusxaga to‘liq ekranli signallar ruxsati foydalanuvchining roziligi bilan yoqildi.
 
-Alohida sinov nusxasida saqlangan jadvaldan Asr rejalandi. Ekran o‘chiqligi hodisadan oldin o‘lchandi. Bildirishnoma belgilangan vaqtdan 71 ms keyin keldi. Android qulf ustida `PrayerAlarmActivity` oynasini ochib, unga fokus bergani tizim jurnalida tasdiqlandi.
+Alohida sinov nusxasida saqlangan jadvaldan Asr rejalandi. Ekran o‘chiqligi hodisadan oldin o‘lchandi. Ikki tekshiruvda bildirishnoma belgilangan vaqtdan 71 va 78 ms keyin keldi. Android qulf ustida signal oynasini ochdi. Oxirgi tekshiruvda «To‘xtatish» tugmasi bosilgach signal yopildi. [PR #48](https://github.com/JurabekPM/Muslim_App/pull/48)
 
 ## Qanday davom ettirish kerak
 
