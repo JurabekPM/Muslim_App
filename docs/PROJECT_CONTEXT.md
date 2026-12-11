@@ -2,6 +2,10 @@
 
 Oxirgi yangilanish 2026-12-11. Ushbu qayd foydalanuvchining suhbatdagi qarorlari va tekshirilgan kod holati asosida tuzildi. Keyingi ish tugagach qaydni yangilash uchun ildizdagi `AGENTS.md` ko‘rsatmalarini o‘qing.
 
+## Namoz vaqtida jiringlaydigan signal maketi
+
+2026-12-11. Samsung’ga o‘rnatilgan PR #46 versiyasi namoz vaqtida bir marta mayin ovozli bildirishnoma beradi. Foydalanuvchi ilova fonda bo‘lganda ham budilnik kabi jiringlaydigan signal va uni kutmasdan tekshirish imkonini so‘radi. Tasdiqlash uchun uchta holat chizildi. Sinovni 10 soniyaga rejalash va javobsiz signalni 60 soniyadan keyin o‘chirish hozircha taklif. Bu bosqichda faqat dizayn ko‘rib chiqildi. [Maket](designs/prayer-alarm-flow.png) · [Ekranlarning ishlashi](designs/prayer-alarm-flow.md)
+
 ## Qanday davom ettirish kerak
 
 Yangi Codex chatida ushbu loyiha papkasini oching va quyidagini yuboring.
