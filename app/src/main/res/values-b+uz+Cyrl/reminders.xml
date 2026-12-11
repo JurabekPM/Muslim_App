@@ -9,8 +9,16 @@
     <string name="reminder_sound">Майин овоз</string>
     <string name="reminder_vibration">Тебраниш</string>
     <string name="reminder_silent">Овозсиз</string>
-    <string name="reminder_preview">Синаб кўриш</string>
     <string name="reminder_arrived">%1$s вақти кирди</string>
     <string name="reminder_settings">Билдиришнома созламаларини очиш</string>
     <string name="reminder_exact">Эслатма кечикиши мумкин · Аниқ вақтни ёқиш</string>
+    <string name="alarm_test">Синов сигнали</string>
+    <string name="alarm_test_hint">Телефонни қулфлаб ёки бошқа иловага ўтиб синаб кўринг.</string>
+    <string name="alarm_delay">10 сониядан кейин</string>
+    <string name="alarm_stop">Тўхтатиш</string>
+    <string name="alarm_open">Очиш</string>
+    <string name="alarm_full_screen">Қулф экранида тўлиқ кўрсатиш</string>
+    <string name="alarm_cancel_countdown">%1$d с · Бекор қилиш</string>
+    <string name="alarm_permission_hint">Қулф экранида сигнал ойнаси очилиши учун тўлиқ экран рухсатини ёқинг.</string>
+    <string name="alarm_live_settings">Статус сатрида таймерни кўрсатиш</string>
 </resources>

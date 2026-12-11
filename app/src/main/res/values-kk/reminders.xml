@@ -9,8 +9,16 @@
     <string name="reminder_sound">Жұмсақ дыбыс</string>
     <string name="reminder_vibration">Діріл</string>
     <string name="reminder_silent">Дыбыссыз</string>
-    <string name="reminder_preview">Сынап көру</string>
     <string name="reminder_arrived">%1$s намазының уақыты кірді</string>
     <string name="reminder_settings">Хабарландыру баптауларын ашу</string>
     <string name="reminder_exact">Еске салғыш кешігуі мүмкін · Дәл уақытты қосу</string>
+    <string name="alarm_test">Сынақ сигналы</string>
+    <string name="alarm_test_hint">Тексеру үшін телефонды құлыптаңыз немесе басқа қолданбаға өтіңіз.</string>
+    <string name="alarm_delay">10 секундтан кейін</string>
+    <string name="alarm_stop">Тоқтату</string>
+    <string name="alarm_open">Ашу</string>
+    <string name="alarm_full_screen">Құлып экранында толық көрсету</string>
+    <string name="alarm_cancel_countdown">%1$d с · Болдырмау</string>
+    <string name="alarm_permission_hint">Құлып экранында намаз ескертуін көру үшін толық экранға рұқсат беріңіз.</string>
+    <string name="alarm_live_settings">Күй жолағында таймерді көрсету</string>
 </resources>

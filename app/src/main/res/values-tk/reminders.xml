@@ -9,8 +9,16 @@
     <string name="reminder_sound">Ýumşak ses</string>
     <string name="reminder_vibration">Titreme</string>
     <string name="reminder_silent">Sessiz</string>
-    <string name="reminder_preview">Synap gör</string>
     <string name="reminder_arrived">%1$s namazynyň wagty girdi</string>
     <string name="reminder_settings">Bildiriş sazlamalaryny aç</string>
     <string name="reminder_exact">Ýatlatma gijä galyp biler · Takyk wagty aç</string>
+    <string name="alarm_test">Synag duýduryşy</string>
+    <string name="alarm_test_hint">Barlamak üçin telefony gulplaň ýa-da başga programma geçiň.</string>
+    <string name="alarm_delay">10 sekuntdan soň</string>
+    <string name="alarm_stop">Duruzmak</string>
+    <string name="alarm_open">Açmak</string>
+    <string name="alarm_full_screen">Gulply ekranda doly görkezmek</string>
+    <string name="alarm_cancel_countdown">%1$d s · Ýatyrmak</string>
+    <string name="alarm_permission_hint">Gulp ekranynda namaz duýduryşyny görmek üçin doly ekrana rugsat beriň.</string>
+    <string name="alarm_live_settings">Ýagdaý setirinde taýmeri görkez</string>
 </resources>

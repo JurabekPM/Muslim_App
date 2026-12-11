@@ -1,6 +1,8 @@
 package uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.screens
 
 import android.Manifest
+import android.app.NotificationManager
+import android.os.SystemClock
 import android.content.Intent
 import android.content.pm.PackageManager
 import androidx.core.net.toUri
@@ -55,6 +57,16 @@ internal fun PrayerReminderScreen(reminders: PrayerReminders, onBack: () -> Unit
     val s by reminders.settings.collectAsStateWithLifecycle()
     val status by reminders.status.collectAsStateWithLifecycle()
     val context = LocalContext.current
+    val previewDeadline by PrayerAlarmService.deadline.collectAsStateWithLifecycle()
+    val secondsLeft by produceState(0, previewDeadline) {
+        val deadline = previewDeadline ?: return@produceState
+        do {
+            value = ((deadline - SystemClock.elapsedRealtime() + 999) / 1000).coerceAtLeast(0).toInt()
+            if (value > 0) kotlinx.coroutines.delay(200)
+        } while (value > 0)
+    }
+    var fullScreenAllowed by remember { mutableStateOf(true) }
+    var liveUpdatesAllowed by remember { mutableStateOf(true) }
     var previewRequest by rememberSaveable { mutableStateOf(false) }
     var previewAttempted by rememberSaveable { mutableStateOf(false) }
     val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
@@ -71,6 +83,10 @@ internal fun PrayerReminderScreen(reminders: PrayerReminders, onBack: () -> Unit
     }
     LifecycleResumeEffect(Unit) {
         reminders.sync()
+        fullScreenAllowed = Build.VERSION.SDK_INT < 34 ||
+            context.getSystemService(NotificationManager::class.java).canUseFullScreenIntent()
+        liveUpdatesAllowed = Build.VERSION.SDK_INT < 36 ||
+            context.getSystemService(NotificationManager::class.java).canPostPromotedNotifications()
         onPauseOrDispose { }
     }
     fun openSettings(intent: Intent) {
@@ -160,12 +176,29 @@ internal fun PrayerReminderScreen(reminders: PrayerReminders, onBack: () -> Unit
                         }) { reminders.update(s.copy(vibration = it)) }
                     }
                 }
-                Button(onClick = { requestOrPreview(true) }, modifier = Modifier.fillMaxWidth(),
-                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.secondaryContainer,
-                        contentColor = MaterialTheme.colorScheme.onSecondaryContainer), shape = RoundedCornerShape(16.dp)) {
-                    Icon(Icons.Default.PlayArrow, null)
-                    Spacer(Modifier.width(8.dp))
-                    Text(stringResource(R.string.reminder_preview))
+                Surface(shape = shape, color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = .32f)) {
+                    Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text(stringResource(R.string.alarm_test), style = MaterialTheme.typography.titleMedium)
+                        Text(stringResource(if (fullScreenAllowed) R.string.alarm_test_hint else R.string.alarm_permission_hint),
+                            style = MaterialTheme.typography.bodyMedium)
+                        Button(onClick = { if (previewDeadline != null) reminders.cancelPreview() else requestOrPreview(true) },
+                            modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp),
+                            colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                                contentColor = MaterialTheme.colorScheme.onSecondaryContainer)) {
+                            if (previewDeadline == null) {
+                                Icon(Icons.Default.PlayArrow, null)
+                                Spacer(Modifier.width(8.dp))
+                                Text(stringResource(R.string.alarm_delay))
+                            } else Text(stringResource(R.string.alarm_cancel_countdown, secondsLeft))
+                        }
+                        if (!fullScreenAllowed && Build.VERSION.SDK_INT >= 34) TextButton(onClick = {
+                            openSettings(Intent(Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT, "package:${context.packageName}".toUri()))
+                        }) { Text(stringResource(R.string.alarm_full_screen)) }
+                        if (!liveUpdatesAllowed && Build.VERSION.SDK_INT >= 36) TextButton(onClick = {
+                            openSettings(Intent(Settings.ACTION_APP_NOTIFICATION_PROMOTION_SETTINGS)
+                                .putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName))
+                        }) { Text(stringResource(R.string.alarm_live_settings)) }
+                    }
                 }
             }
         })

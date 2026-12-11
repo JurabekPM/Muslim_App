@@ -9,8 +9,16 @@
     <string name="reminder_sound">Gentle sound</string>
     <string name="reminder_vibration">Vibration</string>
     <string name="reminder_silent">Silent</string>
-    <string name="reminder_preview">Try it</string>
     <string name="reminder_arrived">Time for %1$s</string>
     <string name="reminder_settings">Open notification settings</string>
     <string name="reminder_exact">Reminders may be late · Enable precise timing</string>
+    <string name="alarm_test">Test alarm</string>
+    <string name="alarm_test_hint">Lock your phone or switch to another app to try it.</string>
+    <string name="alarm_delay">Ring in 10 seconds</string>
+    <string name="alarm_stop">Stop</string>
+    <string name="alarm_open">Open</string>
+    <string name="alarm_full_screen">Allow full-screen alarms when locked</string>
+    <string name="alarm_cancel_countdown">%1$d s · Cancel</string>
+    <string name="alarm_permission_hint">Allow full-screen alarms to see the prayer alarm on your lock screen.</string>
+    <string name="alarm_live_settings">Show timer in status bar</string>
 </resources>

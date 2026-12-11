@@ -9,8 +9,16 @@
     <string name="reminder_sound">Овози нарм</string>
     <string name="reminder_vibration">Ларзиш</string>
     <string name="reminder_silent">Бесадо</string>
-    <string name="reminder_preview">Санҷидан</string>
     <string name="reminder_arrived">Вақти намози %1$s расид</string>
     <string name="reminder_settings">Кушодани танзимоти огоҳиномаҳо</string>
     <string name="reminder_exact">Ёдрасӣ метавонад дер расад · Фаъол кардани вақти дақиқ</string>
+    <string name="alarm_test">Санҷиши огоҳӣ</string>
+    <string name="alarm_test_hint">Барои санҷиш телефонро қулф кунед ё барномаи дигарро кушоед.</string>
+    <string name="alarm_delay">Пас аз 10 сония</string>
+    <string name="alarm_stop">Қатъ кардан</string>
+    <string name="alarm_open">Кушодан</string>
+    <string name="alarm_full_screen">Намоиши пурра дар экрани қулфшуда</string>
+    <string name="alarm_cancel_countdown">%1$d с · Бекор кардан</string>
+    <string name="alarm_permission_hint">Барои дидани огоҳии намоз дар экрани қулфшуда иҷозати намоиши пурраро диҳед.</string>
+    <string name="alarm_live_settings">Намоиши вақтсанҷ дар сатри ҳолат</string>
 </resources>

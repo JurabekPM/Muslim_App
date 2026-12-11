@@ -80,7 +80,13 @@ internal class PrayerReminders @Inject constructor(
     fun sync() { scope.launch { reconcile() } }
 
     fun preview() {
-        scope.launch { notifications.post(settings.value, regions.selection.first().region, null) }
+        if (notifications.available(settings.value)) PrayerAlarmService.startPreview(context)
+    }
+
+    fun cancelPreview() = PrayerAlarmService.cancelPreview()
+
+    internal suspend fun preparePreview() = lock.withLock {
+        notifications.prepare(settings.value, regions.selection.first().region, null)
     }
 
     fun scheduleRefresh() {

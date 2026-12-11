@@ -2,9 +2,15 @@
 
 Oxirgi yangilanish 2026-12-11. Ushbu qayd foydalanuvchining suhbatdagi qarorlari va tekshirilgan kod holati asosida tuzildi. Keyingi ish tugagach qaydni yangilash uchun ildizdagi `AGENTS.md` ko‘rsatmalarini o‘qing.
 
-## Namoz vaqtida jiringlaydigan signal maketi
+## Namoz vaqtida jiringlaydigan signal
 
-2026-12-11. Samsung’ga o‘rnatilgan PR #46 versiyasi namoz vaqtida bir marta mayin ovozli bildirishnoma beradi. Foydalanuvchi ilova fonda bo‘lganda ham budilnik kabi jiringlaydigan signal va uni kutmasdan tekshirish imkonini so‘radi. Tasdiqlash uchun uchta holat chizildi. Sinovni 10 soniyaga rejalash va javobsiz signalni 60 soniyadan keyin o‘chirish hozircha taklif. Bu bosqichda faqat dizayn ko‘rib chiqildi. [Maket](designs/prayer-alarm-flow.png) · [Ekranlarning ishlashi](designs/prayer-alarm-flow.md)
+2026-12-11. Foydalanuvchi 10 soniyalik sinov, takrorlanuvchi mayin ovoz va tebranish, «To‘xtatish» amali hamda 60 soniyada avtomatik tugashni tasdiqladi. Avval signal mantiqi va telefondagi ishlashi yakunlanadi. Ekranlarning vizual dizayni keyin qayta ko‘rib chiqiladi. [Ishchi maket](designs/prayer-alarm-flow.png) · [Ekranlarning ishlashi](designs/prayer-alarm-flow.md)
+
+Samsung Clock taymeri status satri va ochiladigan karta uchun namuna. Kutish paytida qolgan vaqt va «Bekor qilish», signal chalinayotganda esa taymer, «To‘xtatish» va «Ochish» ishlatiladi. Android 16+ da tizim sanagichi Live Updates orqali ko‘rsatiladi. Android ruxsatlarini eslatmalar sozlamasidan ochish mumkin.
+
+Samsung SM-S916N (One UI 9) asosiy nusxasida ADB orqali 10 soniyalik sinov ilovadan chiqilganda ham chalindi. SystemUI sanagichni kutish va jiringlash paytida status satriga chiqardi. Jiringlash 60,024 soniyada tugadi. ADB ovoz 55-soniyada ham chalinganini va 57-soniyada navbatdagi tebranish berilganini qayd etdi. Sinovni kartadan bekor qilish, haqiqiy namozning sinovdan ustunligi, eski «To‘xtatish» amali keyingi signalga ta’sir qilmasligi va eslatma sozlamalari tekshirildi. 58 ta unit test o‘tdi. Release lint natijasi 0 ta xato va 7 ta ogohlantirish. Asosiy nusxaga to‘liq ekranli signallar ruxsati foydalanuvchining roziligi bilan yoqildi.
+
+Alohida sinov nusxasida saqlangan jadvaldan Asr rejalandi. Ekran o‘chiqligi hodisadan oldin o‘lchandi. Bildirishnoma belgilangan vaqtdan 71 ms keyin keldi. Android qulf ustida `PrayerAlarmActivity` oynasini ochib, unga fokus bergani tizim jurnalida tasdiqlandi.
 
 ## Qanday davom ettirish kerak
 

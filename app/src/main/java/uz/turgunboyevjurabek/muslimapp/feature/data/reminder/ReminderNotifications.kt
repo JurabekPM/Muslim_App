@@ -1,20 +1,31 @@
 package uz.turgunboyevjurabek.muslimapp.feature.data.reminder
 
 import android.Manifest
+import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
+import android.app.ActivityOptions
+import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.media.AudioAttributes
+import android.media.AudioManager
 import android.os.Build
+import android.os.Bundle
+import android.os.SystemClock
+import androidx.core.content.ContextCompat
 import androidx.core.app.NotificationCompat
 import androidx.core.net.toUri
-import uz.turgunboyevjurabek.muslimapp.MainActivity
+import java.time.Instant
+import java.time.format.DateTimeFormatter
+import java.util.Locale
+import java.util.UUID
 import uz.turgunboyevjurabek.muslimapp.R
 import uz.turgunboyevjurabek.muslimapp.core.utils.AppLanguage
 import uz.turgunboyevjurabek.muslimapp.feature.domain.model.*
+import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.screens.PrayerAlarmActivity
 
 internal val ReminderPrayer.label: Int get() = when (this) {
     ReminderPrayer.Fajr -> R.string.fajr
@@ -26,23 +37,35 @@ internal val ReminderPrayer.label: Int get() = when (this) {
 
 internal class ReminderNotifications(private val context: Context) {
     private val manager = context.getSystemService(NotificationManager::class.java)
-    private val tone = ("android.resource://${context.packageName}/raw/" +
+    val tone = ("android.resource://${context.packageName}/raw/" +
         context.resources.getResourceEntryName(R.raw.prayer_reminder)).toUri()
-    private val pulse = longArrayOf(0, 70, 100, 90)
-    private fun channelId(s: ReminderSettings) = "prayer_reminders_${s.sound}_${s.vibration}"
+    fun channelId(s: ReminderSettings) = "prayer_alarm_${s.sound}_${s.vibration}"
 
     fun available(settings: ReminderSettings): Boolean {
         if (!manager.areNotificationsEnabled()) return false
-        return Build.VERSION.SDK_INT < 26 ||
-            manager.getNotificationChannel(channelId(settings))?.importance != NotificationManager.IMPORTANCE_NONE
+        if (Build.VERSION.SDK_INT < 26) return true
+        val current = manager.getNotificationChannel(channelId(settings))
+        val previous = manager.getNotificationChannel("prayer_reminders_${settings.sound}_${settings.vibration}")
+        return (current ?: previous)?.importance != NotificationManager.IMPORTANCE_NONE &&
+            manager.getNotificationChannel(SCREEN_CHANNEL)?.importance != NotificationManager.IMPORTANCE_NONE
     }
 
-    fun post(settings: ReminderSettings, region: Regions, event: ReminderEvent?) {
+    fun post(settings: ReminderSettings, region: Regions, event: ReminderEvent?): Boolean {
+        val signal = prepare(settings, region, event) ?: return false
+        try {
+            ContextCompat.startForegroundService(context, signal)
+        } catch (_: IllegalStateException) {
+            // Approximate alarms may lack permission to start a foreground service.
+            manager.notify(signal.data?.lastPathSegment, RING_ID, build(signal, systemPlayback = true))
+        }
+        return true
+    }
+
+    fun prepare(settings: ReminderSettings, region: Regions, event: ReminderEvent?): Intent? {
         if (Build.VERSION.SDK_INT >= 33 && context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)
-            != PackageManager.PERMISSION_GRANTED) return
-        if (!available(settings)) return
-        val language = AppLanguage.load(context)
-        val local = language.localize(context)
+            != PackageManager.PERMISSION_GRANTED) return null
+        if (!available(settings)) return null
+        val local = AppLanguage.load(context).localize(context)
         val id = channelId(settings)
         if (Build.VERSION.SDK_INT >= 26) {
             val mode = when {
@@ -51,29 +74,110 @@ internal class ReminderNotifications(private val context: Context) {
                 settings.vibration -> R.string.reminder_vibration
                 else -> R.string.reminder_silent
             }
+            val attributes = AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM)
+                .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build()
             val channel = NotificationChannel(id, local.getString(R.string.reminder_title) + " · " +
-                local.getString(mode), NotificationManager.IMPORTANCE_DEFAULT).apply {
-                setSound(if (settings.sound) tone else null, AudioAttributes.Builder()
-                    .setUsage(AudioAttributes.USAGE_NOTIFICATION).build())
+                local.getString(mode), NotificationManager.IMPORTANCE_HIGH).apply {
+                setSound(if (settings.sound) tone else null, attributes)
                 if (settings.vibration) vibrationPattern = pulse
                 enableVibration(settings.vibration)
             }
             manager.createNotificationChannel(channel)
+            // The service plays the selected sound and vibration. This channel controls alarm presentation.
+            manager.createNotificationChannel(NotificationChannel(SCREEN_CHANNEL, local.getString(R.string.reminder_title),
+                NotificationManager.IMPORTANCE_HIGH).apply {
+                setSound(null, null)
+                enableVibration(false)
+                lockscreenVisibility = Notification.VISIBILITY_PUBLIC
+            })
         }
-        val open = Intent(context, MainActivity::class.java)
-            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
+        val token = UUID.randomUUID().toString()
+        val deadline = SystemClock.elapsedRealtime() + DURATION_MS
         val title = event?.let { local.getString(R.string.reminder_arrived, local.getString(it.prayer.label)) }
-            ?: local.getString(R.string.reminder_preview)
-        val body = listOfNotNull(region.localizedBaseName(language.locale), event?.time).joinToString(" · ")
-        val builder = NotificationCompat.Builder(local, id)
-            .setSmallIcon(R.drawable.ic_reminder_bell).setContentTitle(title).setContentText(body)
-            .setWhen(event?.at?.toEpochMilli() ?: System.currentTimeMillis())
-            .setAutoCancel(true).setContentIntent(PendingIntent.getActivity(context, 181, open,
-                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE))
-        if (Build.VERSION.SDK_INT < 26) {
-            if (settings.sound) builder.setSound(tone)
+            ?: local.getString(R.string.alarm_test)
+        val regionName = region.localizedBaseName(local.resources.configuration.locales[0])
+        val time = TIME.format((event?.at ?: Instant.now()).atZone(scheduleZone))
+        return Intent(context, PrayerAlarmService::class.java)
+            .setData("prayer://ring/$token".toUri())
+            .putExtra(EXTRA_DEADLINE, deadline).putExtra(EXTRA_TITLE, title)
+            .putExtra(EXTRA_TIME, time).putExtra(EXTRA_REGION, regionName)
+            .putExtra(EXTRA_TEST, event == null).putExtra(EXTRA_SOUND, settings.sound)
+            .putExtra(EXTRA_VIBRATION, settings.vibration)
+    }
+
+    fun build(signal: Intent, systemPlayback: Boolean): Notification {
+        val token = requireNotNull(signal.data?.lastPathSegment)
+        val settings = ReminderSettings(sound = signal.getBooleanExtra(EXTRA_SOUND, true),
+            vibration = signal.getBooleanExtra(EXTRA_VIBRATION, true))
+        val local = AppLanguage.load(context).localize(context)
+        val openIntent = Intent(signal).setClass(context, PrayerAlarmActivity::class.java)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+        val options = if (Build.VERSION.SDK_INT >= 35) ActivityOptions.makeBasic().apply {
+            pendingIntentCreatorBackgroundActivityStartMode = ActivityOptions.MODE_BACKGROUND_ACTIVITY_START_ALLOWED
+        }.toBundle() else null
+        val open = PendingIntent.getActivity(context, 0, openIntent, PendingIntent.FLAG_IMMUTABLE, options)
+        val stop = stopOperation(context, token)
+        val builder = NotificationCompat.Builder(local, if (systemPlayback) channelId(settings) else SCREEN_CHANNEL)
+            .setSmallIcon(R.drawable.ic_reminder_bell).setContentTitle(signal.getStringExtra(EXTRA_TITLE))
+            .setContentText(listOf(signal.getStringExtra(EXTRA_TIME), signal.getStringExtra(EXTRA_REGION)).joinToString(" · "))
+            .setCategory(NotificationCompat.CATEGORY_ALARM).setPriority(NotificationCompat.PRIORITY_MAX)
+            .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+            .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
+            .countDownTo(signal.getLongExtra(EXTRA_DEADLINE, SystemClock.elapsedRealtime()))
+            .setTimeoutAfter(DURATION_MS)
+            .setContentIntent(open).setFullScreenIntent(open, true)
+            .addAction(0, local.getString(R.string.alarm_stop), stop)
+            .addAction(0, local.getString(R.string.alarm_open), open)
+            .addExtras(Bundle().apply { putString(EXTRA_TOKEN, token) })
+        if (systemPlayback && Build.VERSION.SDK_INT < 26) {
+            if (settings.sound) builder.setSound(tone, AudioManager.STREAM_ALARM)
             if (settings.vibration) builder.setVibrate(pulse)
         }
-        manager.notify(if (event == null) 182 else 181, builder.build())
+        return builder.build().apply {
+            if (systemPlayback) flags = flags or Notification.FLAG_INSISTENT
+        }
+    }
+
+    companion object {
+        private const val SCREEN_CHANNEL = "prayer_alarm_screen"
+        val pulse get() = longArrayOf(0, 70, 100, 90, 2_740)
+        const val RING_ID = 181
+        const val DURATION_MS = 60_000L
+        const val EXTRA_DEADLINE = "ring_deadline"
+        const val EXTRA_TITLE = "ring_title"
+        const val EXTRA_TIME = "ring_time"
+        const val EXTRA_REGION = "ring_region"
+        const val EXTRA_TEST = "ring_test"
+        const val EXTRA_SOUND = "ring_sound"
+        const val EXTRA_VIBRATION = "ring_vibration"
+        const val EXTRA_TOKEN = "ring_token"
+        private val TIME = DateTimeFormatter.ofPattern("HH:mm", Locale.ROOT)
+
+        private fun stopOperation(context: Context, token: String): PendingIntent {
+            val intent = Intent(context, AlarmStopReceiver::class.java).setData("prayer://ring/$token".toUri())
+            return PendingIntent.getBroadcast(context, 0, intent, PendingIntent.FLAG_IMMUTABLE)
+        }
+
+        fun stop(context: Context, token: String) {
+            PrayerAlarmService.stopIfCurrent(token)
+            context.getSystemService(NotificationManager::class.java).cancel(token, RING_ID)
+        }
     }
 }
+
+internal class AlarmStopReceiver : BroadcastReceiver() {
+    override fun onReceive(context: Context, intent: Intent) {
+        val uri = intent.data ?: return
+        val key = uri.lastPathSegment ?: return
+        when (uri.host) {
+            "ring" -> ReminderNotifications.stop(context, key)
+            "preview" -> if (key.toLongOrNull() == PrayerAlarmService.deadline.value) PrayerAlarmService.cancelPreview()
+        }
+    }
+}
+
+// SystemUI updates the chip and card clock without waking the app every second.
+internal fun NotificationCompat.Builder.countDownTo(elapsedDeadline: Long): NotificationCompat.Builder =
+    setWhen(System.currentTimeMillis() + (elapsedDeadline - SystemClock.elapsedRealtime()).coerceAtLeast(0))
+        .setShowWhen(true).setUsesChronometer(true).setChronometerCountDown(true)
+        .setOngoing(true).setRequestPromotedOngoing(true)

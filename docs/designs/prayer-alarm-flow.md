@@ -2,15 +2,16 @@
 
 [Uch ekranli maket](prayer-alarm-flow.png)
 
-Samsung’dagi [PR #46](https://github.com/JurabekPM/Muslim_App/pull/46) namoz kirganda bitta bildirishnoma yuboradi. Undagi «Sinab ko‘rish» ham mayin tovush namunasini bir marta ijro etadi. Quyidagi oqim keyingi versiya uchun dizayn taklifi.
+Quyidagi ishchi maket signalni sinash, qabul qilish va to‘xtatish tartibini ko‘rsatadi. Vizual dizayn telefon sinovlaridan keyin alohida ko‘rib chiqiladi.
 
-| Holat | Taklif etilgan xatti-harakat |
+| Holat | Signal qanday ishlaydi |
 | --- | --- |
 | Menyu → Namoz eslatmalari | Ekranning ovoz va tebranish qismi ostida «Sinov signali» joylashadi. «10 soniyadan keyin» tugmasi bir martalik sinovni rejalaydi. Shu vaqt ichida foydalanuvchi telefonni qulflashi, boshqa ilovaga o‘tishi yoki sinovni bekor qilishi mumkin. |
 | Sinov va haqiqiy namoz vaqti | Ikkalasi ham bir xil jiringlash va to‘xtatish oqimidan foydalanadi. Sinovda sarlavha «Sinov signali» bo‘ladi. Haqiqiy signalda tanlangan namoz nomi, uning jadvaldagi vaqti va hudud ko‘rinadi. Sinov kunlik jadvalni o‘zgartirmaydi. |
 | Telefon qulflangan yoki ekran o‘chiq | Android to‘liq ekran uchun ruxsat berganida alohida signal ekrani ochiladi. Ruxsat yetishmasa, Android signalni bildirishnoma orqali ko‘rsatadi. [Android’ning to‘liq ekran qoidalari](https://source.android.com/docs/core/permissions/fsi-limits) |
-| Boshqa ilova ochiq | Ekran tepasidagi bildirishnomada «To‘xtatish» va «Ochish» amallari bor. «Ochish» namozning signal ekraniga olib kiradi. Bildirishnoma ko‘rinishini Android va telefonning sozlamalari boshqaradi. [Android bildirishnomalari](https://developer.android.com/develop/ui/views/notifications/time-sensitive) |
-| Jiringlash | Mayin kuy qisqa tanaffuslar bilan takrorlanadi. Tebranish foydalanuvchining tanloviga bog‘liq. «To‘xtatish» ovoz va tebranishni darhol tugatadi. Javob bo‘lmasa, 60 soniyadan so‘ng avtomatik to‘xtash taklif etiladi. |
+| Boshqa ilova ochiq | Namoz signali kartasida nom, namoz vaqti, hudud, «To‘xtatish» va «Ochish» bor. «Ochish» signal ekranini ko‘rsatadi. Android 16 va undan yangisida ilova tizimdan status satrida qolgan vaqtni ko‘rsatishni so‘raydi. Samsung Clock taymeridagidek, foydalanuvchi sanagich orqali kartaga o‘tadi. [Android Live Updates](https://developer.android.com/develop/ui/views/notifications/live-update) |
+| Sinov kutilayotganda | Tizim sanagichi 10 soniyadan orqaga sanaydi. «Bekor qilish» ilovaga qaytmasdan sinovni bekor qiladi. |
+| Jiringlash | Mayin kuy qisqa tanaffuslar bilan takrorlanadi. Tebranish foydalanuvchining tanloviga bog‘liq. «To‘xtatish» ovoz va tebranishni darhol tugatadi. Javob bo‘lmasa, signal 60 soniyadan so‘ng o‘zi to‘xtaydi. |
 
 <details>
 <summary>ImageGen uchun ishlatilgan prompt</summary>
