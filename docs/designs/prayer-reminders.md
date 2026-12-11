@@ -4,6 +4,8 @@
 
 ## Kirish va birinchi yoqish
 
+[Yangilangan maketda](prayer-reminders-menu-v2.png) chapda «Menyu → Ilova tili» qatoridan keyingi kirish nuqtasi, o‘rtada ochilgan ekran, o‘ngda uning qora mavzusi tasvirlangan. Qatorni bosish sozlamani ochadi. Menyudagi fon rasmi va mavzu eskizlari illyustrativ. Asosiy dizayn taklifi eslatma qatori va uning ichki ekraniga tegishli.
+
 - **A variant, tavsiya.** Menyudagi «Namoz eslatmalari» qatori alohida sozlama ekranini ochadi. Qator ostida «O‘chiq» yoki «Keyingi · Asr 15:09» ko‘rinadi.
 - **B variant.** Xuddi shu ekranga Asosiy sahifadagi joriy namoz kartasining burchagidan qo‘ng‘iroqcha orqali ham kirish mumkin. Belgining o‘qib beriladigan nomi «Namoz eslatmalari» bo‘ladi.
 - Yangi o‘rnatilganda umumiy tugma o‘chiq turadi. Foydalanuvchi yoqqanda Android 13 va yuqori versiyalarda bildirishnoma ruxsati so‘raladi. Rad etilsa, «Bildirishnomalar yopiq» holati va «Sozlamalarni ochish» amali chiqadi. [Android bildirishnoma ruxsati](https://developer.android.com/develop/ui/compose/notifications/notification-permission)
