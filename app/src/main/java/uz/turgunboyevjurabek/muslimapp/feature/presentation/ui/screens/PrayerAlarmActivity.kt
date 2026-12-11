@@ -1,12 +1,15 @@
 package uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.screens
 
+import android.app.KeyguardManager
 import android.app.NotificationManager
 import android.content.Context
 import android.content.Intent
 import android.os.Build
 import android.os.Bundle
+import android.os.PowerManager
 import android.os.SystemClock
 import android.view.WindowManager
+import android.view.Gravity
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
@@ -17,6 +20,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -39,6 +43,10 @@ import uz.turgunboyevjurabek.muslimapp.feature.presentation.theme.MuslimAppTheme
 
 internal class PrayerAlarmActivity : ComponentActivity() {
     private var alarmIntent by mutableStateOf<Intent?>(null)
+    private var compact = false
+
+    private fun useCompactCard() = getSystemService(PowerManager::class.java).isInteractive &&
+        !getSystemService(KeyguardManager::class.java).isKeyguardLocked
 
     override fun attachBaseContext(newBase: Context) {
         super.attachBaseContext(AppLanguage.load(newBase).localize(newBase))
@@ -46,15 +54,26 @@ internal class PrayerAlarmActivity : ComponentActivity() {
 
     @Suppress("DEPRECATION")
     override fun onCreate(savedInstanceState: Bundle?) {
+        compact = useCompactCard()
+        if (compact) setTheme(R.style.Theme_MuslimApp_PrayerAlarm_Card)
         super.onCreate(savedInstanceState)
         if (Build.VERSION.SDK_INT >= 27) {
-            setShowWhenLocked(true)
-            setTurnScreenOn(true)
-        } else {
+            setShowWhenLocked(!compact)
+            setTurnScreenOn(!compact)
+        } else if (!compact) {
             window.addFlags(WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED or WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON)
         }
-        window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-        enableEdgeToEdge()
+        if (compact) {
+            window.setGravity(Gravity.TOP or Gravity.CENTER_HORIZONTAL)
+            val display = resources.displayMetrics
+            val width = minOf((460 * display.density).toInt(), display.widthPixels - (24 * display.density).toInt())
+            window.setLayout(width, WindowManager.LayoutParams.WRAP_CONTENT)
+            window.attributes = window.attributes.apply { y = (8 * display.density).toInt() }
+            setFinishOnTouchOutside(true)
+        } else {
+            window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+            enableEdgeToEdge()
+        }
         alarmIntent = intent
         setContent {
             val current = alarmIntent ?: return@setContent
@@ -64,7 +83,7 @@ internal class PrayerAlarmActivity : ComponentActivity() {
                 if (token != null) ReminderNotifications.stop(this, token)
                 finishAndRemoveTask()
             }
-            BackHandler(onBack = stop)
+            BackHandler(enabled = !compact, onBack = stop)
             LaunchedEffect(token) {
                 val manager = getSystemService(NotificationManager::class.java)
                 while (SystemClock.elapsedRealtime() < deadline) {
@@ -77,9 +96,10 @@ internal class PrayerAlarmActivity : ComponentActivity() {
                 finishAndRemoveTask()
             }
             MuslimAppTheme(darkTheme = true) {
-                AlarmFace(current.getStringExtra(ReminderNotifications.EXTRA_TITLE).orEmpty(),
-                    current.getStringExtra(ReminderNotifications.EXTRA_TIME).orEmpty(),
-                    current.getStringExtra(ReminderNotifications.EXTRA_REGION).orEmpty(), stop)
+                val title = current.getStringExtra(ReminderNotifications.EXTRA_TITLE).orEmpty()
+                val time = current.getStringExtra(ReminderNotifications.EXTRA_TIME).orEmpty()
+                val region = current.getStringExtra(ReminderNotifications.EXTRA_REGION).orEmpty()
+                if (compact) AlarmCard(title, time, region, stop) else AlarmFace(title, time, region, stop)
             }
         }
     }
@@ -88,6 +108,28 @@ internal class PrayerAlarmActivity : ComponentActivity() {
         super.onNewIntent(intent)
         setIntent(intent)
         alarmIntent = intent
+        if (compact != useCompactCard()) recreate()
+    }
+}
+
+@Composable
+private fun AlarmCard(title: String, time: String, region: String, stop: () -> Unit) {
+    Surface(shape = RoundedCornerShape(24.dp), color = MaterialTheme.colorScheme.surfaceContainerHigh) {
+        Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(16.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Icon(painterResource(R.drawable.ic_reminder_bell), null,
+                    Modifier.size(28.dp), tint = MaterialTheme.colorScheme.primary)
+                Column(Modifier.weight(1f)) {
+                    Text(title, style = MaterialTheme.typography.titleMedium)
+                    Text(listOf(time, region).filter { it.isNotBlank() }.joinToString(" · "),
+                        style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+            Spacer(Modifier.height(8.dp))
+            Button(onClick = stop, modifier = Modifier.align(Alignment.End).heightIn(min = 48.dp)) {
+                Text(stringResource(R.string.alarm_stop))
+            }
+        }
     }
 }
 

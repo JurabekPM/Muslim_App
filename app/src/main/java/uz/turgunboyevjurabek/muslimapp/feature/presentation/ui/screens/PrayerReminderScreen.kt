@@ -198,6 +198,14 @@ internal fun PrayerReminderScreen(reminders: PrayerReminders, onBack: () -> Unit
                             openSettings(Intent(Settings.ACTION_APP_NOTIFICATION_PROMOTION_SETTINGS)
                                 .putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName))
                         }) { Text(stringResource(R.string.alarm_live_settings)) }
+                        if (Build.VERSION.SDK_INT >= 36 && Build.MANUFACTURER.equals("samsung", ignoreCase = true)) {
+                            HorizontalDivider()
+                            Text(stringResource(R.string.alarm_popup_hint), style = MaterialTheme.typography.bodyMedium)
+                            TextButton(onClick = {
+                                openSettings(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                                    .putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName))
+                            }) { Text(stringResource(R.string.alarm_popup_settings)) }
+                        }
                     }
                 }
             }

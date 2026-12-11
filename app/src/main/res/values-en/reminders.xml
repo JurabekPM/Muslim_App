@@ -16,9 +16,11 @@
     <string name="alarm_test_hint">Lock your phone or switch to another app to try it.</string>
     <string name="alarm_delay">Ring in 10 seconds</string>
     <string name="alarm_stop">Stop</string>
-    <string name="alarm_open">Open</string>
     <string name="alarm_full_screen">Allow full-screen alarms when locked</string>
     <string name="alarm_cancel_countdown">%1$d s · Cancel</string>
     <string name="alarm_permission_hint">Allow full-screen alarms to see the prayer alarm on your lock screen.</string>
     <string name="alarm_live_settings">Show timer in status bar</string>
+    <string name="alarm_time_left">Time left</string>
+    <string name="alarm_popup_settings">Set up alarm pop-up</string>
+    <string name="alarm_popup_hint">To show alarm controls over other apps, open Notification pop-up style and choose Detailed.</string>
 </resources>

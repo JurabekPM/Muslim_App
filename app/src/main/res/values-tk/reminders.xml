@@ -16,9 +16,11 @@
     <string name="alarm_test_hint">Barlamak üçin telefony gulplaň ýa-da başga programma geçiň.</string>
     <string name="alarm_delay">10 sekuntdan soň</string>
     <string name="alarm_stop">Duruzmak</string>
-    <string name="alarm_open">Açmak</string>
     <string name="alarm_full_screen">Gulply ekranda doly görkezmek</string>
     <string name="alarm_cancel_countdown">%1$d s · Ýatyrmak</string>
     <string name="alarm_permission_hint">Gulp ekranynda namaz duýduryşyny görmek üçin doly ekrana rugsat beriň.</string>
     <string name="alarm_live_settings">Ýagdaý setirinde taýmeri görkez</string>
+    <string name="alarm_time_left">Galdy</string>
+    <string name="alarm_popup_settings">Duýduryş penjiresini sazla</string>
+    <string name="alarm_popup_hint">Duýduryş düwmelerini beýleki programmalaryň üstünde görmek üçin bildiriş sazlamalarynda giňişleýin açylýan penjiräni saýlaň.</string>
 </resources>

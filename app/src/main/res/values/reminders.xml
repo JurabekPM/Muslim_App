@@ -16,9 +16,11 @@
     <string name="alarm_test_hint">Telefonni qulflab yoki boshqa ilovaga o‘tib sinab ko‘ring.</string>
     <string name="alarm_delay">10 soniyadan keyin</string>
     <string name="alarm_stop">To‘xtatish</string>
-    <string name="alarm_open">Ochish</string>
     <string name="alarm_full_screen">Qulf ekranida to‘liq ko‘rsatish</string>
     <string name="alarm_cancel_countdown">%1$d s · Bekor qilish</string>
     <string name="alarm_permission_hint">Qulf ekranida signal oynasi ochilishi uchun to‘liq ekran ruxsatini yoqing.</string>
     <string name="alarm_live_settings">Status satrida taymerni ko‘rsatish</string>
+    <string name="alarm_time_left">Qoldi</string>
+    <string name="alarm_popup_settings">Signal kartasini sozlash</string>
+    <string name="alarm_popup_hint">Signal tugmalari ekranda ko‘rinishi uchun «Bildirishnoma qalqib chiqish uslubi» bo‘limida «Batafsil qalquvchi oyna»ni tanlang.</string>
 </resources>

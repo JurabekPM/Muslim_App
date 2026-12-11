@@ -16,9 +16,11 @@
     <string name="alarm_test_hint">Барои санҷиш телефонро қулф кунед ё барномаи дигарро кушоед.</string>
     <string name="alarm_delay">Пас аз 10 сония</string>
     <string name="alarm_stop">Қатъ кардан</string>
-    <string name="alarm_open">Кушодан</string>
     <string name="alarm_full_screen">Намоиши пурра дар экрани қулфшуда</string>
     <string name="alarm_cancel_countdown">%1$d с · Бекор кардан</string>
     <string name="alarm_permission_hint">Барои дидани огоҳии намоз дар экрани қулфшуда иҷозати намоиши пурраро диҳед.</string>
     <string name="alarm_live_settings">Намоиши вақтсанҷ дар сатри ҳолат</string>
+    <string name="alarm_time_left">Боқимонда</string>
+    <string name="alarm_popup_settings">Танзими равзанаи ҳушдор</string>
+    <string name="alarm_popup_hint">Барои дидани тугмаҳои ҳушдор болои дигар барномаҳо дар танзимоти огоҳинома намуди муфассали равзанаи пайдошавандаро интихоб кунед.</string>
 </resources>

@@ -2,14 +2,14 @@
 
 [Uch ekranli maket](prayer-alarm-flow.png)
 
-Quyidagi ishchi maket signalni sinash, qabul qilish va to‘xtatish tartibini ko‘rsatadi. Vizual dizayn telefon sinovlaridan keyin alohida ko‘rib chiqiladi.
+Rasm dastlabki maketni ko‘rsatadi. Telefon sinovidan keyin foydalanuvchi ixcham kartada faqat «To‘xtatish» amalini tanladi. Quyidagi jadval shu qarorni aks ettiradi.
 
 | Holat | Signal qanday ishlaydi |
 | --- | --- |
 | Menyu → Namoz eslatmalari | Ekranning ovoz va tebranish qismi ostida «Sinov signali» joylashadi. «10 soniyadan keyin» tugmasi bir martalik sinovni rejalaydi. Shu vaqt ichida foydalanuvchi telefonni qulflashi, boshqa ilovaga o‘tishi yoki sinovni bekor qilishi mumkin. |
 | Sinov va haqiqiy namoz vaqti | Ikkalasi ham bir xil jiringlash va to‘xtatish oqimidan foydalanadi. Sinovda sarlavha «Sinov signali» bo‘ladi. Haqiqiy signalda tanlangan namoz nomi, uning jadvaldagi vaqti va hudud ko‘rinadi. Sinov kunlik jadvalni o‘zgartirmaydi. |
 | Telefon qulflangan yoki ekran o‘chiq | Android to‘liq ekran uchun ruxsat berganida alohida signal ekrani ochiladi. Ruxsat yetishmasa, Android signalni bildirishnoma orqali ko‘rsatadi. [Android’ning to‘liq ekran qoidalari](https://source.android.com/docs/core/permissions/fsi-limits) |
-| Boshqa ilova ochiq | Namoz signali kartasida nom, namoz vaqti, hudud, «To‘xtatish» va «Ochish» bor. «Ochish» signal ekranini ko‘rsatadi. Android 16 va undan yangisida ilova tizimdan status satrida qolgan vaqtni ko‘rsatishni so‘raydi. Samsung Clock taymeridagidek, foydalanuvchi sanagich orqali kartaga o‘tadi. [Android Live Updates](https://developer.android.com/develop/ui/views/notifications/live-update) |
+| Boshqa ilova ochiq | Samsung’da batafsil qalquvchi signal kartasi ekranning yuqorisida chiqadi. Kartani bosganda ixcham oyna ko‘rinadi. Ikkalasida ham yagona amal «To‘xtatish». Uslub «Namoz eslatmalari → Signal kartasini sozlash» orqali tanlanadi. Status satridagi alohida taymerning ko‘rinishini Android boshqaradi. [Android Live Updates](https://developer.android.com/develop/ui/views/notifications/live-update) |
 | Sinov kutilayotganda | Tizim sanagichi 10 soniyadan orqaga sanaydi. «Bekor qilish» ilovaga qaytmasdan sinovni bekor qiladi. |
 | Jiringlash | Mayin kuy qisqa tanaffuslar bilan takrorlanadi. Tebranish foydalanuvchining tanloviga bog‘liq. «To‘xtatish» ovoz va tebranishni darhol tugatadi. Javob bo‘lmasa, signal 60 soniyadan so‘ng o‘zi to‘xtaydi. |
 

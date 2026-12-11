@@ -117,17 +117,20 @@ internal class ReminderNotifications(private val context: Context) {
         }.toBundle() else null
         val open = PendingIntent.getActivity(context, 0, openIntent, PendingIntent.FLAG_IMMUTABLE, options)
         val stop = stopOperation(context, token)
+        val timeAndRegion = listOfNotNull(signal.getStringExtra(EXTRA_TIME), signal.getStringExtra(EXTRA_REGION))
+            .joinToString(" · ")
+        val deadline = signal.getLongExtra(EXTRA_DEADLINE, SystemClock.elapsedRealtime())
+        val timerCaption = timeAndRegion.ifBlank { local.getString(R.string.alarm_time_left) }
         val builder = NotificationCompat.Builder(local, if (systemPlayback) channelId(settings) else SCREEN_CHANNEL)
             .setSmallIcon(R.drawable.ic_reminder_bell).setContentTitle(signal.getStringExtra(EXTRA_TITLE))
-            .setContentText(listOf(signal.getStringExtra(EXTRA_TIME), signal.getStringExtra(EXTRA_REGION)).joinToString(" · "))
+            .setContentText(timeAndRegion)
             .setCategory(NotificationCompat.CATEGORY_ALARM).setPriority(NotificationCompat.PRIORITY_MAX)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
             .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
-            .countDownTo(signal.getLongExtra(EXTRA_DEADLINE, SystemClock.elapsedRealtime()))
+            .countDownTo(deadline, timerCaption)
             .setTimeoutAfter(DURATION_MS)
             .setContentIntent(open).setFullScreenIntent(open, true)
             .addAction(0, local.getString(R.string.alarm_stop), stop)
-            .addAction(0, local.getString(R.string.alarm_open), open)
             .addExtras(Bundle().apply { putString(EXTRA_TOKEN, token) })
         if (systemPlayback && Build.VERSION.SDK_INT < 26) {
             if (settings.sound) builder.setSound(tone, AudioManager.STREAM_ALARM)
@@ -177,7 +180,15 @@ internal class AlarmStopReceiver : BroadcastReceiver() {
 }
 
 // SystemUI updates the chip and card clock without waking the app every second.
-internal fun NotificationCompat.Builder.countDownTo(elapsedDeadline: Long): NotificationCompat.Builder =
-    setWhen(System.currentTimeMillis() + (elapsedDeadline - SystemClock.elapsedRealtime()).coerceAtLeast(0))
-        .setShowWhen(true).setUsesChronometer(true).setChronometerCountDown(true)
+internal fun NotificationCompat.Builder.countDownTo(elapsedDeadline: Long, caption: String): NotificationCompat.Builder {
+    if (Build.VERSION.SDK_INT >= 37) {
+        val timer = NotificationCompat.Metric.TimeDifference.forTimer(
+            elapsedDeadline, NotificationCompat.Metric.TimeDifference.FORMAT_CHRONOMETER
+        )
+        setStyle(NotificationCompat.MetricStyle().addMetric(NotificationCompat.Metric(timer, caption)))
+    }
+    return setWhen(System.currentTimeMillis() + (elapsedDeadline - SystemClock.elapsedRealtime()).coerceAtLeast(0))
+        .setShowWhen(Build.VERSION.SDK_INT < 37).setUsesChronometer(Build.VERSION.SDK_INT < 37)
+        .setChronometerCountDown(true)
         .setOngoing(true).setRequestPromotedOngoing(true)
+}

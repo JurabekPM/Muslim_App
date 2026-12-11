@@ -1,5 +1,6 @@
 package uz.turgunboyevjurabek.muslimapp
 
+import android.app.Notification
 import android.app.NotificationManager
 import android.os.Build
 import android.os.SystemClock
@@ -57,13 +58,19 @@ class PrayerAlarmTest {
                 assertTrue("Countdown did not run", arrived - start >= 9_800)
                 assertNotNull(alarm.notification.fullScreenIntent)
                 assertTrue(alarm.notification.extras.getBoolean(android.app.Notification.EXTRA_CHRONOMETER_COUNT_DOWN))
+                if (Build.VERSION.SDK_INT >= 37) {
+                    val style = Notification.Builder.recoverBuilder(context, alarm.notification).style
+                    assertTrue((style as? Notification.MetricStyle)?.criticalMetric?.value is Notification.Metric.TimeDifference)
+                }
                 if (Build.VERSION.SDK_INT >= 36) {
                     assertTrue(alarm.notification.hasPromotableCharacteristics())
                     instrumentation.sendStatus(0, android.os.Bundle().apply {
                         putString("alarm.live", "allowed=${manager.canPostPromotedNotifications()}, promoted=${alarm.notification.flags and android.app.Notification.FLAG_PROMOTED_ONGOING != 0}")
                     })
                 }
-                assertEquals(2, alarm.notification.actions.size)
+                val stop = alarm.notification.actions.single()
+                val local = uz.turgunboyevjurabek.muslimapp.core.utils.AppLanguage.load(context).localize(context)
+                assertEquals(local.getString(R.string.alarm_stop), stop.title)
                 assertTrue(alarm.notification.flags and android.app.Notification.FLAG_FOREGROUND_SERVICE != 0)
                 if (Build.VERSION.SDK_INT >= 26) assertEquals(60_000L, alarm.notification.timeoutAfter)
                 delay(55_000)

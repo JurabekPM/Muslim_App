@@ -16,9 +16,11 @@
     <string name="alarm_test_hint">Для проверки заблокируйте телефон или откройте другое приложение.</string>
     <string name="alarm_delay">Через 10 секунд</string>
     <string name="alarm_stop">Остановить</string>
-    <string name="alarm_open">Открыть</string>
     <string name="alarm_full_screen">Разрешить сигнал на весь экран при блокировке</string>
     <string name="alarm_cancel_countdown">%1$d с · Отменить</string>
     <string name="alarm_permission_hint">Разрешите полноэкранные оповещения, чтобы видеть сигнал на экране блокировки.</string>
     <string name="alarm_live_settings">Показывать таймер в строке состояния</string>
+    <string name="alarm_time_left">Осталось</string>
+    <string name="alarm_popup_settings">Настроить окно сигнала</string>
+    <string name="alarm_popup_hint">Чтобы видеть кнопки сигнала поверх других приложений, выберите подробный стиль всплывающих уведомлений.</string>
 </resources>
