@@ -4,6 +4,8 @@
 
 ## Kirish va birinchi yoqish
 
+**Qabul qilingan UX.** Menyudagi qator «Ilova tili» ostidan ochiladi. [Uchinchi maket](prayer-reminders-menu-v3.png) shu oqimning uslubiy taklifi. Namoz vaqtlari o‘qishga qulay bitta ustunda, ovoz va tebranish alohida guruhda joylashadi. Asosiy ekrandagi qo‘shimcha kirish nuqtasi oldingi muhokama varianti bo‘lib qoladi.
+
 [Yangilangan maketda](prayer-reminders-menu-v2.png) chapda «Menyu → Ilova tili» qatoridan keyingi kirish nuqtasi, o‘rtada ochilgan ekran, o‘ngda uning qora mavzusi tasvirlangan. Qatorni bosish sozlamani ochadi. Menyudagi fon rasmi va mavzu eskizlari illyustrativ. Asosiy dizayn taklifi eslatma qatori va uning ichki ekraniga tegishli.
 
 - **A variant, tavsiya.** Menyudagi «Namoz eslatmalari» qatori alohida sozlama ekranini ochadi. Qator ostida «O‘chiq» yoki «Keyingi · Asr 15:09» ko‘rinadi.

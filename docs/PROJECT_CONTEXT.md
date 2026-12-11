@@ -465,7 +465,7 @@ Oxirgi kod ishida build va unit testlar o‘tgan. Samsung’da `Koknad` so‘rov
 
 ## Namoz eslatmalari dizayni
 
-[Ikkinchi maket](designs/prayer-reminders-menu-v2.png) eslatma sozlamasini Menyuda «Ilova tili» ostiga joylashtirish taklifini va ichki ekranning ikki mavzusini ko‘rsatadi. Kirish joyi va dizayn foydalanuvchi tanlovini kutmoqda.
+Foydalanuvchi [ikkinchi maketdagi](designs/prayer-reminders-menu-v2.png) UX’ni qabul qildi. «Menyu → Namoz eslatmalari» qatori «Ilova tili» ostida turadi. [Uchinchi maket](designs/prayer-reminders-menu-v3.png) shu oqimni ilovaning oq va qora mavzulariga mos yumshoq yuzalar, ixcham vaqt kartasi va bir ustunga tekislangan namoz vaqtlari bilan ko‘rsatadi. Vizual uslub tanlov uchun chizildi.
 
 2026-12-11. Foydalanuvchi besh mahal namoz kirganda azonsiz, mayin ovoz va tebranish bilan ogohlantirish uchun avval dizayn so‘radi. [Oq va qora mavzu hamda qulf ekranidagi bildirishnoma maketi](designs/prayer-reminders.png), [ovoz namunasi](designs/prayer-reminder-tone.wav) va [ishlash tartibi](designs/prayer-reminders.md) tayyorlandi. Kirish nuqtasi, ovoz va tebranish ritmi tanlov uchun taklif. WAV davomiyligi 1,4 soniya ekanligi tekshirildi. Samsung’da ovoz, tebranish va yetkazish vaqti keyingi bosqichda tekshiriladi.
 
