@@ -16,7 +16,11 @@ Release APK va AAB yig‘ildi. `lintRelease` 0 xato va avvalgi 6 ta ogohlantiris
 
 2026-12-12. «Klassik» surish yo‘nalishini harakat boshida aniqlaydi. Barmoq yonga og‘sa ham tugma vertikal harakatni kuzatadi. Shakl surilgan masofaga bog‘liq. Ko‘rsatma almashganda katta shriftda ham tugma joyidan siljimaydi. Qaytayotgan «Klassik» tugmasi yoki «To‘lqinli» panelini qayta ushlaganda harakat o‘sha joydan boshlanadi. Yangi surish masofasi alohida hisoblanadi. Ikkinchi barmoq surishni bekor qiladi. Bir marta bosish, yuqoriga surib qo‘yib yuborish va keskin qaytarish saqlandi.
 
-Debug va qurilma test APK’lari yig‘ildi. `master` asosida 78 ta, [#58](https://github.com/JurabekPM/Muslim_App/pull/58) bilan birga mahalliy tekshiruvda 82 ta unit test o‘tdi. Sekin qaytish 100 xil kenglik, zichlik va yon og‘ish kombinatsiyasida sinaldi. Qo‘shimcha JVM tekshiruvida 5 000 ta surish yo‘lining 1 205 000 nuqtasida tasdiqlash chegarasidan pastdagi balandlik xatosi 0,001 pikseldan oshmadi. ADB Samsung’ni ko‘rmadi. `AlarmFaceTest`, `ShomAlarmFaceTest` va qulfdagi `PrayerAlarmLockTest` (`classic`, `shom`) qurilmada tekshirilishi kerak. Emulyator ishlatilmadi.
+Debug va qurilma test APK’lari yig‘ildi. `master` asosida 78 ta, [#58](https://github.com/JurabekPM/Muslim_App/pull/58) bilan birga mahalliy tekshiruvda 82 ta unit test o‘tdi. Sekin qaytish 100 xil kenglik, zichlik va yon og‘ish kombinatsiyasida sinaldi. Qo‘shimcha JVM tekshiruvida 5 000 ta surish yo‘lining 1 205 000 nuqtasida tasdiqlash chegarasidan pastdagi balandlik xatosi 0,001 pikseldan oshmadi.
+
+Samsung SM-S916N (Android 17, 1080 × 2340, 450 dpi) qurilmasida ADB orqali eski versiyada ikkala xato takrorlandi. 48 dp yon og‘ishda tugma 48 dp balandlikdan nolga tushdi. Chegaradan o‘tishda balandligi 174 dan 191 pikselga sakradi. Telefonga #58 va [#59](https://github.com/JurabekPM/Muslim_App/pull/59) birga yig‘ilgan debug APK o‘rnatildi. Ikkala tekshiruv ham o‘tdi. 36 ta ssenariy 18 ta takror bilan jami 54 marta muvaffaqiyatli bajarildi. «To‘lqinli»ning birinchi urinishida ekran to‘liq o‘chmagani uchun sinov boshlanmadi. Qulf tayyor bo‘lgach har ikki uslubda ikkitadan qulf sinovi o‘tdi.
+
+Pastki chetdan surib chiqqach signal oynasi qayta qulflashda 2187 ms da, Home orqali chiqqach 2159 ms da qaytdi. Signal identifikatori va tugash vaqti saqlandi. Sinovdan so‘ng avvalgi uslub va rang tiklandi, signal xizmati to‘xtadi. Sinov signali ishlatildi. Haqiqiy namoz vaqti kutilmadi. Emulyator ishlatilmadi.
 
 ## Qulf ekrani uslubi va rang tanlovi
 
