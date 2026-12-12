@@ -149,6 +149,7 @@ class NearbyMosquesOfflineTest {
         assertEquals(position, listPosition(), 0.01f)
 
         field.performTextInput("Faqih Abulays")
+        field.performImeAction()
         val noMatches = compose.onNodeWithText(context.getString(R.string.mosque_search_empty))
         compose.waitUntil(5_000) { noMatches.isDisplayed() }
         compose.onNodeWithTag("mosque-close-search").performClick()

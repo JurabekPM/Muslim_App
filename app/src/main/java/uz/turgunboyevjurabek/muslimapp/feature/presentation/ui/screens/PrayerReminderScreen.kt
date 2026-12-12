@@ -189,6 +189,7 @@ internal fun PrayerReminderScreen(reminders: PrayerReminders, onBack: () -> Unit
                         reminders.update(s.copy(vibration = it))
                     }
                 }
+                AlarmStylePicker(s.useShom, reminders::setShomLockScreen)
                 val testTint = MaterialTheme.colorScheme.surfaceContainerLow
                 ReminderGlass(phase, Modifier.fillMaxWidth(), veil = testTint.copy(alpha = .91f)) {
                     Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {

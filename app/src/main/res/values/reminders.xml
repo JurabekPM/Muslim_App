@@ -32,4 +32,8 @@
     <string name="alarm_overlay_settings">Boshqa ilovalar ustida ko‘rsatish</string>
     <string name="alarm_overlay_hint">Karta faqat signal chalayotganda boshqa ilovalar ustida ko‘rinadi. Ruxsatsiz oddiy bildirishnoma keladi.</string>
     <string name="alarm_overlay_allowed">Ruxsat berilgan. Karta faqat signal chalayotganda boshqa ilovalar ustida ko‘rinadi.</string>
+    <string name="alarm_lock_style">Qulf ekrani uslubi</string>
+    <string name="alarm_style_classic">Klassik</string>
+    <string name="alarm_style_shom">Shom</string>
+    <string name="shom_stop">Signalni to‘xtatish</string>
 </resources>

@@ -32,4 +32,8 @@
     <string name="alarm_overlay_settings">Намоиш болои барномаҳои дигар</string>
     <string name="alarm_overlay_hint">Корт танҳо ҳангоми садо додани ҳушдор болои барномаҳои дигар намоён мешавад. Бе иҷозат огоҳиномаи одӣ меояд.</string>
     <string name="alarm_overlay_allowed">Иҷозат дода шуд. Корт танҳо ҳангоми садо додани ҳушдор болои барномаҳои дигар намоён мешавад.</string>
+    <string name="alarm_lock_style">Намуди экрани қулф</string>
+    <string name="alarm_style_classic">Классикӣ</string>
+    <string name="alarm_style_shom">Шом</string>
+    <string name="shom_stop">Қатъи огоҳӣ</string>
 </resources>

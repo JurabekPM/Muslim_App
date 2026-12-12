@@ -24,6 +24,7 @@ internal data class ReminderSettings(
     val prayers: Set<String> = ReminderPrayer.entries.map { it.key }.toSet(),
     val sound: Boolean = true,
     val vibration: Boolean = true,
+    val useShom: Boolean = false,
 )
 
 internal data class ReminderEvent(val prayer: ReminderPrayer, val at: Instant) {

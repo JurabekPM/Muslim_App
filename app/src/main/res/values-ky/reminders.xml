@@ -32,4 +32,8 @@
     <string name="alarm_overlay_settings">Башка колдонмолордун үстүнөн көрсөтүү</string>
     <string name="alarm_overlay_hint">Карточка башка колдонмолордун үстүндө сигнал жаңырганда гана көрүнөт. Уруксат берилбесе, кадимки билдирме келет.</string>
     <string name="alarm_overlay_allowed">Уруксат берилди. Карточка башка колдонмолордун үстүндө сигнал жаңырганда гана көрүнөт.</string>
+    <string name="alarm_lock_style">Кулпу экранынын стили</string>
+    <string name="alarm_style_classic">Классика</string>
+    <string name="alarm_style_shom">Шом</string>
+    <string name="shom_stop">Сигналды токтотуу</string>
 </resources>

@@ -104,6 +104,7 @@ internal class ReminderNotifications(private val context: Context) {
             .setData("prayer://ring/$token".toUri())
             .putExtra(EXTRA_DEADLINE, deadline).putExtra(EXTRA_TITLE, title)
             .putExtra(EXTRA_SHORT_TITLE, prayerName ?: local.getString(R.string.alarm_test_short))
+            .putExtra(EXTRA_USE_SHOM, settings.useShom)
             .putExtra(EXTRA_TIME, time).putExtra(EXTRA_REGION, regionName)
             .putExtra(EXTRA_TEST, event == null).putExtra(EXTRA_SOUND, settings.sound)
             .putExtra(EXTRA_VIBRATION, settings.vibration)
@@ -175,6 +176,7 @@ internal class ReminderNotifications(private val context: Context) {
         const val DURATION_MS = 60_000L
         const val EXTRA_DEADLINE = "ring_deadline"
         const val EXTRA_SHORT_TITLE = "ring_short_title"
+        const val EXTRA_USE_SHOM = "ring_use_shom"
         const val EXTRA_TITLE = "ring_title"
         const val EXTRA_TIME = "ring_time"
         const val EXTRA_REGION = "ring_region"
