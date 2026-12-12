@@ -10,7 +10,7 @@ Oxirgi yangilanish 2026-12-12. Ushbu qayd foydalanuvchining suhbatdagi qarorlari
 
 Brauzer prototipida bosish, yuqoriga surish, tugmaning qaytishi, ikki fonda karta joylashuvi va holatlar o‘rtasida davom etadigan 60 soniyalik sanoq tekshirildi. Android kodi o‘zgarmadi. Yangilangan dizayn tasdiqlangach, Samsung’da kartani bevosita chiqarish, qulf holati almashishi va pastki navigatsiya bilan surish ishorasi to‘qnashmasligini ADB orqali tekshirish kerak. Emulyator ishlatilmaydi.
 
-[Qulf ekranidagi yozuvlar](designs/prayer-alarm-unified/typography/taqqoslash.png) · [To‘liq ekranlar](designs/prayer-alarm-unified/typography/ekranlar.webp). 2026-12-12 kuni uch variant tayyorlandi. A — «Shom namozi», B — «Shom vaqti kirdi», C — «Shom vaqti». 1170 × 2535 o‘lchamdagi uchta rasmda namoz nomi, vaqt va hududning markazda turishi hamda bir-biriga tegmasligi tekshirildi. Tanlov kutilmoqda. Android kodiga qo‘llanmagan.
+[Dastlabki yozuvlar](designs/prayer-alarm-unified/typography/taqqoslash.png) ichidan foydalanuvchiga C dagi sarlavhaning ikki yonidagi chiziqlar ma’qul bo‘ldi. 2026-12-12 kuni shu bezaklar bilan [uchta qalinroq, yumaloq shriftli variant](designs/prayer-alarm-unified/typography-bold/taqqoslash.png), [to‘liq ekranlar](designs/prayer-alarm-unified/typography-bold/ekranlar.webp) va [besh vaqt hamda sinov](designs/prayer-alarm-unified/typography-bold/nomlar.webp) tayyorlandi. Yangi B tavsiya qilindi. 390 px kenglikda namoz nomi 56 px, soat 70 px. Brauzerda uch variantning har birida beshta namoz nomi 320, 360 va 390 px kenglikda markazga sig‘ishi va satrlar ustma-ust tushmasligi tekshirildi. Yakuniy tanlov kutilmoqda. Android kodiga qo‘llanmagan.
 
 ## Qanday davom ettirish kerak
 

@@ -10,6 +10,26 @@
 
 ## Qulf ekranidagi yozuvlar
 
+### Qalinroq yozuvlar va yumaloq raqamlar
+
+Avvalgi C variantidan foydalanuvchiga ma’qul bo‘lgan ikki yon chiziq saqlandi. Namoz nomi yonidagi chiziqlar chetga qarab mayin so‘nadi. Uchala ko‘rinishda ham hudud nomi 18 px. O‘lchamlar 390 px kenglikdagi eskiz uchun berilgan.
+
+![Namoz nomi va vaqt o‘lchamlarining uch xil nisbati](typography-bold/taqqoslash.png)
+
+[To‘liq ekranlar](typography-bold/ekranlar.webp) · [B variantida besh vaqt va sinov](typography-bold/nomlar.webp)
+
+| Variant | Sarlavha | Soat | Birinchi ko‘zga tashlanadigan ma’lumot |
+| --- | --- | --- | --- |
+| [A · Soat yirik](typography-bold/a-soat.webp) | Shom vaqti · 36 px, 690 | 94 px, 660 | Vaqt |
+| [B · Muvozanat](typography-bold/b-muvozanat.webp) | Shom · 56 px, 735 | 70 px, 575 | Oltin tusdagi namoz nomi. Biroz balandroq raqamlar vaqtni o‘qishni osonlashtiradi. |
+| [C · Namoz nomi yirik](typography-bold/c-namoz.webp) | Shom · 68 px, 700 | 52 px, 610 | Namoz nomi |
+
+Asosiy shrift [Google Sans Flex](https://fonts.google.com/specimen/Google+Sans+Flex). B variantida sarlavha uchun `ROND 85`, raqamlar uchun `ROND 96` tanlandi. A va B da 6 hamda 9 raqamlarining egri chiziqlari uchun [Nunito](https://fonts.google.com/specimen/Nunito) 700 va 600 ishlatildi. C sarlavhasi ham Nunito. Eskizlardagi vaqtlar namuna.
+
+Brauzerda 320, 360 va 390 px kengliklarda har uchala variantdagi beshta namoz nomi markazga joylashishi, chetdan chiqmasligi va vaqt hamda hudud satrlari bilan ustma-ust tushmasligi tekshirildi. B tavsiya qilindi. Yakuniy tanlov ochiq.
+
+### Dastlabki variantlar
+
 ![Namoz nomi, soat va hudud yozuvining uch varianti](typography/taqqoslash.png)
 
 [Uchala ko‘rinishni to‘liq ekranda solishtirish](typography/ekranlar.webp)
@@ -20,7 +40,7 @@
 | [B · Sodda](typography/b-sodda.webp) | Hudud tepada. Yirik soat ostidagi «Shom vaqti kirdi» jumlasi signal sababini bildiradi. | Soat uchun Roboto Flex 335, qolgan yozuvlar uchun [Manrope](https://fonts.google.com/specimen/Manrope) 500 |
 | [C · Nafis](typography/c-nafis.webp) | «Shom vaqti» oltin tusdagi kursivda. Raqamlar ingichka, hudud nomi soat ostida. | [Lora](https://fonts.google.com/specimen/Lora) Italic 500 va Manrope 300, 500 |
 
-Tanlov ochiq. Uchta rasmda ham fon, yog‘du va signalni o‘chirish boshqaruvlari bir xil. Yuqoridagi videoda oldingi yozuvlar bilan surish harakati ko‘rsatilgan.
+Uchta rasmda ham fon, yog‘du va signalni o‘chirish boshqaruvlari bir xil. Yuqoridagi videoda oldingi yozuvlar bilan surish harakati ko‘rsatilgan.
 
 ## Harakat va boshqaruv
 
