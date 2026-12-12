@@ -28,4 +28,8 @@
     <string name="alarm_test_short">Сыноо</string>
     <string name="alarm_swipe_hint">Басыңыз же өйдө сүрүңүз</string>
     <string name="alarm_release">Коё бериңиз</string>
+    <string name="alarm_card_title">%1$s убактысы</string>
+    <string name="alarm_overlay_settings">Башка колдонмолордун үстүнөн көрсөтүү</string>
+    <string name="alarm_overlay_hint">Карточка башка колдонмолордун үстүндө сигнал жаңырганда гана көрүнөт. Уруксат берилбесе, кадимки билдирме келет.</string>
+    <string name="alarm_overlay_allowed">Уруксат берилди. Карточка башка колдонмолордун үстүндө сигнал жаңырганда гана көрүнөт.</string>
 </resources>

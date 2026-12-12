@@ -22,6 +22,7 @@ import uz.turgunboyevjurabek.muslimapp.R
 import uz.turgunboyevjurabek.muslimapp.core.MyApplication
 import uz.turgunboyevjurabek.muslimapp.core.utils.AppLanguage
 import uz.turgunboyevjurabek.muslimapp.feature.domain.model.ReminderSettings
+import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.screens.PrayerAlarmOverlay
 
 /** Owns the countdown, playback and its deadline independently of activities and the notification shade. */
 internal class PrayerAlarmService : Service() {
@@ -36,6 +37,9 @@ internal class PrayerAlarmService : Service() {
     private var screenReceiver: BroadcastReceiver? = null
     private var resumeCheck: Job? = null
     private var visibleLockToken: String? = null
+    private var overlay: PrayerAlarmOverlay? = null
+    private val guard by lazy { getSystemService(KeyguardManager::class.java) }
+    private val power by lazy { getSystemService(PowerManager::class.java) }
     private val notifications by lazy { ReminderNotifications(this) }
     private val attributes = AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM)
         .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build()
@@ -87,7 +91,6 @@ internal class PrayerAlarmService : Service() {
         releasePlayback()
         testAlarm = isTest
         token = incoming
-        startForeground(ReminderNotifications.RING_ID, notifications.build(intent, systemPlayback = false))
         val settings = ReminderSettings(sound = intent.getBooleanExtra(ReminderNotifications.EXTRA_SOUND, true),
             vibration = intent.getBooleanExtra(ReminderNotifications.EXTRA_VIBRATION, true))
         val deadline = intent.getLongExtra(ReminderNotifications.EXTRA_DEADLINE, 0)
@@ -96,10 +99,11 @@ internal class PrayerAlarmService : Service() {
             finishAlarm()
             return
         }
+        present(intent, incoming, deadline)
         stayAwake(remaining + 2_000)
-        watchLockScreen(intent, incoming, deadline)
+        watchScreen(intent, incoming, deadline)
         timer = scope.launch {
-            delay(remaining)
+            delay((deadline - SystemClock.elapsedRealtime()).coerceAtLeast(0))
             finishAlarm()
         }
         val channel = if (Build.VERSION.SDK_INT >= 26) getSystemService(NotificationManager::class.java)
@@ -116,30 +120,55 @@ internal class PrayerAlarmService : Service() {
         }
     }
 
-    // On Samsung a Home gesture can put the alarm task behind the keyguard.
-    // Restore it only when the user wakes the locked device during this same ring.
-    private fun watchLockScreen(signal: Intent, current: String, deadline: Long) {
-        val guard = getSystemService(KeyguardManager::class.java)
-        val power = getSystemService(PowerManager::class.java)
-        val manager = getSystemService(NotificationManager::class.java)
+    private fun present(signal: Intent, current: String, deadline: Long) {
+        if (power.isInteractive && !guard.isKeyguardLocked && overlay == null) {
+            val local = AppLanguage.load(this).localize(this)
+            val title = if (testAlarm) local.getString(R.string.alarm_test)
+                else local.getString(R.string.alarm_card_title, signal.getStringExtra(ReminderNotifications.EXTRA_SHORT_TITLE))
+            overlay = PrayerAlarmOverlay.show(
+                this, title,
+                signal.getStringExtra(ReminderNotifications.EXTRA_TIME).orEmpty(),
+                signal.getStringExtra(ReminderNotifications.EXTRA_REGION).orEmpty(),
+                deadline,
+            ) { stopIfCurrent(current) }
+        }
+        startForeground(ReminderNotifications.RING_ID,
+            notifications.build(signal, systemPlayback = false, glass = overlay != null))
+    }
+
+    // The same ring can move between the keyguard and an unlocked app. Never restart playback.
+    private fun watchScreen(signal: Intent, current: String, deadline: Long) {
         val receiver = object : BroadcastReceiver() {
             override fun onReceive(context: Context, intent: Intent) {
-                if (intent.action != Intent.ACTION_SCREEN_ON) return
+                if (token != current) return
                 resumeCheck?.cancel()
+                if (intent.action == Intent.ACTION_SCREEN_OFF) {
+                    hideOverlay()
+                    return
+                }
                 resumeCheck = scope.launch {
-                    // Give an existing lock window time to resume before requesting another.
-                    delay(450)
-                    if (token != current || visibleLockToken == current || !power.isInteractive ||
-                        !guard.isKeyguardLocked || SystemClock.elapsedRealtime() >= deadline ||
-                        (Build.VERSION.SDK_INT >= 34 && !manager.canUseFullScreenIntent())
-                    ) return@launch
-                    startForeground(ReminderNotifications.RING_ID, notifications.build(signal, systemPlayback = false))
+                    // Samsung can return to an already visible alarm when waking the screen.
+                    if (intent.action == Intent.ACTION_SCREEN_ON) delay(450)
+                    if (token != current || !power.isInteractive || SystemClock.elapsedRealtime() >= deadline) return@launch
+                    if (guard.isKeyguardLocked) {
+                        hideOverlay()
+                        if (visibleLockToken == current) return@launch
+                    } else if (overlay != null) return@launch
+                    present(signal, current, deadline)
                 }
             }
         }
-        ContextCompat.registerReceiver(this, receiver, IntentFilter(Intent.ACTION_SCREEN_ON),
-            ContextCompat.RECEIVER_NOT_EXPORTED)
+        val filter = IntentFilter(Intent.ACTION_SCREEN_ON).apply {
+            addAction(Intent.ACTION_SCREEN_OFF)
+            addAction(Intent.ACTION_USER_PRESENT)
+        }
+        ContextCompat.registerReceiver(this, receiver, filter, ContextCompat.RECEIVER_NOT_EXPORTED)
         screenReceiver = receiver
+    }
+
+    private fun hideOverlay() {
+        overlay?.close()
+        overlay = null
     }
 
     @Suppress("DEPRECATION")
@@ -166,6 +195,7 @@ internal class PrayerAlarmService : Service() {
     }
 
     private fun releasePlayback() {
+        hideOverlay()
         screenReceiver?.let { unregisterReceiver(it) }
         screenReceiver = null
         resumeCheck?.cancel()

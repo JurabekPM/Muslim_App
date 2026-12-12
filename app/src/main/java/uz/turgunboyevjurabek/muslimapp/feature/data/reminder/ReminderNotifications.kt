@@ -109,36 +109,55 @@ internal class ReminderNotifications(private val context: Context) {
             .putExtra(EXTRA_VIBRATION, settings.vibration)
     }
 
-    fun build(signal: Intent, systemPlayback: Boolean): Notification {
+    fun build(signal: Intent, systemPlayback: Boolean, glass: Boolean = false): Notification {
         val token = requireNotNull(signal.data?.lastPathSegment)
         val settings = ReminderSettings(sound = signal.getBooleanExtra(EXTRA_SOUND, true),
             vibration = signal.getBooleanExtra(EXTRA_VIBRATION, true))
         val local = AppLanguage.load(context).localize(context)
-        val openIntent = Intent(signal).setClass(context, PrayerAlarmActivity::class.java)
-            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
-        val options = if (Build.VERSION.SDK_INT >= 35) ActivityOptions.makeBasic().apply {
-            pendingIntentCreatorBackgroundActivityStartMode = ActivityOptions.MODE_BACKGROUND_ACTIVITY_START_ALLOWED
-        }.toBundle() else null
-        val open = PendingIntent.getActivity(context, 0, openIntent, PendingIntent.FLAG_IMMUTABLE, options)
+        val channel = when {
+            systemPlayback -> channelId(settings)
+            glass && Build.VERSION.SDK_INT >= 26 -> {
+                manager.createNotificationChannel(NotificationChannel(
+                    GLASS_CHANNEL, local.getString(R.string.alarm_ringing), NotificationManager.IMPORTANCE_LOW
+                ).apply {
+                    setSound(null, null)
+                    enableVibration(false)
+                })
+                GLASS_CHANNEL
+            }
+            else -> SCREEN_CHANNEL
+        }
         val stop = stopOperation(context, token)
         val timeAndRegion = listOfNotNull(signal.getStringExtra(EXTRA_TIME), signal.getStringExtra(EXTRA_REGION))
             .joinToString(" · ")
         val deadline = signal.getLongExtra(EXTRA_DEADLINE, SystemClock.elapsedRealtime())
         val timerCaption = timeAndRegion.ifBlank { local.getString(R.string.alarm_time_left) }
-        val builder = NotificationCompat.Builder(local, if (systemPlayback) channelId(settings) else SCREEN_CHANNEL)
+        val builder = NotificationCompat.Builder(local, channel)
             .setSmallIcon(R.drawable.ic_reminder_dome)
             .setColor(0xFF995F50.toInt())
             .setLargeIcon(ContextCompat.getDrawable(local, R.drawable.reminder_notification_badge)?.toBitmap())
             .setContentTitle(signal.getStringExtra(EXTRA_TITLE))
             .setContentText(timeAndRegion)
-            .setCategory(NotificationCompat.CATEGORY_ALARM).setPriority(NotificationCompat.PRIORITY_MAX)
+            .setCategory(NotificationCompat.CATEGORY_ALARM)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
             .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
             .countDownTo(deadline, timerCaption)
             .setTimeoutAfter(DURATION_MS)
-            .setContentIntent(open).setFullScreenIntent(open, true)
             .addAction(0, local.getString(R.string.alarm_stop), stop)
             .addExtras(Bundle().apply { putString(EXTRA_TOKEN, token) })
+        if (glass) {
+            // Keep Stop available in the shade without a second heads-up banner.
+            builder.setPriority(NotificationCompat.PRIORITY_LOW).setSilent(true)
+                .setRequestPromotedOngoing(false)
+        } else {
+            val openIntent = Intent(signal).setClass(context, PrayerAlarmActivity::class.java)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+            val options = if (Build.VERSION.SDK_INT >= 35) ActivityOptions.makeBasic().apply {
+                pendingIntentCreatorBackgroundActivityStartMode = ActivityOptions.MODE_BACKGROUND_ACTIVITY_START_ALLOWED
+            }.toBundle() else null
+            val open = PendingIntent.getActivity(context, 0, openIntent, PendingIntent.FLAG_IMMUTABLE, options)
+            builder.setPriority(NotificationCompat.PRIORITY_MAX).setFullScreenIntent(open, true)
+        }
         if (systemPlayback && Build.VERSION.SDK_INT < 26) {
             if (settings.sound) builder.setSound(tone, AudioManager.STREAM_ALARM)
             if (settings.vibration) builder.setVibrate(pulse)
@@ -149,6 +168,7 @@ internal class ReminderNotifications(private val context: Context) {
     }
 
     companion object {
+        const val GLASS_CHANNEL = "prayer_alarm_glass"
         private const val SCREEN_CHANNEL = "prayer_alarm_screen"
         val pulse get() = longArrayOf(0, 70, 100, 90, 2_740)
         const val RING_ID = 181

@@ -28,4 +28,8 @@
     <string name="alarm_test_short">Synag</string>
     <string name="alarm_swipe_hint">Basyň ýa-da ýokary süýşüriň</string>
     <string name="alarm_release">Goýberiň</string>
+    <string name="alarm_card_title">%1$s wagty</string>
+    <string name="alarm_overlay_settings">Beýleki programmalaryň üstünde görkez</string>
+    <string name="alarm_overlay_hint">Kart diňe duýduryş çalynýan wagty beýleki programmalaryň üstünde görünýär. Rugsat berilmese, adaty bildiriş gelýär.</string>
+    <string name="alarm_overlay_allowed">Rugsat berildi. Kart diňe duýduryş çalynýan wagty beýleki programmalaryň üstünde görünýär.</string>
 </resources>

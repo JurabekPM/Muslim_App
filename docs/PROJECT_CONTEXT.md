@@ -8,7 +8,7 @@ Oxirgi yangilanish 2026-12-12. Ushbu qayd foydalanuvchining suhbatdagi qarorlari
 
 [Dizayn va video](designs/prayer-alarm-unified/README.md) · [Qulf ekranida yuqoriga surish](designs/prayer-alarm-unified/surish.webp). Foydalanuvchi qulf ekranida bosish va yuqoriga surishning ikkalasini ham tanladi. Qisqa yoki bekor qilingan surishda tugma joyiga qaytadi, signal davom etadi. Ochiq telefonda bir bosish saqlanadi. Telegram uslubidagi karta, qo‘ng‘iroq va tugma atrofidagi soyali yog‘du kuchaytirildi. Liquid Glass effekti shisha qirrasidagi aks va yorug‘lik orqali berildi.
 
-Brauzer prototipida bosish, yuqoriga surish, tugmaning qaytishi, ikki fonda karta joylashuvi va holatlar o‘rtasida davom etadigan 60 soniyalik sanoq tekshirildi. Ochiq telefon uchun bitta karta hozircha dizaynda. Ushbu o‘zgarish faqat qulfdagi signal oynasiga tegishli.
+Brauzer prototipida bosish, yuqoriga surish, tugmaning qaytishi, ikki fonda karta joylashuvi va holatlar o‘rtasida davom etadigan 60 soniyalik sanoq tekshirildi.
 
 [Dastlabki yozuvlar](designs/prayer-alarm-unified/typography/taqqoslash.png) ichidan foydalanuvchiga C dagi sarlavhaning ikki yonidagi chiziqlar ma’qul bo‘ldi. 2026-12-12 kuni shu bezaklar bilan [uchta qalinroq, yumaloq shriftli variant](designs/prayer-alarm-unified/typography-bold/taqqoslash.png), [to‘liq ekranlar](designs/prayer-alarm-unified/typography-bold/ekranlar.webp) va [besh vaqt hamda sinov](designs/prayer-alarm-unified/typography-bold/nomlar.webp) tayyorlandi. Foydalanuvchi [yangi C variantini](designs/prayer-alarm-unified/typography-bold/c-namoz.webp) tanladi. 390 px kenglikda namoz nomi 68 px, soat 52 px, hudud 18 px. Brauzerda uch variantning har birida beshta namoz nomi 320, 360 va 390 px kenglikda markazga sig‘ishi va satrlar ustma-ust tushmasligi tekshirildi.
 
@@ -20,7 +20,15 @@ Qulf ekranida [besh namoz va sinovning qisqa nomlari](designs/prayer-alarm-unifi
 
 `AlarmFaceTest` va `PrayerAlarmTest`dagi 7 ta test hamda alohida `PrayerAlarmLockTest` o‘tdi. Oxirgisini ekran o‘chiq va qulflangan paytda `-e lockedAlarm relock` bilan boshlang. Signal ko‘ringach Home ishorasi bilan chiqing, ekranni o‘chirib yoqing va oyna qaytgach «To‘xtatish»ni bosing. Yakuniy avtomatik sinovda 10 soniyalik kutishdan 103 ms keyin signal keldi va 60,040 soniyada tugadi. Ovoz, takroriy tebranish va xizmatning yopilishi ADB orqali tekshirildi. 58 ta unit test o‘tdi. Release lint 0 ta xato va 6 ta ogohlantirish qayd etdi. Emulyator ishlatilmadi.
 
-Ochiq telefonda [tasdiqlangan ko‘k karta](designs/prayer-alarm-unified/bosh-ekran.webp) hali darhol chiqmaydi. Samsung tizim bildirishnomasini ko‘rsatadi. Boshqa ilovalar ustida ko‘rsatish ruxsati yoqilmadi. Qulf ekraniga berilgan ruxsat bundan alohida.
+### Ochiq telefondagi ko‘k Liquid Glass karta
+
+2026-12-12. Foydalanuvchi [ko‘k karta](designs/prayer-alarm-unified/bosh-ekran.webp) uchun boshqa ilovalar ustida ko‘rsatishga ruxsat berdi. So‘ng kartani kengaytirishni va soyali yog‘du harakatini kuchaytirishni so‘radi. Telefonning ikki chetida 7 dp joy qoladi. Qo‘ng‘iroq va tugma tagidagi yorug‘lik siljiydi, aks qirra bo‘ylab yuradi. Sanoq, hudud, vaqt va yagona «To‘xtatish» tugmasi ko‘rinadi.
+
+Android 8+ da xizmat signal vaqtida `TYPE_APPLICATION_OVERLAY` oynasini yaratadi. Asosiy ilova, bosh ekran va boshqa ilovalarda shu bitta karta qoladi. Karta tanasi hech qanday oyna ochmaydi. Bildirishnomalar ro‘yxatidagi jim xabarda ham «To‘xtatish» bor. Android ruxsat bermasa tizim bildirishnomasi ishlaydi. Himoyalangan ilovalar kartani yashirishi mumkin. Qulfdagi C oynasi alohida to‘liq ekran ruxsatidan foydalanadi. Signal tugaganda yoki telefon qulflanganda karta olib tashlanadi. Ruxsat holati va Android sozlamalariga o‘tish «Menyu → Namoz eslatmalari → Sinov signali»da sakkiz tilda mavjud.
+
+Samsung SM-S916N (API 37) ga ADB bilan o‘rnatildi. Faqat asosiy Muslim App uchun `SYSTEM_ALERT_WINDOW` yoqildi. Dastlabki ochiq ekran sinovi bitta oynani va jim bildirishnomani tasdiqladi, lekin «To‘xtatish» bosilguncha telefon qulflanib, sinovning kutish vaqti tugadi. Karta kengaytirilgach 58 ta unit test, namoz nomlari hamda qulfda Home ishorasidan keyin oynaning qaytishi va tugma orqali signalni to‘xtatish sinovlari o‘tdi. Release lint 0 ta xato va 6 ta ogohlantirish qayd etdi. Emulyator ishlatilmadi.
+
+Qolgan tekshiruv uchun Samsung’ni qulfdan ochib, `PrayerAlarmGlassTest`ni `-e glassAlarm true` bilan ishga tushiring. 10 soniyadan keyin bosh ekranda karta enini va yog‘du harakatini tekshiring, karta matniga tegib, Kalkulyatorga o‘ting. Ustida ayni karta qolishi, «To‘xtatish» bosilgach yo‘qolishi kerak. Yangilangan variantda telefon qulflangani sababli bu tekshiruv yakunlanmadi.
 
 ## PR #52 dagi avvalgi holat va tekshiruvlar
 

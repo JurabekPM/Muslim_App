@@ -28,4 +28,8 @@
     <string name="alarm_test_short">Test</string>
     <string name="alarm_swipe_hint">Tap or swipe up</string>
     <string name="alarm_release">Release to stop</string>
+    <string name="alarm_card_title">%1$s time</string>
+    <string name="alarm_overlay_settings">Display over other apps</string>
+    <string name="alarm_overlay_hint">The card appears over other apps only while the alarm rings. Without permission, you get a regular notification.</string>
+    <string name="alarm_overlay_allowed">Allowed. The card appears over other apps only while the alarm rings.</string>
 </resources>

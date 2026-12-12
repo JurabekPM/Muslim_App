@@ -64,8 +64,9 @@ class PrayerAlarmTest {
     @Test fun delayedPreviewRingsOutsideTheAppAndExpires() = runBlocking {
         assumeTrue(manager.areNotificationsEnabled())
         val id = ReminderNotifications.RING_ID
-        assumeTrue(manager[id] == null)
+        assumeTrue(manager[id] == null && PrayerAlarmService.deadline.value == null)
         val start = SystemClock.elapsedRealtime()
+        var previewToken: String? = null
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->
             scenario.onActivity { PrayerAlarmService.startPreview(it) }
             withTimeout(5_000) { while (PrayerAlarmService.deadline.value == null) delay(50) }
@@ -77,25 +78,31 @@ class PrayerAlarmTest {
                 val alarm = checkNotNull(manager[id])
                 assertTrue("Preview started too early", arrived >= due - 150)
                 assertTrue("Countdown did not run", arrived - start >= 9_800)
-                assertNotNull(alarm.notification.fullScreenIntent)
+                val local = AppLanguage.load(context).localize(context)
+                assertEquals(local.getString(R.string.alarm_test),
+                    alarm.notification.extras.getCharSequence(Notification.EXTRA_TITLE).toString())
+                previewToken = checkNotNull(alarm.token)
+                val glass = Build.VERSION.SDK_INT >= 26 &&
+                    alarm.notification.channelId == ReminderNotifications.GLASS_CHANNEL
+                assertNull(alarm.notification.contentIntent)
+                if (glass) assertNull(alarm.notification.fullScreenIntent)
+                else assertNotNull(alarm.notification.fullScreenIntent)
                 assertTrue(alarm.notification.extras.getBoolean(android.app.Notification.EXTRA_CHRONOMETER_COUNT_DOWN))
                 if (Build.VERSION.SDK_INT >= 37) {
                     val style = Notification.Builder.recoverBuilder(context, alarm.notification).style
                     assertTrue((style as? Notification.MetricStyle)?.criticalMetric?.value is Notification.Metric.TimeDifference)
                 }
-                if (Build.VERSION.SDK_INT >= 36) {
+                if (!glass && Build.VERSION.SDK_INT >= 36) {
                     assertTrue(alarm.notification.hasPromotableCharacteristics())
                     instrumentation.sendStatus(0, android.os.Bundle().apply {
                         putString("alarm.live", "allowed=${manager.canPostPromotedNotifications()}, promoted=${alarm.notification.flags and android.app.Notification.FLAG_PROMOTED_ONGOING != 0}")
                     })
                 }
                 val stop = alarm.notification.actions.single()
-                val local = AppLanguage.load(context).localize(context)
                 assertEquals(local.getString(R.string.alarm_stop), stop.title)
                 assertTrue(alarm.notification.flags and android.app.Notification.FLAG_FOREGROUND_SERVICE != 0)
                 if (Build.VERSION.SDK_INT >= 26) assertEquals(60_000L, alarm.notification.timeoutAfter)
                 delay(55_000)
-                assertNotNull(alarm.token)
                 assertEquals(alarm.token, manager[id]?.token)
                 withTimeout(9_000) { while (manager[id]?.token == alarm.token) delay(100) }
                 val duration = SystemClock.elapsedRealtime() - arrived
@@ -104,8 +111,10 @@ class PrayerAlarmTest {
                 })
                 assertTrue("Unexpected ringing duration: $duration", duration in 59_000..63_000)
             } finally {
-                instrumentation.runOnMainSync { PrayerAlarmService.cancelPreview() }
-                manager[id]?.notification?.actions?.firstOrNull()?.actionIntent?.send()
+                instrumentation.runOnMainSync {
+                    if (PrayerAlarmService.deadline.value == due) PrayerAlarmService.cancelPreview()
+                    previewToken?.let { PrayerAlarmService.stopIfCurrent(it) }
+                }
             }
         }
     }

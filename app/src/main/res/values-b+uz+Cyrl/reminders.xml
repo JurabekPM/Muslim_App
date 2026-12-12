@@ -28,4 +28,8 @@
     <string name="alarm_test_short">Синов</string>
     <string name="alarm_swipe_hint">Босинг ёки юқорига суринг</string>
     <string name="alarm_release">Қўйиб юборинг</string>
+    <string name="alarm_card_title">%1$s вақти</string>
+    <string name="alarm_overlay_settings">Бошқа иловалар устида кўрсатиш</string>
+    <string name="alarm_overlay_hint">Карта фақат сигнал чалаётганда бошқа иловалар устида кўринади. Рухсатсиз оддий билдиришнома келади.</string>
+    <string name="alarm_overlay_allowed">Рухсат берилган. Карта фақат сигнал чалаётганда бошқа иловалар устида кўринади.</string>
 </resources>

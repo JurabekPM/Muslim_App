@@ -28,4 +28,8 @@
     <string name="alarm_test_short">Сынақ</string>
     <string name="alarm_swipe_hint">Басыңыз немесе жоғары сырғытыңыз</string>
     <string name="alarm_release">Жіберіңіз</string>
+    <string name="alarm_card_title">%1$s уақыты</string>
+    <string name="alarm_overlay_settings">Басқа қолданбалардың үстінен көрсету</string>
+    <string name="alarm_overlay_hint">Карточка басқа қолданбалардың үстінде тек сигнал соғылғанда көрінеді. Рұқсат берілмесе, әдеттегі хабарландыру келеді.</string>
+    <string name="alarm_overlay_allowed">Рұқсат берілді. Карточка басқа қолданбалардың үстінде тек сигнал соғылғанда көрінеді.</string>
 </resources>

@@ -28,4 +28,8 @@
     <string name="alarm_test_short">Sinov</string>
     <string name="alarm_swipe_hint">Bosing yoki yuqoriga suring</string>
     <string name="alarm_release">Qo‘yib yuboring</string>
+    <string name="alarm_card_title">%1$s vaqti</string>
+    <string name="alarm_overlay_settings">Boshqa ilovalar ustida ko‘rsatish</string>
+    <string name="alarm_overlay_hint">Karta faqat signal chalayotganda boshqa ilovalar ustida ko‘rinadi. Ruxsatsiz oddiy bildirishnoma keladi.</string>
+    <string name="alarm_overlay_allowed">Ruxsat berilgan. Karta faqat signal chalayotganda boshqa ilovalar ustida ko‘rinadi.</string>
 </resources>

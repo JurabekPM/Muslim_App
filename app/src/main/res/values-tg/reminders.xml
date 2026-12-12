@@ -28,4 +28,8 @@
     <string name="alarm_test_short">Санҷиш</string>
     <string name="alarm_swipe_hint">Пахш кунед ё ба боло лағжонед</string>
     <string name="alarm_release">Сар диҳед</string>
+    <string name="alarm_card_title">Вақти %1$s</string>
+    <string name="alarm_overlay_settings">Намоиш болои барномаҳои дигар</string>
+    <string name="alarm_overlay_hint">Корт танҳо ҳангоми садо додани ҳушдор болои барномаҳои дигар намоён мешавад. Бе иҷозат огоҳиномаи одӣ меояд.</string>
+    <string name="alarm_overlay_allowed">Иҷозат дода шуд. Корт танҳо ҳангоми садо додани ҳушдор болои барномаҳои дигар намоён мешавад.</string>
 </resources>

@@ -28,4 +28,8 @@
     <string name="alarm_test_short">Тест</string>
     <string name="alarm_swipe_hint">Нажмите или смахните вверх</string>
     <string name="alarm_release">Отпустите для остановки</string>
+    <string name="alarm_card_title">Намаз «%1$s»</string>
+    <string name="alarm_overlay_settings">Поверх других приложений</string>
+    <string name="alarm_overlay_hint">Карточка видна поверх других приложений только во время сигнала. Без разрешения придёт обычное уведомление.</string>
+    <string name="alarm_overlay_allowed">Разрешено. Карточка видна поверх других приложений только во время сигнала.</string>
 </resources>

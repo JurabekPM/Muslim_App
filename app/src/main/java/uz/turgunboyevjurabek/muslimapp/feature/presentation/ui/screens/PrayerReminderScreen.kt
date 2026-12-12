@@ -72,6 +72,7 @@ internal fun PrayerReminderScreen(reminders: PrayerReminders, onBack: () -> Unit
     }
     var fullScreenAllowed by remember { mutableStateOf(true) }
     var liveUpdatesAllowed by remember { mutableStateOf(true) }
+    var overlayAllowed by remember { mutableStateOf(false) }
     var previewRequest by rememberSaveable { mutableStateOf(false) }
     var previewAttempted by rememberSaveable { mutableStateOf(false) }
     val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
@@ -92,14 +93,22 @@ internal fun PrayerReminderScreen(reminders: PrayerReminders, onBack: () -> Unit
             context.getSystemService(NotificationManager::class.java).canUseFullScreenIntent()
         liveUpdatesAllowed = Build.VERSION.SDK_INT < 36 ||
             context.getSystemService(NotificationManager::class.java).canPostPromotedNotifications()
+        overlayAllowed = Build.VERSION.SDK_INT >= 26 && Settings.canDrawOverlays(context)
         onPauseOrDispose { }
     }
+    fun trySettings(intent: Intent): Boolean = try {
+        context.startActivity(intent)
+        true
+    } catch (_: android.content.ActivityNotFoundException) {
+        false
+    } catch (_: SecurityException) {
+        false
+    }
     fun openSettings(intent: Intent) {
-        try {
-            context.startActivity(intent)
-        } catch (_: android.content.ActivityNotFoundException) {
-            context.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, "package:${context.packageName}".toUri()))
-        }
+        if (trySettings(intent)) return
+        if (intent.action == Settings.ACTION_MANAGE_OVERLAY_PERMISSION &&
+            trySettings(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION))) return
+        trySettings(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, "package:${context.packageName}".toUri()))
     }
     val shape = RoundedCornerShape(20.dp)
     val phase = rememberSunsetProgressPhase(7600)
@@ -204,7 +213,15 @@ internal fun PrayerReminderScreen(reminders: PrayerReminders, onBack: () -> Unit
                             openSettings(Intent(Settings.ACTION_APP_NOTIFICATION_PROMOTION_SETTINGS)
                                 .putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName))
                         }) { Text(stringResource(R.string.alarm_live_settings)) }
-                        if (Build.VERSION.SDK_INT >= 36 && Build.MANUFACTURER.equals("samsung", ignoreCase = true)) {
+                        if (Build.VERSION.SDK_INT >= 26) {
+                            HorizontalDivider()
+                            Text(stringResource(if (overlayAllowed) R.string.alarm_overlay_allowed else R.string.alarm_overlay_hint),
+                                style = MaterialTheme.typography.bodyMedium)
+                            TextButton(onClick = {
+                                openSettings(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, "package:${context.packageName}".toUri()))
+                            }) { Text(stringResource(R.string.alarm_overlay_settings)) }
+                        }
+                        if (!overlayAllowed && Build.VERSION.SDK_INT >= 36 && Build.MANUFACTURER.equals("samsung", ignoreCase = true)) {
                             HorizontalDivider()
                             Text(stringResource(R.string.alarm_popup_hint), style = MaterialTheme.typography.bodyMedium)
                             TextButton(onClick = {
