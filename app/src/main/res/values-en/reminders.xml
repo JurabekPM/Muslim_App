@@ -1,0 +1,35 @@
+<resources>
+    <string name="reminder_signal">Alarm</string>
+    <string name="alarm_ringing">Alarm ringing</string>
+    <string name="reminder_title">Prayer reminders</string>
+    <string name="reminder_master">Reminders</string>
+    <string name="reminder_next">Next reminder</string>
+    <string name="reminder_off">Off</string>
+    <string name="reminder_select">Choose a prayer</string>
+    <string name="reminder_blocked">Notifications are blocked</string>
+    <string name="reminder_no_times">Waiting for the schedule</string>
+    <string name="reminder_sound">Gentle sound</string>
+    <string name="reminder_vibration">Vibration</string>
+    <string name="reminder_silent">Silent</string>
+    <string name="reminder_arrived">Time for %1$s</string>
+    <string name="reminder_settings">Open notification settings</string>
+    <string name="reminder_exact">Reminders may be late · Enable precise timing</string>
+    <string name="alarm_test">Test alarm</string>
+    <string name="alarm_test_hint">Lock your phone or switch to another app to try it.</string>
+    <string name="alarm_delay">Ring in 10 seconds</string>
+    <string name="alarm_stop">Stop</string>
+    <string name="alarm_full_screen">Allow full-screen alarms when locked</string>
+    <string name="alarm_cancel_countdown">%1$d s · Cancel</string>
+    <string name="alarm_permission_hint">Allow full-screen alarms to see the prayer alarm on your lock screen.</string>
+    <string name="alarm_live_settings">Show timer in status bar</string>
+    <string name="alarm_time_left">Time left</string>
+    <string name="alarm_popup_settings">Set up alarm pop-up</string>
+    <string name="alarm_popup_hint">To show alarm controls over other apps, open Notification pop-up style and choose Detailed.</string>
+    <string name="alarm_test_short">Test</string>
+    <string name="alarm_swipe_hint">Tap or swipe up</string>
+    <string name="alarm_release">Release to stop</string>
+    <string name="alarm_card_title">%1$s time</string>
+    <string name="alarm_overlay_settings">Display over other apps</string>
+    <string name="alarm_overlay_hint">The card appears over other apps only while the alarm rings. Without permission, you get a regular notification.</string>
+    <string name="alarm_overlay_allowed">Allowed. The card appears over other apps only while the alarm rings.</string>
+</resources>

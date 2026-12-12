@@ -1,0 +1,35 @@
+<resources>
+    <string name="reminder_signal">Ҳушдор</string>
+    <string name="alarm_ringing">Ҳушдор садо медиҳад</string>
+    <string name="reminder_title">Ёдрасиҳои намоз</string>
+    <string name="reminder_master">Ёдрасиҳо</string>
+    <string name="reminder_next">Ёдрасии навбатӣ</string>
+    <string name="reminder_off">Хомӯш</string>
+    <string name="reminder_select">Намозро интихоб кунед</string>
+    <string name="reminder_blocked">Огоҳиномаҳо хомӯшанд</string>
+    <string name="reminder_no_times">Интизори ҷадвал</string>
+    <string name="reminder_sound">Овози нарм</string>
+    <string name="reminder_vibration">Ларзиш</string>
+    <string name="reminder_silent">Бесадо</string>
+    <string name="reminder_arrived">Вақти намози %1$s расид</string>
+    <string name="reminder_settings">Кушодани танзимоти огоҳиномаҳо</string>
+    <string name="reminder_exact">Ёдрасӣ метавонад дер расад · Фаъол кардани вақти дақиқ</string>
+    <string name="alarm_test">Санҷиши огоҳӣ</string>
+    <string name="alarm_test_hint">Барои санҷиш телефонро қулф кунед ё барномаи дигарро кушоед.</string>
+    <string name="alarm_delay">Пас аз 10 сония</string>
+    <string name="alarm_stop">Қатъ кардан</string>
+    <string name="alarm_full_screen">Намоиши пурра дар экрани қулфшуда</string>
+    <string name="alarm_cancel_countdown">%1$d с · Бекор кардан</string>
+    <string name="alarm_permission_hint">Барои дидани огоҳии намоз дар экрани қулфшуда иҷозати намоиши пурраро диҳед.</string>
+    <string name="alarm_live_settings">Намоиши вақтсанҷ дар сатри ҳолат</string>
+    <string name="alarm_time_left">Боқимонда</string>
+    <string name="alarm_popup_settings">Танзими равзанаи ҳушдор</string>
+    <string name="alarm_popup_hint">Барои дидани тугмаҳои ҳушдор болои дигар барномаҳо дар танзимоти огоҳинома намуди муфассали равзанаи пайдошавандаро интихоб кунед.</string>
+    <string name="alarm_test_short">Санҷиш</string>
+    <string name="alarm_swipe_hint">Пахш кунед ё ба боло лағжонед</string>
+    <string name="alarm_release">Сар диҳед</string>
+    <string name="alarm_card_title">Вақти %1$s</string>
+    <string name="alarm_overlay_settings">Намоиш болои барномаҳои дигар</string>
+    <string name="alarm_overlay_hint">Корт танҳо ҳангоми садо додани ҳушдор болои барномаҳои дигар намоён мешавад. Бе иҷозат огоҳиномаи одӣ меояд.</string>
+    <string name="alarm_overlay_allowed">Иҷозат дода шуд. Корт танҳо ҳангоми садо додани ҳушдор болои барномаҳои дигар намоён мешавад.</string>
+</resources>

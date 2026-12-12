@@ -14,7 +14,7 @@ import uz.turgunboyevjurabek.muslimapp.feature.presentation.navigation.AppRoute
 import java.time.ZoneId
 import javax.inject.Inject
 
-internal val prayerZone: ZoneId = ZoneId.of("Asia/Tashkent")
+internal val prayerZone: ZoneId = uz.turgunboyevjurabek.muslimapp.feature.domain.model.scheduleZone
 
 @HiltViewModel
 class PrayerScheduleViewModel @Inject constructor(

@@ -1,0 +1,35 @@
+<resources>
+    <string name="reminder_signal">Коңгуроо</string>
+    <string name="alarm_ringing">Коңгуроо чалынууда</string>
+    <string name="reminder_title">Намаз эскертмелери</string>
+    <string name="reminder_master">Эскертмелер</string>
+    <string name="reminder_next">Кийинки эскертме</string>
+    <string name="reminder_off">Өчүк</string>
+    <string name="reminder_select">Намазды тандаңыз</string>
+    <string name="reminder_blocked">Билдирмелер өчүрүлгөн</string>
+    <string name="reminder_no_times">Жадыбал күтүлүүдө</string>
+    <string name="reminder_sound">Жумшак үн</string>
+    <string name="reminder_vibration">Титирөө</string>
+    <string name="reminder_silent">Үнсүз</string>
+    <string name="reminder_arrived">%1$s намазынын убактысы кирди</string>
+    <string name="reminder_settings">Билдирме жөндөөлөрүн ачуу</string>
+    <string name="reminder_exact">Эскертме кечигиши мүмкүн · Так убакытты иштетүү</string>
+    <string name="alarm_test">Сыноо сигналы</string>
+    <string name="alarm_test_hint">Текшерүү үчүн телефонду кулпулаңыз же башка колдонмого өтүңүз.</string>
+    <string name="alarm_delay">10 секунддан кийин</string>
+    <string name="alarm_stop">Токтотуу</string>
+    <string name="alarm_full_screen">Кулпуланган экранда толук көрсөтүү</string>
+    <string name="alarm_cancel_countdown">%1$d с · Жокко чыгаруу</string>
+    <string name="alarm_permission_hint">Намаз эскертүүсү кулпу экранында ачылышы үчүн толук экранга уруксат бериңиз.</string>
+    <string name="alarm_live_settings">Абал тилкесинде таймерди көрсөтүү</string>
+    <string name="alarm_time_left">Калды</string>
+    <string name="alarm_popup_settings">Сигнал терезесин жөндөө</string>
+    <string name="alarm_popup_hint">Сигнал баскычтары башка колдонмолордун үстүндө көрүнүшү үчүн калкыма билдирүүнүн кеңири түрүн тандаңыз.</string>
+    <string name="alarm_test_short">Сыноо</string>
+    <string name="alarm_swipe_hint">Басыңыз же өйдө сүрүңүз</string>
+    <string name="alarm_release">Коё бериңиз</string>
+    <string name="alarm_card_title">%1$s убактысы</string>
+    <string name="alarm_overlay_settings">Башка колдонмолордун үстүнөн көрсөтүү</string>
+    <string name="alarm_overlay_hint">Карточка башка колдонмолордун үстүндө сигнал жаңырганда гана көрүнөт. Уруксат берилбесе, кадимки билдирме келет.</string>
+    <string name="alarm_overlay_allowed">Уруксат берилди. Карточка башка колдонмолордун үстүндө сигнал жаңырганда гана көрүнөт.</string>
+</resources>

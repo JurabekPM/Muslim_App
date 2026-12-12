@@ -84,6 +84,8 @@ internal fun MenuScreen(
     onLanguageChange: (AppLanguage) -> Unit,
     topPadding: Dp,
     bottomPadding: Dp,
+    reminderSummary: String? = null,
+    onReminders: () -> Unit = {},
 ) {
     var showLanguage by rememberSaveable { mutableStateOf(false) }
     var showAbout by rememberSaveable { mutableStateOf(false) }
@@ -137,6 +139,9 @@ internal fun MenuScreen(
                 title = stringResource(R.string.language), value = language.label, grouped = tablet,
                 onClick = { showLanguage = true },
             )
+            if (tablet) HorizontalDivider(Modifier.padding(horizontal = 14.dp))
+            MenuRow(title = stringResource(R.string.reminder_title), value = reminderSummary,
+                drawable = R.drawable.ic_reminder_bell, grouped = tablet, onClick = onReminders)
             if (tablet) HorizontalDivider(Modifier.padding(horizontal = 14.dp))
             MenuRow(
                 title = stringResource(R.string.privacy_policy), icon = Icons.Default.Lock, grouped = tablet,
@@ -281,7 +286,8 @@ private fun MosquePhotoLicensesDialog(modifier: Modifier, properties: DialogProp
 
 @Composable
 private fun MenuRow(
-    title: String, value: String? = null, icon: ImageVector? = null, grouped: Boolean, onClick: () -> Unit,
+    title: String, value: String? = null, icon: ImageVector? = null, grouped: Boolean,
+    drawable: Int = R.drawable.ic_menu_language, onClick: () -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
     val interaction = remember { MutableInteractionSource() }
@@ -298,7 +304,7 @@ private fun MenuRow(
             horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             if (icon == null) {
-                Icon(painterResource(R.drawable.ic_menu_language), null, Modifier.size(20.dp), tint = colors.tertiary)
+                Icon(painterResource(drawable), null, Modifier.size(20.dp), tint = colors.tertiary)
             } else {
                 Icon(icon, null, Modifier.size(20.dp), tint = colors.tertiary)
             }

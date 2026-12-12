@@ -2,4 +2,9 @@
 <resources>
 
     <style name="Theme.MuslimApp" parent="android:Theme.Material.Light.NoActionBar" />
+    <style name="Theme.MuslimApp.PrayerAlarm" parent="Theme.MuslimApp">
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:windowDisablePreview">true</item>
+    </style>
 </resources>

@@ -1,0 +1,35 @@
+<resources>
+    <string name="reminder_signal">Сигнал</string>
+    <string name="alarm_ringing">Сигнал янграмоқда</string>
+    <string name="reminder_title">Намоз эслатмалари</string>
+    <string name="reminder_master">Эслатмалар</string>
+    <string name="reminder_next">Кейинги эслатма</string>
+    <string name="reminder_off">Ўчиқ</string>
+    <string name="reminder_select">Эслатма учун намоз танланг</string>
+    <string name="reminder_blocked">Билдиришномалар ёпиқ</string>
+    <string name="reminder_no_times">Жадвал кутилмоқда</string>
+    <string name="reminder_sound">Майин овоз</string>
+    <string name="reminder_vibration">Тебраниш</string>
+    <string name="reminder_silent">Овозсиз</string>
+    <string name="reminder_arrived">%1$s вақти кирди</string>
+    <string name="reminder_settings">Билдиришнома созламаларини очиш</string>
+    <string name="reminder_exact">Эслатма кечикиши мумкин · Аниқ вақтни ёқиш</string>
+    <string name="alarm_test">Синов сигнали</string>
+    <string name="alarm_test_hint">Телефонни қулфлаб ёки бошқа иловага ўтиб синаб кўринг.</string>
+    <string name="alarm_delay">10 сониядан кейин</string>
+    <string name="alarm_stop">Тўхтатиш</string>
+    <string name="alarm_full_screen">Қулф экранида тўлиқ кўрсатиш</string>
+    <string name="alarm_cancel_countdown">%1$d с · Бекор қилиш</string>
+    <string name="alarm_permission_hint">Қулф экранида сигнал ойнаси очилиши учун тўлиқ экран рухсатини ёқинг.</string>
+    <string name="alarm_live_settings">Статус сатрида таймерни кўрсатиш</string>
+    <string name="alarm_time_left">Қолди</string>
+    <string name="alarm_popup_settings">Сигнал картасини созлаш</string>
+    <string name="alarm_popup_hint">Сигнал тугмалари экранда кўриниши учун билдиришноманинг қалқиб чиқиш услубидан батафсил ойнани танланг.</string>
+    <string name="alarm_test_short">Синов</string>
+    <string name="alarm_swipe_hint">Босинг ёки юқорига суринг</string>
+    <string name="alarm_release">Қўйиб юборинг</string>
+    <string name="alarm_card_title">%1$s вақти</string>
+    <string name="alarm_overlay_settings">Бошқа иловалар устида кўрсатиш</string>
+    <string name="alarm_overlay_hint">Карта фақат сигнал чалаётганда бошқа иловалар устида кўринади. Рухсатсиз оддий билдиришнома келади.</string>
+    <string name="alarm_overlay_allowed">Рухсат берилган. Карта фақат сигнал чалаётганда бошқа иловалар устида кўринади.</string>
+</resources>

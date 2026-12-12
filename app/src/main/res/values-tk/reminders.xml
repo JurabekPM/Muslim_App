@@ -1,0 +1,35 @@
+<resources>
+    <string name="reminder_signal">Duýduryş</string>
+    <string name="alarm_ringing">Duýduryş ýaňlanýar</string>
+    <string name="reminder_title">Namaz ýatlatmalary</string>
+    <string name="reminder_master">Ýatlatmalar</string>
+    <string name="reminder_next">Indiki ýatlatma</string>
+    <string name="reminder_off">Öçürilen</string>
+    <string name="reminder_select">Namazy saýlaň</string>
+    <string name="reminder_blocked">Bildirişler öçürilen</string>
+    <string name="reminder_no_times">Jadwala garaşylýar</string>
+    <string name="reminder_sound">Ýumşak ses</string>
+    <string name="reminder_vibration">Titreme</string>
+    <string name="reminder_silent">Sessiz</string>
+    <string name="reminder_arrived">%1$s namazynyň wagty girdi</string>
+    <string name="reminder_settings">Bildiriş sazlamalaryny aç</string>
+    <string name="reminder_exact">Ýatlatma gijä galyp biler · Takyk wagty aç</string>
+    <string name="alarm_test">Synag duýduryşy</string>
+    <string name="alarm_test_hint">Barlamak üçin telefony gulplaň ýa-da başga programma geçiň.</string>
+    <string name="alarm_delay">10 sekuntdan soň</string>
+    <string name="alarm_stop">Duruzmak</string>
+    <string name="alarm_full_screen">Gulply ekranda doly görkezmek</string>
+    <string name="alarm_cancel_countdown">%1$d s · Ýatyrmak</string>
+    <string name="alarm_permission_hint">Gulp ekranynda namaz duýduryşyny görmek üçin doly ekrana rugsat beriň.</string>
+    <string name="alarm_live_settings">Ýagdaý setirinde taýmeri görkez</string>
+    <string name="alarm_time_left">Galdy</string>
+    <string name="alarm_popup_settings">Duýduryş penjiresini sazla</string>
+    <string name="alarm_popup_hint">Duýduryş düwmelerini beýleki programmalaryň üstünde görmek üçin bildiriş sazlamalarynda giňişleýin açylýan penjiräni saýlaň.</string>
+    <string name="alarm_test_short">Synag</string>
+    <string name="alarm_swipe_hint">Basyň ýa-da ýokary süýşüriň</string>
+    <string name="alarm_release">Goýberiň</string>
+    <string name="alarm_card_title">%1$s wagty</string>
+    <string name="alarm_overlay_settings">Beýleki programmalaryň üstünde görkez</string>
+    <string name="alarm_overlay_hint">Kart diňe duýduryş çalynýan wagty beýleki programmalaryň üstünde görünýär. Rugsat berilmese, adaty bildiriş gelýär.</string>
+    <string name="alarm_overlay_allowed">Rugsat berildi. Kart diňe duýduryş çalynýan wagty beýleki programmalaryň üstünde görünýär.</string>
+</resources>

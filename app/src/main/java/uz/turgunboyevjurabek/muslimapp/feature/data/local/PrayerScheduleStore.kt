@@ -27,6 +27,7 @@ class PrayerScheduleStore internal constructor(private val store: DataStore<Pref
     @Inject constructor(@ApplicationContext context: Context) : this(context.prayerScheduleStore)
     private val gson = Gson()
     private val listType = object : TypeToken<List<StoredSchedule>>() {}.type
+    internal val changes = kotlinx.coroutines.flow.MutableStateFlow(0L)
 
     internal suspend fun <T : Any> read(
         bucket: String,
@@ -58,6 +59,7 @@ class PrayerScheduleStore internal constructor(private val store: DataStore<Pref
                 val history = decode(preferences[key]).filterNot { it.period == entry.period }
                 preferences[key] = gson.toJson(listOf(entry) + history.take(5), listType)
             }
+            changes.value = System.nanoTime()
         }
     }
 

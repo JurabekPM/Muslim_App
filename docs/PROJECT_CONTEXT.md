@@ -1,6 +1,54 @@
 # Muslim App davom ettirish qaydi
 
-Oxirgi yangilanish 2026-12-07. Ushbu qayd foydalanuvchining suhbatdagi qarorlari va tekshirilgan kod holati asosida tuzildi. Keyingi ish tugagach qaydni yangilash uchun ildizdagi `AGENTS.md` ko‘rsatmalarini o‘qing.
+Oxirgi yangilanish 2026-12-12. Ushbu qayd foydalanuvchining suhbatdagi qarorlari va tekshirilgan kod holati asosida tuzildi. Keyingi ish tugagach qaydni yangilash uchun ildizdagi `AGENTS.md` ko‘rsatmalarini o‘qing.
+
+## Namoz signali uchun yangi qaror
+
+2026-12-12. Telefon ochiq bo‘lsa, bosh ekranda ham, boshqa ilovada ham ayni ixcham karta darhol tepada chiqishi kerak. [PR #52](https://github.com/JurabekPM/Muslim_App/pull/52) dagi avval bildirishnoma, keyin uni bosib shisha oynani ochish tartibi bekor qilindi. Karta tanasi boshqa oyna ochmaydi. Yagona amal «To‘xtatish». Ekran o‘chiq yoki telefon qulflangan bo‘lsa, to‘liq ekran kerak.
+
+[Dizayn va video](designs/prayer-alarm-unified/README.md) · [Qulf ekranida yuqoriga surish](designs/prayer-alarm-unified/surish.webp). Foydalanuvchi qulf ekranida bosish va yuqoriga surishning ikkalasini ham tanladi. Qisqa yoki bekor qilingan surishda tugma joyiga qaytadi, signal davom etadi. Ochiq telefonda bir bosish saqlanadi. Telegram uslubidagi karta, qo‘ng‘iroq va tugma atrofidagi soyali yog‘du kuchaytirildi. Liquid Glass effekti shisha qirrasidagi aks va yorug‘lik orqali berildi.
+
+Brauzer prototipida bosish, yuqoriga surish, tugmaning qaytishi, ikki fonda karta joylashuvi va holatlar o‘rtasida davom etadigan 60 soniyalik sanoq tekshirildi.
+
+[Dastlabki yozuvlar](designs/prayer-alarm-unified/typography/taqqoslash.png) ichidan foydalanuvchiga C dagi sarlavhaning ikki yonidagi chiziqlar ma’qul bo‘ldi. 2026-12-12 kuni shu bezaklar bilan [uchta qalinroq, yumaloq shriftli variant](designs/prayer-alarm-unified/typography-bold/taqqoslash.png), [to‘liq ekranlar](designs/prayer-alarm-unified/typography-bold/ekranlar.webp) va [besh vaqt hamda sinov](designs/prayer-alarm-unified/typography-bold/nomlar.webp) tayyorlandi. Foydalanuvchi [yangi C variantini](designs/prayer-alarm-unified/typography-bold/c-namoz.webp) tanladi. 390 px kenglikda namoz nomi 68 px, soat 52 px, hudud 18 px. Brauzerda uch variantning har birida beshta namoz nomi 320, 360 va 390 px kenglikda markazga sig‘ishi va satrlar ustma-ust tushmasligi tekshirildi.
+
+### Android’da tanlangan C varianti
+
+Qulf ekranida [besh namoz va sinovning qisqa nomlari](designs/prayer-alarm-unified/typography-bold/c-nomlar.webp) ishlatiladi. To‘liq jumla bildirishnomada qoladi. Nunito Bold, yumaloq raqamlar va shafaq foni oflayn ishlaydi. Keng yotiq oynada boshqaruv o‘ngga o‘tadi. «To‘xtatish»ni bosish yoki pastki boshqaruvdan yuqoriga surib qo‘yib yuborish mavjud signalni o‘chiradi. Qisqa, yonlama yoki bekor qilingan ishorada signal davom etishi kerak.
+
+2026-12-12. [PR #54](https://github.com/JurabekPM/Muslim_App/pull/54) Samsung SM-S916N (API 37) da ADB bilan tekshirildi. Pastki chetdan Home ishorasi bilan chiqilgach, qulf ekranida signal oynasi qaytmayotgan edi. Endi ekran uyg‘onganda telefon hali qulflangan, signal faol va oyna yashirin bo‘lsa, xizmat ayni signal bildirishnomasini yangilaydi. Samsung avval kartani, taxminan 5–6 soniyadan so‘ng to‘liq oynani ko‘rsatdi. Signal identifikatori va tugash vaqti o‘zgarmadi. Bosish va to‘liq yuqoriga surish signalni to‘xtatdi. Qisqa va yonlama surish signalni o‘chirmadi.
+
+`AlarmFaceTest` va `PrayerAlarmTest`dagi 7 ta test hamda alohida `PrayerAlarmLockTest` o‘tdi. Oxirgisini ekran o‘chiq va qulflangan paytda `-e lockedAlarm relock` bilan boshlang. Signal ko‘ringach Home ishorasi bilan chiqing, ekranni o‘chirib yoqing va oyna qaytgach «To‘xtatish»ni bosing. Yakuniy avtomatik sinovda 10 soniyalik kutishdan 103 ms keyin signal keldi va 60,040 soniyada tugadi. Ovoz, takroriy tebranish va xizmatning yopilishi ADB orqali tekshirildi. 58 ta unit test o‘tdi. Release lint 0 ta xato va 6 ta ogohlantirish qayd etdi. Emulyator ishlatilmadi.
+
+### Ochiq telefondagi ko‘k Liquid Glass karta
+
+2026-12-12. Foydalanuvchi [ko‘k karta](designs/prayer-alarm-unified/bosh-ekran.webp) uchun boshqa ilovalar ustida ko‘rsatishga ruxsat berdi. So‘ng kartani kengaytirishni va soyali yog‘du harakatini kuchaytirishni so‘radi. Telefonning ikki chetida 7 dp joy qoladi. Qo‘ng‘iroq va tugma tagidagi yorug‘lik siljiydi, aks qirra bo‘ylab yuradi. Sanoq, hudud, vaqt va yagona «To‘xtatish» tugmasi ko‘rinadi.
+
+Android 8+ da xizmat signal vaqtida `TYPE_APPLICATION_OVERLAY` oynasini yaratadi. Asosiy ilova, bosh ekran va boshqa ilovalarda shu bitta karta qoladi. Karta tanasi hech qanday oyna ochmaydi. Bildirishnomalar ro‘yxatidagi jim xabarda ham «To‘xtatish» bor. Android ruxsat bermasa tizim bildirishnomasi ishlaydi. Himoyalangan ilovalar kartani yashirishi mumkin. Qulfdagi C oynasi alohida to‘liq ekran ruxsatidan foydalanadi. Signal tugaganda yoki telefon qulflanganda karta olib tashlanadi. Ruxsat holati va Android sozlamalariga o‘tish «Menyu → Namoz eslatmalari → Sinov signali»da sakkiz tilda mavjud.
+
+Samsung SM-S916N (API 37) ga ADB bilan o‘rnatildi. Faqat asosiy Muslim App uchun `SYSTEM_ALERT_WINDOW` yoqildi. Dastlabki ochiq ekran sinovi bitta oynani va jim bildirishnomani tasdiqladi, lekin «To‘xtatish» bosilguncha telefon qulflanib, sinovning kutish vaqti tugadi. Karta kengaytirilgach 58 ta unit test, namoz nomlari hamda qulfda Home ishorasidan keyin oynaning qaytishi va tugma orqali signalni to‘xtatish sinovlari o‘tdi. Release lint 0 ta xato va 6 ta ogohlantirish qayd etdi. Emulyator ishlatilmadi.
+
+Qolgan tekshiruv uchun Samsung’ni qulfdan ochib, `PrayerAlarmGlassTest`ni `-e glassAlarm true` bilan ishga tushiring. 10 soniyadan keyin bosh ekranda karta enini va yog‘du harakatini tekshiring, karta matniga tegib, Kalkulyatorga o‘ting. Ustida ayni karta qolishi, «To‘xtatish» bosilgach yo‘qolishi kerak. Yangilangan variantda telefon qulflangani sababli bu tekshiruv yakunlanmadi.
+
+## PR #52 dagi avvalgi holat va tekshiruvlar
+
+2026-12-11. Foydalanuvchi shafaq va suyuq shisha dizaynini beshta holat uchun tasdiqladi. Eslatmalar o‘chiq va yoqilgan sahifalarida haqiqiy jadval, tanlangan hudud, mayin ovoz va tebranish boshqaruvlari ko‘rinadi. Sinov 10 soniyadan keyin boshlanadi. Signal «To‘xtatish» bosilganda yoki 60 soniya o‘tganda tugaydi. [Tasdiqlangan dizayn va harakat](https://github.com/JurabekPM/Muslim_App/pull/51) · [Signalning ishlashi](designs/prayer-alarm-flow.md)
+
+Qulf ekranida shafaq nurlari, qo‘ng‘iroq atrofidagi halqalar va shisha paneldagi ovoz chiziqlari harakatlanadi. Vaqt va boshqaruvlar joyida turadi. Ochiq telefonda Android qalquvchi kartani va jonli taymerni chizadi. Karta bosilganda ilovaning ixcham shisha oynasi ochiladi. Ikkala oynada ham taymer jiringlash boshlangan paytdan sanaladi.
+
+Samsung SM-S916N’da ADB orqali beshta holat ko‘rildi. Asosiy sozlama o‘chirib-yoqildi va avvalgi holatiga qaytarildi. Ikki kadrda shisha akslarining siljishi tekshirildi. Bosh ekrandan qalquvchi kartani bosganda 900 × 409 px ixcham oyna ochildi. Telefon qulflanganda signal to‘liq ekranda ochildi. Har ikkala oynadagi yagona «To‘xtatish» tugmasi jiringlashni yakunladi. 58 ta unit test o‘tdi. Release lint 0 ta xato va 6 ta ogohlantirish qayd etdi. [Samsung’dan olingan beshta holat](screenshots/shafaq-samsung.jpg)
+
+Samsung audio jurnali signalning budilnik ovoz kanalida boshlanganini ko‘rsatdi. Tebranishlar jiringlash boshlanganidan 33 soniya o‘tganda ham uch soniyalik oraliqda qayd etildi. Yakuniy APK’da 10 soniyalik sanashdan 140 ms keyin bildirishnoma chiqdi va taymer 59,935 soniyada o‘zi tugadi. Bu o‘lchov ovozsiz bajarildi. Bekor qilish, namoz signalining sinovdan ustunligi va qora mavzudagi sozlamalar ham qurilmada alohida tekshirildi. [Implementatsiya PR #52](https://github.com/JurabekPM/Muslim_App/pull/52)
+
+Signal boshqa ilova ustida ajralib turishi kerak. Foydalanuvchi ochiq telefonda ixcham kartani va yagona «To‘xtatish» tugmasini tanladi. Kartani bosish ham ixcham oynaga olib o‘tadi. Katta signal oynasi faqat ekran qulflangan yoki o‘chiq paytga mo‘ljallangan. Samsung Clock’dagi status satri taymeri ixtiyoriy. SM-S916N’da birlamchi qisqacha uslubda suratda faqat qo‘ng‘iroq belgisi ko‘rindi. Muslim App uchun «Batafsil qalquvchi oyna» tanlangach, bosh ekranda signal kartasi ko‘rindi. «Namoz eslatmalari → Signal kartasini sozlash» Samsung’dagi ilova bildirishnoma sozlamalarini ochadi.
+
+Vazifa turlicha talqin qilinsa, foydalanuvchi ish boshlanishidan avval xatti-harakatni aniq savol bilan kelishib olishni so‘radi.
+
+Android 17 da kartada qolgan vaqtni tizim sanaydi. Ochiq telefondagi haqiqiy kartada signal nomi, hudud, vaqt va yagona «To‘xtatish» tugmasi ko‘rindi. Kartani bosganda Samsung’da 900 × 373 piksel oyna ochildi va bosh ekran uning orqasida ko‘rinib turdi. Qulf faol bo‘lganda 1080 × 2340 piksel signal oynasi ochildi. Har ikkala oynadagi «To‘xtatish» faol signalni yopdi. Menyudagi havola Samsung’da aynan Muslim App bildirishnoma sozlamalarini ochishi tasdiqlandi. Qurilmada to‘rtta instrumentatsiya testi o‘tdi. Avtomatik sinovda signal 10 soniyalik kutishdan 68 ms keyin chalindi va 60,029 soniyada o‘zi tugadi. Yakuniy buildda 58 ta unit test o‘tdi, release lint 0 ta xato va 6 ta ogohlantirish qayd etdi. [Samsung’dagi signal kartasi](screenshots/prayer-alarm-popup.png)
+
+Samsung SM-S916N (One UI 9) asosiy nusxasida ADB orqali 10 soniyalik sinov ilovadan chiqilganda ham chalindi. SystemUI kutish va jiringlash bildirishnomalarini jonli deb qayd etdi. Jiringlash 60,024 soniyada tugadi. ADB ovoz 55-soniyada ham chalinganini va 57-soniyada navbatdagi tebranish berilganini qayd etdi. Sinovni kartadan bekor qilish, haqiqiy namozning sinovdan ustunligi, eski «To‘xtatish» amali keyingi signalga ta’sir qilmasligi va eslatma sozlamalari tekshirildi. 58 ta unit test o‘tdi. Release lint natijasi 0 ta xato va 7 ta ogohlantirish. Asosiy nusxaga to‘liq ekranli signallar ruxsati foydalanuvchining roziligi bilan yoqildi.
+
+Alohida sinov nusxasida saqlangan jadvaldan Asr rejalandi. Ekran o‘chiqligi hodisadan oldin o‘lchandi. Ikki tekshiruvda bildirishnoma belgilangan vaqtdan 71 va 78 ms keyin keldi. Android qulf ustida signal oynasini ochdi. Oxirgi tekshiruvda «To‘xtatish» tugmasi bosilgach signal yopildi. [PR #48](https://github.com/JurabekPM/Muslim_App/pull/48)
 
 ## Qanday davom ettirish kerak
 
@@ -462,6 +510,16 @@ Gradle va SDK keshi workspace tashqarisida. Sandbox muhiti sabab ularga kirish y
 Foydalanuvchi fizik Samsung SM_S916N’da tekshirishni afzal ko‘radi va oldin bunga ruxsat bergan. Wi-Fi ADB seriali o‘zgarishi mumkin. `adb devices -l` bilan tekshiring, boshqa ilovadagi ishiga xalal bermaslikka harakat qiling. Qulf yoki uzilgan qurilma bo‘lsa tekshirilmagan qismni aniq yozing.
 
 Oxirgi kod ishida build va unit testlar o‘tgan. Samsung’da `Koknad` so‘rovi rus tilida `город Коканд`, o‘zbek kirillda `Қўқон шаҳри` topgan. Sinovdan keyin telefon o‘zbek lotin tiliga qaytarilgan. Avvalgi sessiyada sakkiz til menyusi, yangi besh tilda Home va oylik kalendar, ingliz tilining restartdan keyin saqlanishi, ruscha namoz va Qibla tekshirilgan. Bu eski tekshiruvlar keyingi o‘zgarishlarni avtomatik tasdiqlamaydi.
+
+## Namoz eslatmalari
+
+2026-12-11. Foydalanuvchi uchinchi maketni tanladi. «Menyu → Namoz eslatmalari» bo‘limi «Ilova tili» ostida joylashgan. Birinchi ochishda eslatmalar o‘chiq. Yoqilgach, tanlangan hudud jadvali bo‘yicha besh namozning har biri, 1,4 soniyalik mayin ovoz va ikki qisqa tebranish alohida boshqariladi. «Sinab ko‘rish» tanlangan signalni namoyish etadi. [Tasdiqlangan dizayn](designs/prayer-reminders-menu-v3.png) · [Samsung’dan surat](screenshots/prayer-reminders.png) · [Ovoz namunasi](designs/prayer-reminder-tone.wav)
+
+Jadval telefonda saqlanadi. Hudud, sana yoki jadval o‘zgarganda ilova keyingi eslatmani qayta hisoblaydi. Aniq vaqt ruxsati o‘chiq bo‘lsa, taxminiy vaqt ishlatiladi va sozlamaga o‘tish tugmasi chiqadi. Telefon qayta yoqilganda ham reja tiklanadi.
+
+Samsung SM-S916N’da ADB orqali oq mavzuda menyudan kirish va signalni sinash, qora mavzuda namozlar va signal tugmalari tekshirildi. Alohida sinov nusxasida aniq vaqt ruxsati bilan Asr uchun hodisa rejalandi. Ekran o‘chiqligida Android bildirishnomani rejadan 72 ms keyin joyladi. Mayin ovoz URI’si va 70 hamda 90 ms davom etadigan ikki tebranish tasdiqlandi. Asosiy ilovadagi eslatma avvalgi o‘chiq holatiga qaytarildi. Telefonni qayta yoqish va «Bezovta qilmang» rejimi alohida qurilma sinovidan o‘tkazilmadi.
+
+Yakuniy debug APK Samsung’da foydalanuvchi ma’lumotlarini saqlagan holda yangilandi. 58 ta unit test o‘tdi. Release lint hisobotida 0 ta xato va 7 ta ogohlantirish bor.
 
 ## Qaydni yangilash
 
