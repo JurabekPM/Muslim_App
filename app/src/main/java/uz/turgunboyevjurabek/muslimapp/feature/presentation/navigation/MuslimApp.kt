@@ -39,6 +39,7 @@ import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.screens.Dayof7Scr
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.screens.MainScreen
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.screens.TasbexScreen
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.screens.MenuScreen
+import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.screens.AlarmStyleScreen
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.screens.PrayerReminderScreen
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.screens.reminderSubtitle
 import uz.turgunboyevjurabek.muslimapp.feature.data.reminder.PrayerReminders
@@ -96,7 +97,7 @@ internal fun MuslimApp(
             val entry by navController.currentBackStackEntryAsState()
             var manualRegionChanged by remember { mutableStateOf(false) }
             val hasOwnBars = when (entry?.destination?.route) {
-                AppRoute.REGIONS, AppRoute.MOSQUES, AppRoute.REMINDERS -> true
+                AppRoute.REGIONS, AppRoute.MOSQUES, AppRoute.REMINDERS, AppRoute.ALARM_STYLE -> true
                 else -> false
             }
 
@@ -212,7 +213,14 @@ internal fun MuslimApp(
                         }
                         composable(AppRoute.REMINDERS) {
                             CenteredContent(schedulePageWidth()) {
-                                PrayerReminderScreen(reminders) { navController.popBackStack() }
+                                PrayerReminderScreen(reminders, onOpenStyle = {
+                                    navController.navigate(AppRoute.ALARM_STYLE) { launchSingleTop = true }
+                                }) { navController.popBackStack() }
+                            }
+                        }
+                        composable(AppRoute.ALARM_STYLE) {
+                            CenteredContent(schedulePageWidth()) {
+                                AlarmStyleScreen(reminders) { navController.popBackStack() }
                             }
                         }
                         composable(AppRoute.MENU) {

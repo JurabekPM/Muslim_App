@@ -34,6 +34,16 @@
     <string name="alarm_overlay_allowed">Ruxsat berilgan. Karta faqat signal chalayotganda boshqa ilovalar ustida ko‘rinadi.</string>
     <string name="alarm_lock_style">Qulf ekrani uslubi</string>
     <string name="alarm_style_classic">Klassik</string>
-    <string name="alarm_style_shom">Shom</string>
+    <string name="alarm_style_shom">To‘lqinli</string>
+    <string name="alarm_palette_title">Rang</string>
+    <string name="alarm_color_sunset">Shafaq</string>
+    <string name="alarm_color_jade">Zumrad</string>
+    <string name="alarm_color_amber">Asal</string>
+    <string name="alarm_color_lilac">Binafsha</string>
+    <string name="alarm_preview_label">Jonli ko‘rinish</string>
+    <string name="alarm_style_save">Saqlash</string>
+    <string name="alarm_preview_replay">Qayta ko‘rish</string>
+    <string name="alarm_preview_hint">Ovoz va tebranishsiz sinab ko‘ring</string>
+    <string name="alarm_style_summary">%1$s · %2$s</string>
     <string name="shom_stop">Signalni to‘xtatish</string>
 </resources>

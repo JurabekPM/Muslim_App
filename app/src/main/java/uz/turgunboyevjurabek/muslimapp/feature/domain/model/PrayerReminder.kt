@@ -19,12 +19,24 @@ internal enum class ReminderPrayer(val key: String, val time: (PrayerTimes) -> S
     Isha("xufton", PrayerTimes::xufton),
 }
 
+internal enum class WaveColor(val key: String) {
+    Sunset("sunset"),
+    Jade("jade"),
+    Amber("amber"),
+    Lilac("lilac");
+
+    companion object {
+        fun fromKey(key: String?): WaveColor = entries.firstOrNull { it.key == key } ?: Sunset
+    }
+}
+
 internal data class ReminderSettings(
     val enabled: Boolean = false,
     val prayers: Set<String> = ReminderPrayer.entries.map { it.key }.toSet(),
     val sound: Boolean = true,
     val vibration: Boolean = true,
     val useShom: Boolean = false,
+    val waveColor: WaveColor = WaveColor.Sunset,
 )
 
 internal data class ReminderEvent(val prayer: ReminderPrayer, val at: Instant) {

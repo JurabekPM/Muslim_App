@@ -46,6 +46,21 @@ class PrayerAlarmTest {
         assertEquals(local.getString(R.string.alarm_test), preview.getStringExtra(ReminderNotifications.EXTRA_TITLE))
     }
 
+    @Test fun prayerAndTestSignalsCarryTheSelectedWaveColor() {
+        val notifications = ReminderNotifications(context)
+        val settings = ReminderSettings(sound = false, vibration = false, useShom = true)
+        assumeTrue(notifications.available(settings))
+        val region = Regions.resolve(null)
+        val prayer = ReminderEvent(ReminderPrayer.Fajr, Instant.now())
+        for (color in WaveColor.entries) {
+            for (event in listOf(prayer, null)) {
+                val signal = checkNotNull(notifications.prepare(settings.copy(waveColor = color), region, event))
+                assertTrue(signal.getBooleanExtra(ReminderNotifications.EXTRA_USE_SHOM, false))
+                assertEquals(color.key, signal.getStringExtra(ReminderNotifications.EXTRA_WAVE_COLOR))
+            }
+        }
+    }
+
     @Test fun cancelDuringCountdownLeavesNoAlarm() = runBlocking {
         assumeTrue(manager.areNotificationsEnabled() && manager[ReminderNotifications.RING_ID] == null)
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->

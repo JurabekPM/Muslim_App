@@ -6,6 +6,7 @@ Muslim App — O‘zbekiston hududlari uchun namoz vaqtlari, Qibla kompasi va ta
 
 - **Namoz vaqtlari.** Kunlik, 7 kunlik va oylik jadvallar. Asosiy ekranda joriy namoz vaqti ajralib turadi. Oylik kalendarda istalgan sanani tanlash mumkin.
 - **Namoz eslatmalari.** «Menyu → Namoz eslatmalari» bo‘limida namozlarni, mayin ovoz va tebranishni tanlang. Android 8 va undan yangi tizimlarda «Boshqa ilovalar ustida ko‘rsatish»ga ruxsat bersangiz, telefon ochiq paytda ko‘k karta tepada chiqadi. Ruxsatsiz tizim bildirishnomasi ishlaydi. Qulfdagi to‘liq ekran va aniq vaqt uchun alohida ruxsatlar shu bo‘limda.
+- **Qulf ekrani uslubi.** «Menyu → Namoz eslatmalari → Qulf ekrani uslubi»ga kiring. Pastdan «Klassik» yoki «To‘lqinli»ni tanlang. To‘lqin uchun Shafaq, Zumrad, Asal va Binafsha ranglari bor. Tepada ko‘rinadigan namunani ovozsiz sinab, «Saqlash»ni bosing. Orqaga qaytsangiz, avvalgi tanlov saqlanadi.
 - **Sinov signali.** «10 soniyadan keyin»ni tanlab, bosh ekranga chiqing yoki telefonni qulflang. «To‘xtatish»ni bosing yoki qulf ekranida tugmani yuqoriga suring. Signal 60 soniyada o‘zi tugaydi.
 - **Hudud tanlash.** 223 ta shahar, tuman va viloyat orasidan qidiring, filtrlang yoki telefon joylashuvi orqali mos hududni tanlang.
 - **Internetsiz ko‘rish.** Avval yuklangan jadvallar telefonda saqlanadi va ilova qayta ochilganda ham ko‘rinadi. Internet bo‘lganda jadvalni yuqoridan pastga tortib yangilang.

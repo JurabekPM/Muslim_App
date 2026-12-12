@@ -34,6 +34,16 @@
     <string name="alarm_overlay_allowed">Allowed. The card appears over other apps only while the alarm rings.</string>
     <string name="alarm_lock_style">Lock screen style</string>
     <string name="alarm_style_classic">Classic</string>
-    <string name="alarm_style_shom">Shom</string>
+    <string name="alarm_style_shom">Waves</string>
+    <string name="alarm_palette_title">Color</string>
+    <string name="alarm_color_sunset">Sunset</string>
+    <string name="alarm_color_jade">Emerald</string>
+    <string name="alarm_color_amber">Honey</string>
+    <string name="alarm_color_lilac">Violet</string>
+    <string name="alarm_preview_label">Live preview</string>
+    <string name="alarm_style_save">Save</string>
+    <string name="alarm_preview_replay">Replay</string>
+    <string name="alarm_preview_hint">Try it without sound or vibration</string>
+    <string name="alarm_style_summary">%1$s · %2$s</string>
     <string name="shom_stop">Stop alarm</string>
 </resources>

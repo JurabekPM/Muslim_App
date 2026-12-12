@@ -36,23 +36,27 @@ private val ClockFont = FontFamily(Font(R.font.alarm_digits, FontWeight(610)))
 private val NameGold = Color(0xFFFFE1B9)
 
 @Composable
-internal fun AlarmFace(title: String, time: String, region: String, deadline: Long, stop: () -> Unit) {
+internal fun AlarmFace(
+    title: String, time: String, region: String, deadline: Long,
+    finish: () -> Unit, stop: () -> Unit,
+) {
     val phase = rememberSunsetProgressPhase(6400)
     Box(Modifier.fillMaxSize()) {
         SunsetLandscape(Modifier.matchParentSize())
         BoxWithConstraints(Modifier.fillMaxSize().safeDrawingPadding(), contentAlignment = Alignment.Center) {
+            val screenHeight = maxHeight
             // Keep gestures away from system navigation and let the controls measure first.
             if (maxWidth > maxHeight && maxWidth >= 480.dp) {
                 val compact = maxHeight < 400.dp
                 Row(Modifier.widthIn(max = 1000.dp).fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     AlarmIdentity(title, time, region, phase, Modifier.weight(1f))
-                    AlarmDismissControls(deadline, phase, stop, Modifier.weight(1f), compact = compact)
+                    AlarmDismissControls(deadline, phase, stop, finish, screenHeight, Modifier.weight(1f), compact)
                 }
             } else {
                 val compact = maxHeight < 600.dp
                 Column(Modifier.widthIn(max = 480.dp).fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
                     AlarmIdentity(title, time, region, phase, Modifier.fillMaxWidth().weight(1f))
-                    AlarmDismissControls(deadline, phase, stop, compact = compact)
+                    AlarmDismissControls(deadline, phase, stop, finish, screenHeight, compact = compact)
                 }
             }
         }

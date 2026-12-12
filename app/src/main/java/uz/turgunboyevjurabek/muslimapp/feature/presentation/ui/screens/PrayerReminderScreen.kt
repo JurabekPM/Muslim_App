@@ -58,7 +58,7 @@ internal fun reminderSubtitle(s: ReminderSettings, status: ReminderStatus?): Str
 }
 
 @Composable
-internal fun PrayerReminderScreen(reminders: PrayerReminders, onBack: () -> Unit) {
+internal fun PrayerReminderScreen(reminders: PrayerReminders, onOpenStyle: () -> Unit, onBack: () -> Unit) {
     val s by reminders.settings.collectAsStateWithLifecycle()
     val status by reminders.status.collectAsStateWithLifecycle()
     val context = LocalContext.current
@@ -189,7 +189,7 @@ internal fun PrayerReminderScreen(reminders: PrayerReminders, onBack: () -> Unit
                         reminders.update(s.copy(vibration = it))
                     }
                 }
-                AlarmStylePicker(s.useShom, reminders::setShomLockScreen)
+                AlarmStyleRow(s.useShom, s.waveColor, onOpenStyle)
                 val testTint = MaterialTheme.colorScheme.surfaceContainerLow
                 ReminderGlass(phase, Modifier.fillMaxWidth(), veil = testTint.copy(alpha = .91f)) {
                     Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {

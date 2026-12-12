@@ -48,12 +48,13 @@ internal fun ShomAlarmFace(
     title: String, time: String, region: String, deadline: Long, active: Boolean,
     stop: () -> Unit, finish: () -> Unit,
     palette: ShomPalette = ShomPalette.Sunset, reduced: Boolean = motionDisabled(),
+    preview: Boolean = false,
 ) {
     val context = LocalContext.current
     val density = LocalDensity.current
     val locale = appLocale()
-    val top = WindowInsets.safeDrawing.getTop(density)
-    val bottom = WindowInsets.safeDrawing.getBottom(density)
+    val top = if (preview) 0 else WindowInsets.safeDrawing.getTop(density)
+    val bottom = if (preview) 0 else WindowInsets.safeDrawing.getBottom(density)
     val action = stringResource(R.string.shom_stop)
     val hint = stringResource(R.string.alarm_swipe_hint)
     val release = stringResource(R.string.alarm_release)
@@ -65,7 +66,7 @@ internal fun ShomAlarmFace(
     }
     val instruction = if (session.armed) release else hint
     SideEffect { if (!active) session.expire() }
-    BackHandler { session.confirm() }
+    BackHandler(enabled = !preview) { session.confirm() }
     Box(Modifier.fillMaxSize().clipToBounds()) {
         Image(painterResource(R.drawable.shom_sky), null, Modifier.matchParentSize(),
             contentScale = ContentScale.Crop, alignment = BiasAlignment(0f, .35f))
@@ -76,6 +77,7 @@ internal fun ShomAlarmFace(
                 update = {
                     it.safeTop = top
                     it.safeBottom = bottom
+                    it.touchDensity = density.density
                     // Back, accessibility and expiry can begin a fade between idle frames.
                     if (session.closing) it.postInvalidateOnAnimation() else it.invalidate()
                 })
@@ -101,6 +103,7 @@ private class ShomCanvas(
 ) : View(context) {
     var safeTop = 0
     var safeBottom = 0
+    var touchDensity = resources.displayMetrics.density
     private var completed = false
 
     init {
@@ -113,7 +116,7 @@ private class ShomCanvas(
     }
 
     override fun onTouchEvent(event: MotionEvent): Boolean {
-        val handled = session.touch(event, resources.displayMetrics.density, safeBottom) { performClick() }
+        val handled = session.touch(event, touchDensity, safeBottom) { performClick() }
         if (handled) invalidate()
         return handled
     }

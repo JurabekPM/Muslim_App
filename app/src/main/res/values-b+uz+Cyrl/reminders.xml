@@ -34,6 +34,16 @@
     <string name="alarm_overlay_allowed">Рухсат берилган. Карта фақат сигнал чалаётганда бошқа иловалар устида кўринади.</string>
     <string name="alarm_lock_style">Қулф экрани услуби</string>
     <string name="alarm_style_classic">Классик</string>
-    <string name="alarm_style_shom">Шом</string>
+    <string name="alarm_style_shom">Тўлқинли</string>
+    <string name="alarm_palette_title">Ранг</string>
+    <string name="alarm_color_sunset">Шафақ</string>
+    <string name="alarm_color_jade">Зумрад</string>
+    <string name="alarm_color_amber">Асал</string>
+    <string name="alarm_color_lilac">Бинафша</string>
+    <string name="alarm_preview_label">Жонли кўриниш</string>
+    <string name="alarm_style_save">Сақлаш</string>
+    <string name="alarm_preview_replay">Қайта кўриш</string>
+    <string name="alarm_preview_hint">Овоз ва тебранишсиз синаб кўринг</string>
+    <string name="alarm_style_summary">%1$s · %2$s</string>
     <string name="shom_stop">Сигнални тўхтатиш</string>
 </resources>
