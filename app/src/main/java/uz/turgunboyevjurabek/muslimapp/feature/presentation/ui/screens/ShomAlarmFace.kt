@@ -194,12 +194,12 @@ internal class ShomSession(val deadline: Long, private val stop: () -> Unit) {
             MotionEvent.ACTION_DOWN -> {
                 if (expired || event.y >= size.height - bottom ||
                     !gesture.begin(event.x, event.y, size.width.toFloat(), size.height.toFloat(), density,
-                        event.eventTime)) return false
+                        event.eventTime, currentDrag = drag)) return false
                 pointerId = event.getPointerId(0)
                 ripple(14f)
                 syncDrag()
             }
-            MotionEvent.ACTION_CANCEL -> cancelDrag()
+            MotionEvent.ACTION_CANCEL, MotionEvent.ACTION_POINTER_DOWN -> if (gesture.active) cancelDrag()
             MotionEvent.ACTION_UP, MotionEvent.ACTION_POINTER_UP, MotionEvent.ACTION_MOVE -> {
                 if (!gesture.active) return true
                 val index = event.findPointerIndex(pointerId)

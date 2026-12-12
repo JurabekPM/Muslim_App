@@ -3,9 +3,7 @@ package uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.screens
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.animate
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
-import androidx.compose.animation.core.spring
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -39,6 +37,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Constraints
@@ -51,11 +50,7 @@ import kotlinx.coroutines.launch
 import uz.turgunboyevjurabek.muslimapp.R
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.pressScale
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.rememberPressScale
-import kotlin.math.abs
 import kotlin.math.roundToInt
-
-private const val SwipeFraction = .225f
-private const val ConfirmationDistance = 70f
 
 @Composable
 internal fun AlarmDismissControls(
@@ -107,21 +102,32 @@ internal fun AlarmDismissControls(
             AlarmCountdown(deadline, color = Color.White, textStyle = MaterialTheme.typography.titleMedium)
         }
         SwipeArrows(phase, lift, compact, colors)
-        GlassStopButton(phase, lift, flight, screenHeight, compact, colors, armed.value) {
+        GlassStopButton(phase, lift, flight, screenHeight, compact, colors) {
             dismiss(swipe = false)
         }
-        Text(
-            stringResource(if (armed.value) R.string.alarm_release else R.string.alarm_swipe_hint),
+        // Both labels determine the height, even when only one wraps at a large font scale.
+        Box(
+            contentAlignment = Alignment.Center,
             modifier = Modifier.graphicsLayer {
                 alpha = (1f - smooth(flight.floatValue * 3f)) * (1f - smooth(-lift.floatValue * 6f))
-            }
-                .padding(top = if (compact) 6.dp else 10.dp, start = 8.dp, end = 8.dp),
-            style = MaterialTheme.typography.labelLarge,
-            color = Color(0xFFEFF6FF),
-            textAlign = TextAlign.Center,
-            fontWeight = if (armed.value) FontWeight.SemiBold else FontWeight.Medium,
-        )
+            }.padding(top = if (compact) 6.dp else 10.dp, start = 8.dp, end = 8.dp),
+        ) {
+            SwipeHint(release = false, visible = !armed.value)
+            SwipeHint(release = true, visible = armed.value)
+        }
     }
+}
+
+@Composable
+private fun SwipeHint(release: Boolean, visible: Boolean) {
+    Text(
+        stringResource(if (release) R.string.alarm_release else R.string.alarm_swipe_hint),
+        modifier = if (visible) Modifier else Modifier.clearAndSetSemantics { }.graphicsLayer { alpha = 0f },
+        style = MaterialTheme.typography.labelLarge,
+        color = Color(0xFFEFF6FF),
+        textAlign = TextAlign.Center,
+        fontWeight = if (release) FontWeight.SemiBold else FontWeight.Medium,
+    )
 }
 
 private fun smooth(value: Float): Float {
@@ -142,12 +148,10 @@ private fun Modifier.alarmSwipe(
         val units = 786f / screenHeight.toPx().coerceAtLeast(1f)
         awaitEachGesture {
             val down = awaitFirstDown(pass = PointerEventPass.Initial)
+            retract?.cancel()
+            val drag = ClassicAlarmDrag(size.width, viewConfiguration.touchSlop, lift.floatValue)
             motion.reset(down.position.y * units, down.uptimeMillis)
-            val threshold = (size.width * SwipeFraction).coerceAtLeast(1f)
-            var dragged = false
             var dismiss = false
-            var vertical = false
-            var origin = 0f
             while (true) {
                 val event = awaitPointerEvent(PointerEventPass.Initial)
                 val change = event.changes.singleOrNull()
@@ -156,46 +160,33 @@ private fun Modifier.alarmSwipe(
                     break
                 }
                 val delta = change.position - down.position
-                change.historical.forEach { motion.sample(it.position.y * units, it.uptimeMillis) }
-                motion.sample(change.position.y * units, change.uptimeMillis)
-                if (!dragged && delta.getDistance() > viewConfiguration.touchSlop) {
-                    dragged = true
-                    retract?.cancel()
-                    // Pick up a returning button at its current position.
-                    origin = lift.floatValue
+                change.historical.forEach {
+                    motion.sample(it.position.y * units, it.uptimeMillis)
+                    val sample = it.position - down.position
+                    drag.move(sample.x, sample.y, motion.flungDown)
                 }
-                if (dragged) {
+                motion.sample(change.position.y * units, change.uptimeMillis)
+                drag.move(delta.x, delta.y, motion.flungDown)
+                if (drag.dragging) {
                     change.consume()
-                    // A fast return can end exactly on the initial contact. Keep
-                    // the last axis inside touch slop so that momentum is not lost.
-                    if (delta.getDistance() > viewConfiguration.touchSlop) {
-                        vertical = abs(delta.y) > abs(delta.x)
-                    }
-                    val distance = if (vertical) -delta.y / threshold else 0f
-                    val resisted = when {
-                        distance < 0f -> distance / (1f - distance * ConfirmationDistance / 32f)
-                        distance > 1f -> 1f + (distance - 1f) / (1f + .15f * (distance - 1f))
-                        else -> distance
-                    }
-                    lift.floatValue = resisted + origin * (1f - smooth(abs(distance)))
-                    // The spring and a previous stroke cannot arm a new gesture.
-                    armed.value = distance >= 1f && !motion.flungDown
+                    lift.floatValue = drag.lift
+                    armed.value = drag.armed
                 }
                 if (!change.pressed) {
-                    dismiss = dragged && armed.value
+                    dismiss = drag.armed
                     break
                 }
             }
             if (dismiss) {
                 stop.value()
-            } else if (dragged) {
+            } else if (drag.dragging || lift.floatValue != 0f) {
                 armed.value = false
-                val position = lift.floatValue * ConfirmationDistance
-                val speed = if (vertical) -motion.velocity else 0f
+                val position = lift.floatValue * AlarmConfirmationDistance
+                val speed = if (drag.vertical) -motion.velocity else 0f
                 if (position == 0f && speed == 0f) return@awaitEachGesture
                 retract = launch {
                     animate(0f, 1.5f, animationSpec = tween(1500, easing = LinearEasing)) { seconds, _ ->
-                        lift.floatValue = AlarmDragMotion.returnDrag(position, speed, seconds) / ConfirmationDistance
+                        lift.floatValue = AlarmDragMotion.returnDrag(position, speed, seconds) / AlarmConfirmationDistance
                     }
                 }
             }
@@ -225,31 +216,28 @@ private fun SwipeArrows(phase: State<Float>, lift: State<Float>, compact: Boolea
 @Composable
 private fun GlassStopButton(
     phase: State<Float>, lift: State<Float>, flight: State<Float>,
-    screenHeight: Dp, compact: Boolean, colors: AlarmColors, armed: Boolean, stop: () -> Unit,
+    screenHeight: Dp, compact: Boolean, colors: AlarmColors, stop: () -> Unit,
 ) {
     val interaction = remember { MutableInteractionSource() }
-    // The glass lags behind the change of shape, then oscillates around the circle.
-    val shapeTarget = if (armed) 1f else 0f
-    val shapeProgress = animateFloatAsState(shapeTarget, spring(dampingRatio = .41f, stiffness = 720f),
-        label = "Stop button elasticity")
     val widthFraction = if (compact) .79f else .72f
     Box(Modifier.fillMaxWidth(widthFraction).heightIn(min = if (compact) 52.dp else 62.dp)
-        .pressScale(rememberPressScale(interaction))
         .clickable(interactionSource = interaction, indication = null, role = Role.Button, onClick = stop),
         contentAlignment = Alignment.Center) {
         Box(Modifier.fillMaxWidth().heightIn(min = if (compact) 52.dp else 62.dp).graphicsLayer {
             val down = (-lift.value).coerceIn(0f, .5f)
             val drag = if (lift.value < 0f) -size.height * down else
-                size.width / widthFraction * SwipeFraction * lift.value
+                size.width / widthFraction * ClassicSwipeFraction * lift.value
             val progress = flight.value
             translationY = -drag - (screenHeight.toPx() + size.height - drag) * progress
             val pulse = progress * (1f - progress)
-            val stretch = .13f * drift(.5f * shapeProgress.value) * (1f - progress) +
-                .019f * drift(phase.value * 6f) * lift.value.coerceIn(0f, 1f) - .36f * down + .44f * pulse
+            // Morph continuously with the finger. Crossing the release threshold starts no animation.
+            val pull = smooth(lift.value)
+            val stretch = .13f * drift(.5f * pull) * (1f - progress) +
+                .019f * drift(phase.value * 6f) * pull - .36f * down + .44f * pulse
             scaleY = 1f + stretch
             scaleX = 1f / scaleY
             alpha = 1f - smooth((progress - .72f) / .28f)
-        }, contentAlignment = Alignment.Center) {
+        }.pressScale(rememberPressScale(interaction)), contentAlignment = Alignment.Center) {
             Spacer(Modifier.matchParentSize()
                 .layout { measurable, constraints ->
                     // Resize the glass itself rather than stretching its border, text and reflections.

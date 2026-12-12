@@ -1,18 +1,66 @@
 package uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.screens
 
+import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.exp
+import kotlin.math.hypot
 import kotlin.math.sin
 
+internal const val AlarmConfirmationDistance = 70f
+internal const val ClassicSwipeFraction = .225f
+
+/** The visual offset can come from a rebound. Only travel in this stroke can confirm. */
+internal class ClassicAlarmDrag(width: Int, private val slop: Float, origin: Float) {
+    private val threshold = (width * ClassicSwipeFraction).coerceAtLeast(1f)
+    private val start = origin * AlarmConfirmationDistance
+    var dragging = false
+        private set
+    var vertical = false
+        private set
+    var lift = origin
+        private set
+    var armed = false
+        private set
+
+    fun move(dx: Float, dy: Float, flungDown: Boolean) {
+        // Decide once. On the way back even a small sideways drift can exceed the remaining lift.
+        if (!dragging) {
+            if (hypot(dx, dy) <= slop) return
+            dragging = true
+            vertical = abs(dy) > abs(dx)
+        }
+        if (!vertical) return
+        val distance = -dy / threshold
+        armed = distance >= 1f && !flungDown && abs(dy) > abs(dx)
+        val travel = if (distance <= 1f) distance else
+            1f + (distance - 1f) / (1f + .15f * (distance - 1f))
+        lift = AlarmDragMotion.follow(start, travel * AlarmConfirmationDistance) / AlarmConfirmationDistance
+    }
+}
+
 internal object AlarmDragMotion {
+    private const val DownLimit = 32f
+
+    // Catch a returning control where it is. Compress only travel below the resting line.
+    fun follow(origin: Float, travel: Float): Float {
+        if (travel >= 0f) {
+            val remaining = (1f - travel / AlarmConfirmationDistance).coerceAtLeast(0f)
+            return travel + if (origin < 0f) origin * remaining else origin
+        }
+        val position = maxOf(0f, origin) + travel
+        if (position >= 0f) return position
+        val below = minOf(0f, origin)
+        return below + (DownLimit + below).coerceAtLeast(0f) * position / (DownLimit - position)
+    }
+
     // Sample a damped spring at absolute elapsed time, preserving the direction of the throw.
     // A cancelled full-screen stretch should not rebound by hundreds of design units.
     fun returnDrag(position: Float, velocity: Float, since: Float): Float {
         if (since <= 0f) return position
         if (since >= 1.5f) return 0f
-        val elastic = position.coerceAtMost(70f)
+        val elastic = position.coerceAtMost(AlarmConfirmationDistance)
         val excess = position - elastic
-        val speed = velocity.coerceIn(-880f, 280f) * (1f + minOf(0f, elastic) / 32f)
+        val speed = velocity.coerceIn(-880f, 280f) * (1f + elastic / DownLimit).coerceIn(0f, 1f)
         val spring = exp(-5f * since) * (elastic * cos(17f * since) +
             (speed + 5f * elastic) / 17f * sin(17f * since))
         return spring + excess * (1f + 24f * since) * exp(-24f * since)

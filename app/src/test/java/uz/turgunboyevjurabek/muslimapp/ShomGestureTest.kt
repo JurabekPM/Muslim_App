@@ -119,6 +119,20 @@ class ShomGestureTest {
     }
 
     @Test
+    fun grabbingAReturningWaveKeepsItsPositionButRequiresANewSwipe() {
+        for (origin in listOf(-26f, 35f, 145f)) {
+            assertTrue(gesture.begin(192f, 705f, 387f, 786f, 1f, currentDrag = origin))
+            assertEquals(origin, gesture.displacement, .001f)
+            assertFalse(gesture.armed)
+            gesture.move(192f, 688f)
+            assertTrue(gesture.displacement > origin)
+            assertFalse(gesture.release(192f, 688f))
+            assertTrue(gesture.begin(192f, 705f, 387f, 786f, 1f, currentDrag = origin))
+            assertTrue(gesture.release(192f, 635f))
+        }
+    }
+
+    @Test
     fun downwardPullHasResistanceAndReleasesWithoutDismissing() {
         down()
         gesture.move(192f, 725f, 100L)

@@ -202,6 +202,11 @@ class ShomAlarmFaceTest {
             moveTo(1, at(20))
             up(1)
             up(0)
+            down(0, at(705))
+            moveTo(0, at(560))
+            down(1, at(705) + Offset(40f, 0f))
+            up(0)
+            up(1)
         }
         assertHolding(false)
         face.performTouchInput {
