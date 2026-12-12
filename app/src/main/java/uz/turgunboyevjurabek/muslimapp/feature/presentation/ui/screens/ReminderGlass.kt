@@ -9,6 +9,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
@@ -21,12 +23,14 @@ import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import uz.turgunboyevjurabek.muslimapp.R
@@ -91,26 +95,48 @@ internal fun SunsetBell(phase: State<Float>, diameter: Dp) {
 }
 
 @Composable
-internal fun SunsetLandscape(phase: State<Float>, modifier: Modifier = Modifier) {
-    val shade = remember { Brush.verticalGradient(listOf(
-        Color(0x6034223E), Color(0x70402841), Color.Transparent, Color(0x282D1929), Color(0x6D2B2033))) }
+internal fun SunsetLandscape(modifier: Modifier = Modifier) {
+    val shade = remember {
+        Brush.verticalGradient(0f to Color.Transparent, .6f to Color.Transparent, 1f to Color(0xEF090C20))
+    }
     Box(modifier) {
-        Image(painterResource(R.drawable.reminder_shom), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
-        Box(Modifier.matchParentSize().background(shade).drawWithCache {
-            val length = size.width * 1.28f
-            val light = Brush.radialGradient(listOf(Color(0x8AFFD69B), Color(0x40FFB78F), Color.Transparent),
-                Offset.Zero, length.coerceAtLeast(1f))
-            onDrawBehind {
-                val wave = drift(phase.value)
-                for (i in 0..2) {
-                    translate(-size.width * .08f, size.height * (.52f + i * .027f)) {
-                        rotate(-15f + 4.5f * i + 2f * wave, Offset.Zero) {
-                            scale(1f, .025f + .005f * i, Offset.Zero) { drawCircle(light, length, Offset.Zero) }
-                        }
-                    }
-                }
-            }
-        })
+        Image(painterResource(R.drawable.alarm_shafaq), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+        Box(Modifier.matchParentSize().background(shade))
+    }
+}
+
+@Composable
+internal fun GlassAlarmBell(phase: State<Float>, diameter: Dp) {
+    Box(Modifier.size(diameter).drawWithCache {
+        val radius = size.minDimension / 2
+        val glow = Brush.radialGradient(
+            0f to Color(0xBFFFBC71), .4f to Color(0x65F46953),
+            .64f to Color(0x28AF4797), 1f to Color.Transparent,
+            center = Offset(radius, radius), radius = (radius * 4f).coerceAtLeast(1f)
+        )
+        val lens = Brush.verticalGradient(listOf(
+            Color(0x77FFF0CA), Color(0x49EE9162), Color(0x50733864), Color(0x86FFC9AF)
+        ))
+        val rim = Brush.linearGradient(listOf(
+            Color.White, Color(0xFFFFE3BC), Color(0x6AFDE0E8), Color(0xFFFFCBA3)
+        ))
+        val reflection = Brush.radialGradient(listOf(Color(0xCCFFF8D7), Color.Transparent),
+            Offset(radius * .77f, -radius * .16f), radius.coerceAtLeast(1f))
+        val ring = Stroke(1.dp.toPx())
+        onDrawBehind {
+            val pulse = drift(phase.value * 2)
+            scale(1.12f, .93f) { drawCircle(glow, radius * 4f, alpha = .85f + .15f * pulse) }
+            drawCircle(SunsetGold, radius * (1.37f + pulse * .055f), alpha = .4f - .1f * pulse, style = ring)
+            drawCircle(lens, radius)
+            drawCircle(reflection, radius)
+            drawCircle(rim, radius, style = ring)
+        }
+    }, contentAlignment = Alignment.Center) {
+        Icon(Icons.Filled.Notifications, stringResource(R.string.alarm_ringing), Modifier.size(diameter * .54f).graphicsLayer {
+            val cycle = phase.value * 2f % 1f
+            rotationZ = if (cycle < .4f) 9f * drift(cycle * 6f) * (1f - cycle / .4f) else 0f
+            transformOrigin = TransformOrigin(.5f, .14f)
+        }, tint = Color(0xFFFFF3D1))
     }
 }
 

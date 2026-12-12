@@ -25,4 +25,7 @@
     <string name="alarm_time_left">Qoldi</string>
     <string name="alarm_popup_settings">Signal kartasini sozlash</string>
     <string name="alarm_popup_hint">Signal tugmalari ekranda ko‘rinishi uchun «Bildirishnoma qalqib chiqish uslubi» bo‘limida «Batafsil qalquvchi oyna»ni tanlang.</string>
+    <string name="alarm_test_short">Sinov</string>
+    <string name="alarm_swipe_hint">Bosing yoki yuqoriga suring</string>
+    <string name="alarm_release">Qo‘yib yuboring</string>
 </resources>

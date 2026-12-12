@@ -25,4 +25,7 @@
     <string name="alarm_time_left">Time left</string>
     <string name="alarm_popup_settings">Set up alarm pop-up</string>
     <string name="alarm_popup_hint">To show alarm controls over other apps, open Notification pop-up style and choose Detailed.</string>
+    <string name="alarm_test_short">Test</string>
+    <string name="alarm_swipe_hint">Tap or swipe up</string>
+    <string name="alarm_release">Release to stop</string>
 </resources>

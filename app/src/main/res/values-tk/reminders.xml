@@ -25,4 +25,7 @@
     <string name="alarm_time_left">Galdy</string>
     <string name="alarm_popup_settings">Duýduryş penjiresini sazla</string>
     <string name="alarm_popup_hint">Duýduryş düwmelerini beýleki programmalaryň üstünde görmek üçin bildiriş sazlamalarynda giňişleýin açylýan penjiräni saýlaň.</string>
+    <string name="alarm_test_short">Synag</string>
+    <string name="alarm_swipe_hint">Basyň ýa-da ýokary süýşüriň</string>
+    <string name="alarm_release">Goýberiň</string>
 </resources>

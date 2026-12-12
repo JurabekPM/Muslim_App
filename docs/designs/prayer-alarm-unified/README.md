@@ -4,11 +4,17 @@
 
 | Bosh ekran | Boshqa ilova | Qulf ekrani |
 | --- | --- | --- |
-| [![Tog‘ manzarasi ustidagi ixcham signal](bosh-ekran.webp)](bosh-ekran.webp) | [![Chatlar ro‘yxati ustidagi ayni karta](boshqa-ilova.webp)](boshqa-ilova.webp) | [![Shafaq fonidagi to‘liq ekran](qulf-ekrani.webp)](qulf-ekrani.webp) |
+| [![Tog‘ manzarasi ustidagi ixcham signal](bosh-ekran.webp)](bosh-ekran.webp) | [![Chatlar ro‘yxati ustidagi ayni karta](boshqa-ilova.webp)](boshqa-ilova.webp) | [![C · yirik namoz nomi](typography-bold/c-namoz.webp)](typography-bold/c-namoz.webp) |
 
 [Yuqoriga surilgan holat](surish.webp) · [Harakatni ko‘rish · 7 soniya, ovozsiz](signal.webm)
 
 ## Qulf ekranidagi yozuvlar
+
+**C varianti tanlandi.** Qulf ekranida «Shom» yoki «Sinov» kabi qisqa nom oltin rangda, ikki yonidagi mayin chiziqlar bilan ko‘rinadi. Bildirishnomada jumla to‘liq qoladi. Tik ekranda boshqaruv pastda, keng yotiq ekranda o‘ng tomonda turadi.
+
+![C variantida besh namoz va sinov uchun dizayn namunalari](typography-bold/c-nomlar.webp)
+
+Android uchun [Nunito Bold](https://github.com/google/fonts/tree/main/ofl/nunito) va [Google Sans Flex](https://github.com/google/fonts/tree/main/ofl/googlesansflex) asosidagi kichik Alarm Digits shrifti ilovaga joylandi. Raqamlar uchun `wght 610`, `ROND 93`, `opsz 24`, `wdth 105` tanlandi. Ikkala shrift litsenziyasi `app/src/main/assets/licenses/` ichida. Rasm va videolar dizayn namunalari. Video va [avvalgi qulf ekranida](qulf-ekrani.webp) sarlavha boshqacha edi.
 
 ### Qalinroq yozuvlar va yumaloq raqamlar
 
@@ -26,7 +32,7 @@ Avvalgi C variantidan foydalanuvchiga ma’qul bo‘lgan ikki yon chiziq saqland
 
 Asosiy shrift [Google Sans Flex](https://fonts.google.com/specimen/Google+Sans+Flex). B variantida sarlavha uchun `ROND 85`, raqamlar uchun `ROND 96` tanlandi. A va B da 6 hamda 9 raqamlarining egri chiziqlari uchun [Nunito](https://fonts.google.com/specimen/Nunito) 700 va 600 ishlatildi. C sarlavhasi ham Nunito. Eskizlardagi vaqtlar namuna.
 
-Brauzerda 320, 360 va 390 px kengliklarda har uchala variantdagi beshta namoz nomi markazga joylashishi, chetdan chiqmasligi va vaqt hamda hudud satrlari bilan ustma-ust tushmasligi tekshirildi. B tavsiya qilindi. Yakuniy tanlov ochiq.
+Brauzerda 320, 360 va 390 px kengliklarda har uchala variantdagi beshta namoz nomi markazga joylashishi, chetdan chiqmasligi va vaqt hamda hudud satrlari bilan ustma-ust tushmasligi tekshirildi.
 
 ### Dastlabki variantlar
 
@@ -61,7 +67,7 @@ Uchta rasmda ham fon, yog‘du va signalni o‘chirish boshqaruvlari bir xil. Yu
 
 Brauzerda 320 va 736 piksel kengliklarda uchala holat, bosish, to‘liq va qisqa surish, yonlama va pastga tortish, bekor qilish, klaviatura hamda qayta ko‘rish tekshirildi. Karta ikki fonda ham bir joyda turdi. Vaqtni tezlatib, holat almashsa ham signal 60 soniyada tugashi tekshirildi. Video oxirigacha ijro etildi.
 
-Dizayn tasdiqlangach, [joriy signal oqimida](https://github.com/JurabekPM/Muslim_App/pull/52) ikkita ketma-ket oyna chiqishini bartaraf etish va Samsung’da ruxsatlar, kartaning takrorlanmasligi, qulfga qaytish hamda o‘chirishni tekshirish kerak. Ushbu rasmlar va video qurilma sinovidan olinmagan.
+Qulf ekranidagi C varianti Android kodiga qo‘shildi. Ochiq telefonda [avvalgi ikki bosqichli oqimni](https://github.com/JurabekPM/Muslim_App/pull/52) bitta kartaga o‘tkazish alohida vazifa bo‘lib qolmoqda. Samsung’da ruxsatlar, kartaning takrorlanmasligi, qulfga qaytish hamda o‘chirishni tekshirish kerak.
 
 <details>
 <summary>Fonlar va ularni yaratish uchun ishlatilgan so‘rovlar</summary>

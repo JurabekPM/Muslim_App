@@ -25,4 +25,7 @@
     <string name="alarm_time_left">Қолди</string>
     <string name="alarm_popup_settings">Сигнал картасини созлаш</string>
     <string name="alarm_popup_hint">Сигнал тугмалари экранда кўриниши учун билдиришноманинг қалқиб чиқиш услубидан батафсил ойнани танланг.</string>
+    <string name="alarm_test_short">Синов</string>
+    <string name="alarm_swipe_hint">Босинг ёки юқорига суринг</string>
+    <string name="alarm_release">Қўйиб юборинг</string>
 </resources>

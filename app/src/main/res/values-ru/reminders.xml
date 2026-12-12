@@ -25,4 +25,7 @@
     <string name="alarm_time_left">Осталось</string>
     <string name="alarm_popup_settings">Настроить окно сигнала</string>
     <string name="alarm_popup_hint">Чтобы видеть кнопки сигнала поверх других приложений, выберите подробный стиль всплывающих уведомлений.</string>
+    <string name="alarm_test_short">Тест</string>
+    <string name="alarm_swipe_hint">Нажмите или смахните вверх</string>
+    <string name="alarm_release">Отпустите для остановки</string>
 </resources>

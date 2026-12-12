@@ -25,4 +25,7 @@
     <string name="alarm_time_left">Қалды</string>
     <string name="alarm_popup_settings">Сигнал терезесін баптау</string>
     <string name="alarm_popup_hint">Сигнал түймелері басқа қолданбалардың үстінде көрінуі үшін қалқымалы хабарландырудың толық түрін таңдаңыз.</string>
+    <string name="alarm_test_short">Сынақ</string>
+    <string name="alarm_swipe_hint">Басыңыз немесе жоғары сырғытыңыз</string>
+    <string name="alarm_release">Жіберіңіз</string>
 </resources>

@@ -25,4 +25,7 @@
     <string name="alarm_time_left">Боқимонда</string>
     <string name="alarm_popup_settings">Танзими равзанаи ҳушдор</string>
     <string name="alarm_popup_hint">Барои дидани тугмаҳои ҳушдор болои дигар барномаҳо дар танзимоти огоҳинома намуди муфассали равзанаи пайдошавандаро интихоб кунед.</string>
+    <string name="alarm_test_short">Санҷиш</string>
+    <string name="alarm_swipe_hint">Пахш кунед ё ба боло лағжонед</string>
+    <string name="alarm_release">Сар диҳед</string>
 </resources>

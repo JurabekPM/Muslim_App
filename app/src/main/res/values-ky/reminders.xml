@@ -25,4 +25,7 @@
     <string name="alarm_time_left">Калды</string>
     <string name="alarm_popup_settings">Сигнал терезесин жөндөө</string>
     <string name="alarm_popup_hint">Сигнал баскычтары башка колдонмолордун үстүндө көрүнүшү үчүн калкыма билдирүүнүн кеңири түрүн тандаңыз.</string>
+    <string name="alarm_test_short">Сыноо</string>
+    <string name="alarm_swipe_hint">Басыңыз же өйдө сүрүңүз</string>
+    <string name="alarm_release">Коё бериңиз</string>
 </resources>

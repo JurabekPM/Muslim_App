@@ -8,11 +8,17 @@ Oxirgi yangilanish 2026-12-12. Ushbu qayd foydalanuvchining suhbatdagi qarorlari
 
 [Dizayn va video](designs/prayer-alarm-unified/README.md) · [Qulf ekranida yuqoriga surish](designs/prayer-alarm-unified/surish.webp). Foydalanuvchi qulf ekranida bosish va yuqoriga surishning ikkalasini ham tanladi. Qisqa yoki bekor qilingan surishda tugma joyiga qaytadi, signal davom etadi. Ochiq telefonda bir bosish saqlanadi. Telegram uslubidagi karta, qo‘ng‘iroq va tugma atrofidagi soyali yog‘du kuchaytirildi. Liquid Glass effekti shisha qirrasidagi aks va yorug‘lik orqali berildi.
 
-Brauzer prototipida bosish, yuqoriga surish, tugmaning qaytishi, ikki fonda karta joylashuvi va holatlar o‘rtasida davom etadigan 60 soniyalik sanoq tekshirildi. Android kodi o‘zgarmadi. Yangilangan dizayn tasdiqlangach, Samsung’da kartani bevosita chiqarish, qulf holati almashishi va pastki navigatsiya bilan surish ishorasi to‘qnashmasligini ADB orqali tekshirish kerak. Emulyator ishlatilmaydi.
+Brauzer prototipida bosish, yuqoriga surish, tugmaning qaytishi, ikki fonda karta joylashuvi va holatlar o‘rtasida davom etadigan 60 soniyalik sanoq tekshirildi. Ochiq telefon uchun bitta karta hozircha dizaynda. Ushbu o‘zgarish faqat qulfdagi signal oynasiga tegishli.
 
 [Dastlabki yozuvlar](designs/prayer-alarm-unified/typography/taqqoslash.png) ichidan foydalanuvchiga C dagi sarlavhaning ikki yonidagi chiziqlar ma’qul bo‘ldi. 2026-12-12 kuni shu bezaklar bilan [uchta qalinroq, yumaloq shriftli variant](designs/prayer-alarm-unified/typography-bold/taqqoslash.png), [to‘liq ekranlar](designs/prayer-alarm-unified/typography-bold/ekranlar.webp) va [besh vaqt hamda sinov](designs/prayer-alarm-unified/typography-bold/nomlar.webp) tayyorlandi. Foydalanuvchi [yangi C variantini](designs/prayer-alarm-unified/typography-bold/c-namoz.webp) tanladi. 390 px kenglikda namoz nomi 68 px, soat 52 px, hudud 18 px. Brauzerda uch variantning har birida beshta namoz nomi 320, 360 va 390 px kenglikda markazga sig‘ishi va satrlar ustma-ust tushmasligi tekshirildi.
 
-## #52 dagi avvalgi holat va tekshiruvlar
+### Android’da tanlangan C varianti
+
+Qulf ekranida [besh namoz va sinovning qisqa nomlari](designs/prayer-alarm-unified/typography-bold/c-nomlar.webp) ishlatiladi. To‘liq jumla bildirishnomada qoladi. Nunito Bold, yumaloq raqamlar va shafaq foni oflayn ishlaydi. Keng yotiq oynada boshqaruv o‘ngga o‘tadi. «To‘xtatish»ni bosish yoki pastki boshqaruvdan yuqoriga surib qo‘yib yuborish mavjud signalni o‘chiradi. Qisqa, yonlama yoki bekor qilingan ishorada signal davom etishi kerak.
+
+Debug va AndroidTest APK’lari yig‘ildi. 58 ta mahalliy unit test o‘tdi. Release lint 0 ta xato va 6 ta ogohlantirish qayd etdi. Foydalanuvchi Samsung sinovini keyinga qoldirdi. Emulyator ishlatilmadi. Telefon qaytganda ADB manzilini yangidan tekshirish, `AlarmFaceTest` hamda `PrayerAlarmTest`ni ishga tushirish, 10 soniyalik sinovda qulf ustidagi ko‘rinish, bosish, qisqa va to‘liq surish, pastki tizim navigatsiyasi hamda qayta qulflashni tekshirish kerak.
+
+## PR #52 dagi avvalgi holat va tekshiruvlar
 
 2026-12-11. Foydalanuvchi shafaq va suyuq shisha dizaynini beshta holat uchun tasdiqladi. Eslatmalar o‘chiq va yoqilgan sahifalarida haqiqiy jadval, tanlangan hudud, mayin ovoz va tebranish boshqaruvlari ko‘rinadi. Sinov 10 soniyadan keyin boshlanadi. Signal «To‘xtatish» bosilganda yoki 60 soniya o‘tganda tugaydi. [Tasdiqlangan dizayn va harakat](https://github.com/JurabekPM/Muslim_App/pull/51) · [Signalning ishlashi](designs/prayer-alarm-flow.md)
 

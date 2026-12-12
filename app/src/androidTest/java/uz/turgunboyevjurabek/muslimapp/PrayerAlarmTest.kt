@@ -14,8 +14,10 @@ import kotlinx.coroutines.withTimeout
 import org.junit.Assert.*
 import org.junit.Assume.assumeTrue
 import org.junit.Test
+import uz.turgunboyevjurabek.muslimapp.core.utils.AppLanguage
 import uz.turgunboyevjurabek.muslimapp.feature.data.reminder.ReminderNotifications
 import uz.turgunboyevjurabek.muslimapp.feature.data.reminder.PrayerAlarmService
+import uz.turgunboyevjurabek.muslimapp.feature.data.reminder.label
 import uz.turgunboyevjurabek.muslimapp.feature.domain.model.*
 
 class PrayerAlarmTest {
@@ -24,6 +26,25 @@ class PrayerAlarmTest {
     private val manager = context.getSystemService(NotificationManager::class.java)
     private operator fun NotificationManager.get(id: Int) = activeNotifications.firstOrNull { it.id == id }
     private val StatusBarNotification.token get() = notification.extras.getString(ReminderNotifications.EXTRA_TOKEN)
+
+    @Test fun lockScreenReceivesJustThePrayerNameWithoutShorteningTheNotification() {
+        val notifications = ReminderNotifications(context)
+        val settings = ReminderSettings(sound = false, vibration = false)
+        assumeTrue(notifications.available(settings))
+        val local = AppLanguage.load(context).localize(context)
+        val region = Regions.resolve(null)
+        for (prayer in ReminderPrayer.entries) {
+            val signal = checkNotNull(notifications.prepare(settings, region, ReminderEvent(prayer, Instant.now())))
+            val name = local.getString(prayer.label)
+            assertEquals(name, signal.getStringExtra(ReminderNotifications.EXTRA_SHORT_TITLE))
+            assertEquals(local.getString(R.string.reminder_arrived, name),
+                signal.getStringExtra(ReminderNotifications.EXTRA_TITLE))
+        }
+        val preview = checkNotNull(notifications.prepare(settings, region, null))
+        assertEquals(local.getString(R.string.alarm_test_short),
+            preview.getStringExtra(ReminderNotifications.EXTRA_SHORT_TITLE))
+        assertEquals(local.getString(R.string.alarm_test), preview.getStringExtra(ReminderNotifications.EXTRA_TITLE))
+    }
 
     @Test fun cancelDuringCountdownLeavesNoAlarm() = runBlocking {
         assumeTrue(manager.areNotificationsEnabled() && manager[ReminderNotifications.RING_ID] == null)
@@ -69,7 +90,7 @@ class PrayerAlarmTest {
                     })
                 }
                 val stop = alarm.notification.actions.single()
-                val local = uz.turgunboyevjurabek.muslimapp.core.utils.AppLanguage.load(context).localize(context)
+                val local = AppLanguage.load(context).localize(context)
                 assertEquals(local.getString(R.string.alarm_stop), stop.title)
                 assertTrue(alarm.notification.flags and android.app.Notification.FLAG_FOREGROUND_SERVICE != 0)
                 if (Build.VERSION.SDK_INT >= 26) assertEquals(60_000L, alarm.notification.timeoutAfter)

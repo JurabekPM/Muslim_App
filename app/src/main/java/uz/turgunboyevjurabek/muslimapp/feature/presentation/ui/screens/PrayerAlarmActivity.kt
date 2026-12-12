@@ -82,11 +82,11 @@ internal class PrayerAlarmActivity : ComponentActivity() {
                 val title = current.getStringExtra(ReminderNotifications.EXTRA_TITLE).orEmpty()
                 val time = current.getStringExtra(ReminderNotifications.EXTRA_TIME).orEmpty()
                 val region = current.getStringExtra(ReminderNotifications.EXTRA_REGION).orEmpty()
-                val occurredAt = remember(current) {
-                    current.getLongExtra(ReminderNotifications.EXTRA_AT, System.currentTimeMillis())
-                }
                 if (compact) AlarmCard(title, time, region, deadline, stop)
-                else AlarmFace(title, time, region, occurredAt, deadline, stop)
+                else key(token) {
+                    val shortTitle = current.getStringExtra(ReminderNotifications.EXTRA_SHORT_TITLE) ?: title
+                    AlarmFace(shortTitle, time, region, deadline, stop)
+                }
             }
         }
     }
