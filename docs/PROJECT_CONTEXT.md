@@ -12,6 +12,12 @@ Yangilangan [Klassik](designs/shom/klassik.png) va [To‘lqinli](designs/shom/to
 
 Release APK va AAB yig‘ildi. `lintRelease` 0 xato va avvalgi 6 ta ogohlantirish bilan yakunlandi.
 
+### «Klassik» tugmasini sekin pastga qaytarish
+
+2026-12-12. «Klassik» surish yo‘nalishini harakat boshida aniqlaydi. Barmoq yonga og‘sa ham tugma vertikal harakatni kuzatadi. Shakl surilgan masofaga bog‘liq. Ko‘rsatma almashganda katta shriftda ham tugma joyidan siljimaydi. Qaytayotgan «Klassik» tugmasi yoki «To‘lqinli» panelini qayta ushlaganda harakat o‘sha joydan boshlanadi. Yangi surish masofasi alohida hisoblanadi. Ikkinchi barmoq surishni bekor qiladi. Bir marta bosish, yuqoriga surib qo‘yib yuborish va keskin qaytarish saqlandi.
+
+Debug va qurilma test APK’lari yig‘ildi. `master` asosida 78 ta, [#58](https://github.com/JurabekPM/Muslim_App/pull/58) bilan birga mahalliy tekshiruvda 82 ta unit test o‘tdi. Sekin qaytish 100 xil kenglik, zichlik va yon og‘ish kombinatsiyasida sinaldi. Qo‘shimcha JVM tekshiruvida 5 000 ta surish yo‘lining 1 205 000 nuqtasida tasdiqlash chegarasidan pastdagi balandlik xatosi 0,001 pikseldan oshmadi. ADB Samsung’ni ko‘rmadi. `AlarmFaceTest`, `ShomAlarmFaceTest` va qulfdagi `PrayerAlarmLockTest` (`classic`, `shom`) qurilmada tekshirilishi kerak. Emulyator ishlatilmadi.
+
 ## Qulf ekrani uslubi va rang tanlovi
 
 2026-12-12. [PR #56](https://github.com/JurabekPM/Muslim_App/pull/56) `master`ga qo‘shildi. Ishchi va Android Studio nusxalaridagi `master` shu holatga yangilandi. Faqat avvalgi maketlar bo‘lgan #49–51 yopildi.

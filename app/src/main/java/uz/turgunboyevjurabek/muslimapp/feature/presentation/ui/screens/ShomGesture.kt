@@ -10,13 +10,14 @@ internal class ShomGesture {
     private val motion = AlarmDragVelocity()
     var active = false
         private set
-    var displacement = 0f
-        private set
-    val drag get() = displacement.coerceAtLeast(0f)
+    private var origin = 0f
+    private var travel = 0f
+    val displacement get() = AlarmDragMotion.follow(origin, travel)
+    val drag get() = travel.coerceAtLeast(0f)
     val velocity get() = -motion.velocity
     var focus = 193.5f
         private set
-    val armed get() = active && drag >= 70f && !motion.flungDown
+    val armed get() = active && drag >= AlarmConfirmationDistance && !motion.flungDown
 
     private var startX = 0f
     private var startY = 0f
@@ -25,11 +26,15 @@ internal class ShomGesture {
     private var tapSlopPx = 0f
     private var moved = false
 
-    fun begin(x: Float, y: Float, width: Float, height: Float, density: Float, timeMs: Long = 0L): Boolean {
+    fun begin(
+        x: Float, y: Float, width: Float, height: Float, density: Float, timeMs: Long = 0L,
+        currentDrag: Float = 0f,
+    ): Boolean {
         if (active || width <= 0f || height <= 0f || density <= 0f) return false
         if (x !in 0f..width || y !in (height * .785f)..height) return false
         startX = x
         startY = y
+        origin = currentDrag
         screenWidth = width
         screenHeight = height
         tapSlopPx = 8f * density
@@ -47,9 +52,7 @@ internal class ShomGesture {
         // Returning to the original position disarms a swipe but cannot turn it into a tap.
         moved = moved || hypot(x - startX, up) > tapSlopPx
         motion.sample(y * 786f / screenHeight, timeMs)
-        val pull = up * 786f / screenHeight
-        // Compress the bottom edge progressively without letting the controls disappear.
-        displacement = if (pull >= 0f) pull else 32f * pull / (32f - pull)
+        travel = up * 786f / screenHeight
         focus = (x / screenWidth).coerceIn(0f, 1f) * 387f
     }
 

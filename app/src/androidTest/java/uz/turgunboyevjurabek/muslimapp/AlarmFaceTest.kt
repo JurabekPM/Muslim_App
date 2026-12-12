@@ -5,8 +5,10 @@ import android.provider.Settings
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.width
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.assertHasClickAction
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.click
@@ -17,6 +19,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipe
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.test.platform.app.InstrumentationRegistry
 import org.junit.Assert.assertEquals
@@ -35,12 +38,15 @@ class AlarmFaceTest {
     private var stops = 0
     private var finishes = 0
 
-    private fun showAlarm(name: String = context.getString(R.string.maghrib)) {
+    private fun showAlarm(name: String = context.getString(R.string.maghrib), fontScale: Float? = null) {
         val deadline = SystemClock.elapsedRealtime() + 60_000L
         compose.setContent {
-            MuslimAppTheme(darkTheme = true) {
-                Box(Modifier.width(320.dp).fillMaxHeight()) {
-                    AlarmFace(name, "16:53", "Qo‘qon", deadline, finish = { finishes++ }) { stops++ }
+            val density = LocalDensity.current
+            CompositionLocalProvider(LocalDensity provides (fontScale?.let { Density(density.density, it) } ?: density)) {
+                MuslimAppTheme(darkTheme = true) {
+                    Box(Modifier.width(320.dp).fillMaxHeight()) {
+                        AlarmFace(name, "16:53", "Qo‘qon", deadline, finish = { finishes++ }) { stops++ }
+                    }
                 }
             }
         }
@@ -101,6 +107,86 @@ class AlarmFaceTest {
         stop.performTouchInput { swipe(center, center + Offset(76.dp.toPx(), 0f)) }
         compose.runOnIdle { assertEquals(0, stops) }
         stop.performTouchInput { swipe(center, center - Offset(0f, 135.dp.toPx())) }
+        compose.runOnIdle { assertEquals(1, stops) }
+    }
+
+    @Test fun slowDiagonalReturnTracksTheFingerAcrossTheThresholdAndBackToRest() {
+        showAlarm()
+        val original = glassBounds
+        val px = compose.density.density
+        compose.mainClock.autoAdvance = false
+        for (drift in listOf(48f, -48f)) {
+            compose.onRoot().performTouchInput {
+                down(original.center)
+                moveTo(original.center - Offset(0f, 145f * px), 200)
+            }
+            compose.mainClock.advanceTimeBy(240)
+            for (height in listOf(90, 76, 73, 71, 68, 56, 50, 49, 48, 47, 42, 30, 16, 8, 0)) {
+                compose.onRoot().performTouchInput {
+                    moveTo(original.center + Offset(drift * px, -height * px), 90)
+                }
+                compose.mainClock.advanceTimeBy(64)
+                val actual = (original.center.y - glassBounds.center.y) / px
+                if (height <= 71) assertEquals("Drift $drift at $height dp", height.toFloat(), actual, 1.5f)
+            }
+            compose.onRoot().performTouchInput { up() }
+            compose.runOnIdle { assertEquals(0, stops) }
+        }
+        compose.mainClock.autoAdvance = true
+        assertEquals(original, glassBounds)
+    }
+
+    @Test fun slowlyCrossingTheThresholdDoesNotPulseOrMoveTheWholeLayout() {
+        showAlarm(fontScale = 1.9f)
+        val original = glassBounds
+        val px = compose.density.density
+        compose.mainClock.autoAdvance = false
+        compose.onRoot().performTouchInput {
+            down(original.center)
+            moveTo(original.center - Offset(0f, 74f * px), 240)
+        }
+        compose.mainClock.advanceTimeBy(800)
+        val above = glassBounds
+        compose.onRoot().performTouchInput {
+            moveTo(original.center - Offset(0f, 70f * px), 160)
+        }
+        repeat(6) {
+            compose.mainClock.advanceTimeBy(16)
+            val below = glassBounds
+            assertEquals(above.height, below.height, above.height * .055f)
+            assertEquals(4f, (below.center.y - above.center.y) / px, 1.5f)
+        }
+        compose.onRoot().performTouchInput { up() }
+        compose.mainClock.autoAdvance = true
+        assertEquals(original, glassBounds)
+        compose.runOnIdle { assertEquals(0, stops) }
+    }
+
+    @Test fun catchingTheReboundHoldsItUntilMovingAndASecondFingerCancels() {
+        showAlarm()
+        val original = glassBounds
+        val px = compose.density.density
+        compose.mainClock.autoAdvance = false
+        compose.onRoot().performTouchInput {
+            down(original.center)
+            moveTo(original.center - Offset(0f, 58f * px), 240)
+            up()
+        }
+        compose.mainClock.advanceTimeBy(48)
+        val caught = glassBounds
+        compose.onRoot().performTouchInput { down(0, original.center) }
+        compose.mainClock.advanceTimeBy(240)
+        assertEquals(caught.center.y, glassBounds.center.y, 1f)
+        compose.onRoot().performTouchInput {
+            moveTo(0, original.center - Offset(0f, 110f * px), 200)
+            down(1, original.center + Offset(28f * px, 0f))
+            up(0)
+            up(1)
+        }
+        compose.mainClock.autoAdvance = true
+        assertEquals(original, glassBounds)
+        compose.runOnIdle { assertEquals(0, stops) }
+        stop.performTouchInput { click() }
         compose.runOnIdle { assertEquals(1, stops) }
     }
 

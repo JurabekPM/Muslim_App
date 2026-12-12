@@ -182,12 +182,12 @@ class PrayerAlarmLockTest {
         }
         val animated = Settings.Global.getFloat(activity.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) > 0f
         var start = SystemClock.uptimeMillis()
-        fun send(action: Int, progress: Float) = onMain<Unit> {
+        fun send(action: Int, progress: Float, drift: Float = 0f) = onMain<Unit> {
             val view = activity.window.decorView
             check(view.hasWindowFocus() && PrayerAlarmService.isRinging(token))
             if (action == MotionEvent.ACTION_DOWN) start = SystemClock.uptimeMillis()
             val event = MotionEvent.obtain(start, SystemClock.uptimeMillis(), action,
-                button.exactCenterX(), button.exactCenterY() - distance * progress, 0)
+                button.exactCenterX() + distance * drift, button.exactCenterY() - distance * progress, 0)
             try { view.dispatchTouchEvent(event) } finally { event.recycle() }
             if (action == MotionEvent.ACTION_UP && progress == 0f) {
                 assertTrue("Reversing must preserve playback", PrayerAlarmService.isRinging(token))
@@ -196,8 +196,21 @@ class PrayerAlarmLockTest {
                 if (animated) assertTrue("Window must stay open for the exit animation", !activity.isFinishing)
             }
         }
-        // Reverse an armed drag back to the exact starting point, then try again.
         delay(850)
+        // Ease back slowly with a lateral drift, through the release threshold and the diagonal.
+        send(MotionEvent.ACTION_DOWN, 0f)
+        for (frame in 1..20) {
+            delay(16)
+            send(MotionEvent.ACTION_MOVE, frame / 20f)
+        }
+        for (frame in 1..90) {
+            delay(20)
+            val fraction = frame / 90f
+            send(MotionEvent.ACTION_MOVE, 1f - fraction, drift = .42f * fraction)
+        }
+        send(MotionEvent.ACTION_UP, 0f, drift = .42f)
+        delay(300)
+        // Reverse an armed drag sharply back to the exact starting point, then try again.
         send(MotionEvent.ACTION_DOWN, 0f)
         for (frame in 1..26) {
             delay(16)
