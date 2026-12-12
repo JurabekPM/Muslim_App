@@ -1,6 +1,12 @@
 # Muslim App davom ettirish qaydi
 
-Oxirgi yangilanish 2026-12-07. Ushbu qayd foydalanuvchining suhbatdagi qarorlari va tekshirilgan kod holati asosida tuzildi. Keyingi ish tugagach qaydni yangilash uchun ildizdagi `AGENTS.md` ko‘rsatmalarini o‘qing.
+Oxirgi yangilanish 2026-12-12. Ushbu qayd foydalanuvchining suhbatdagi qarorlari va tekshirilgan kod holati asosida tuzildi. Keyingi ish tugagach qaydni yangilash uchun ildizdagi `AGENTS.md` ko‘rsatmalarini o‘qing.
+
+## Namoz signali uchun yangi qaror
+
+2026-12-12. Telefon ochiq bo‘lsa, bosh ekranda ham, boshqa ilovada ham ayni ixcham karta darhol tepada chiqishi kerak. [PR #52](https://github.com/JurabekPM/Muslim_App/pull/52) dagi avval bildirishnoma, keyin uni bosib shisha oynani ochish tartibi bekor qilindi. Karta tanasi boshqa oyna ochmaydi. Yagona amal «To‘xtatish». Ekran o‘chiq yoki telefon qulflangan bo‘lsa, to‘liq ekran kerak.
+
+[Uchta rasm va harakat namunasi](designs/prayer-alarm-unified/README.md) ko‘rib chiqish uchun tayyor. Telegram uslubidagi ixcham joylashuv, shisha qirrasida siljiydigan yorug‘lik, yumshoq soya va qulf ekranida shafaq ishlatildi. Brauzer prototipida tugma, ikki fonda karta joylashuvi va holatlar o‘rtasida davom etadigan 60 soniyalik sanoq tekshirildi. Android kodi o‘zgarmadi. Dizayn tanlangach, Samsung’da kartani bevosita chiqarish va qulf holati almashishini ADB orqali tekshirish kerak. Emulyator ishlatilmaydi.
 
 ## Qanday davom ettirish kerak
 
