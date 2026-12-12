@@ -1,8 +1,18 @@
 # Muslim App davom ettirish qaydi
 
-Oxirgi yangilanish 2026-12-11. Ushbu qayd foydalanuvchining suhbatdagi qarorlari va tekshirilgan kod holati asosida tuzildi. Keyingi ish tugagach qaydni yangilash uchun ildizdagi `AGENTS.md` ko‘rsatmalarini o‘qing.
+Oxirgi yangilanish 2026-12-12. Ushbu qayd foydalanuvchining suhbatdagi qarorlari va tekshirilgan kod holati asosida tuzildi. Keyingi ish tugagach qaydni yangilash uchun ildizdagi `AGENTS.md` ko‘rsatmalarini o‘qing.
 
-## Namoz vaqtida jiringlaydigan signal
+## Namoz signali uchun yangi qaror
+
+2026-12-12. Telefon ochiq bo‘lsa, bosh ekranda ham, boshqa ilovada ham ayni ixcham karta darhol tepada chiqishi kerak. [PR #52](https://github.com/JurabekPM/Muslim_App/pull/52) dagi avval bildirishnoma, keyin uni bosib shisha oynani ochish tartibi bekor qilindi. Karta tanasi boshqa oyna ochmaydi. Yagona amal «To‘xtatish». Ekran o‘chiq yoki telefon qulflangan bo‘lsa, to‘liq ekran kerak.
+
+[Dizayn va video](designs/prayer-alarm-unified/README.md) · [Qulf ekranida yuqoriga surish](designs/prayer-alarm-unified/surish.webp). Foydalanuvchi qulf ekranida bosish va yuqoriga surishning ikkalasini ham tanladi. Qisqa yoki bekor qilingan surishda tugma joyiga qaytadi, signal davom etadi. Ochiq telefonda bir bosish saqlanadi. Telegram uslubidagi karta, qo‘ng‘iroq va tugma atrofidagi soyali yog‘du kuchaytirildi. Liquid Glass effekti shisha qirrasidagi aks va yorug‘lik orqali berildi.
+
+Brauzer prototipida bosish, yuqoriga surish, tugmaning qaytishi, ikki fonda karta joylashuvi va holatlar o‘rtasida davom etadigan 60 soniyalik sanoq tekshirildi. Android kodi o‘zgarmadi. Yangilangan dizayn tasdiqlangach, Samsung’da kartani bevosita chiqarish, qulf holati almashishi va pastki navigatsiya bilan surish ishorasi to‘qnashmasligini ADB orqali tekshirish kerak. Emulyator ishlatilmaydi.
+
+[Dastlabki yozuvlar](designs/prayer-alarm-unified/typography/taqqoslash.png) ichidan foydalanuvchiga C dagi sarlavhaning ikki yonidagi chiziqlar ma’qul bo‘ldi. 2026-12-12 kuni shu bezaklar bilan [uchta qalinroq, yumaloq shriftli variant](designs/prayer-alarm-unified/typography-bold/taqqoslash.png), [to‘liq ekranlar](designs/prayer-alarm-unified/typography-bold/ekranlar.webp) va [besh vaqt hamda sinov](designs/prayer-alarm-unified/typography-bold/nomlar.webp) tayyorlandi. Foydalanuvchi [yangi C variantini](designs/prayer-alarm-unified/typography-bold/c-namoz.webp) tanladi. 390 px kenglikda namoz nomi 68 px, soat 52 px, hudud 18 px. Brauzerda uch variantning har birida beshta namoz nomi 320, 360 va 390 px kenglikda markazga sig‘ishi va satrlar ustma-ust tushmasligi tekshirildi.
+
+## #52 dagi avvalgi holat va tekshiruvlar
 
 2026-12-11. Foydalanuvchi shafaq va suyuq shisha dizaynini beshta holat uchun tasdiqladi. Eslatmalar o‘chiq va yoqilgan sahifalarida haqiqiy jadval, tanlangan hudud, mayin ovoz va tebranish boshqaruvlari ko‘rinadi. Sinov 10 soniyadan keyin boshlanadi. Signal «To‘xtatish» bosilganda yoki 60 soniya o‘tganda tugaydi. [Tasdiqlangan dizayn va harakat](https://github.com/JurabekPM/Muslim_App/pull/51) · [Signalning ishlashi](designs/prayer-alarm-flow.md)
 
