@@ -37,6 +37,8 @@ internal class PrayerAlarmOverlay private constructor(context: Context) : SavedS
     private val manager = context.getSystemService(WindowManager::class.java)
     private val view = ComposeView(context)
 
+    val isShowing get() = view.isAttachedToWindow && view.isShown
+
     @RequiresApi(26)
     private fun attach(title: String, time: String, region: String, deadline: Long, color: WaveColor, stop: () -> Unit) {
         state.performAttach()

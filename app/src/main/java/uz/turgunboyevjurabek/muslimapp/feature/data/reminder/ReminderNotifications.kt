@@ -17,6 +17,7 @@ import android.media.AudioManager
 import android.os.Build
 import android.os.Bundle
 import android.os.SystemClock
+import android.provider.Settings
 import androidx.core.content.ContextCompat
 import androidx.core.graphics.drawable.toBitmap
 import androidx.core.app.NotificationCompat
@@ -32,6 +33,11 @@ import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.screens.PrayerAla
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.screens.palette
 
 internal val Intent.alarmColor get() = WaveColor.fromKey(getStringExtra(ReminderNotifications.EXTRA_WAVE_COLOR))
+internal val Intent.alarmDeadline get() = getLongExtra(ReminderNotifications.EXTRA_DEADLINE, 0L)
+
+internal fun Context.alarmCardTitle(signal: Intent): String =
+    if (signal.getBooleanExtra(ReminderNotifications.EXTRA_TEST, false)) getString(R.string.alarm_test)
+    else getString(R.string.alarm_card_title, signal.getStringExtra(ReminderNotifications.EXTRA_SHORT_TITLE))
 
 internal val ReminderPrayer.label: Int get() = when (this) {
     ReminderPrayer.Fajr -> R.string.fajr
@@ -116,6 +122,24 @@ internal class ReminderNotifications(private val context: Context) {
             .putExtra(EXTRA_VIBRATION, settings.vibration)
     }
 
+    private fun windowIntent(signal: Intent) = Intent(signal).setClass(context, PrayerAlarmActivity::class.java)
+        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+
+    // Updating a running foreground notification need not re-launch its full-screen intent.
+    // Only restore the existing alarm when both special accesses and the channel still allow it.
+    fun restoreLockWindow(signal: Intent) {
+        if (!Settings.canDrawOverlays(context) || !manager.areNotificationsEnabled()) return
+        if (Build.VERSION.SDK_INT >= 34 && !manager.canUseFullScreenIntent()) return
+        if (Build.VERSION.SDK_INT >= 26 && (manager.getNotificationChannel(SCREEN_CHANNEL)?.importance
+                ?: NotificationManager.IMPORTANCE_NONE) < NotificationManager.IMPORTANCE_HIGH) return
+        if (manager.currentInterruptionFilter != NotificationManager.INTERRUPTION_FILTER_ALL) return
+        try {
+            context.startActivity(windowIntent(signal))
+        } catch (_: SecurityException) {
+            // The ongoing system notification remains usable even if the grant changed.
+        }
+    }
+
     fun build(signal: Intent, systemPlayback: Boolean, glass: Boolean = false): Notification {
         val token = requireNotNull(signal.data?.lastPathSegment)
         val settings = ReminderSettings(sound = signal.getBooleanExtra(EXTRA_SOUND, true),
@@ -137,7 +161,11 @@ internal class ReminderNotifications(private val context: Context) {
         val stop = stopOperation(context, token)
         val timeAndRegion = listOfNotNull(signal.getStringExtra(EXTRA_TIME), signal.getStringExtra(EXTRA_REGION))
             .joinToString(" · ")
-        val deadline = signal.getLongExtra(EXTRA_DEADLINE, SystemClock.elapsedRealtime())
+        val deadline = signal.alarmDeadline
+        val openIntent = windowIntent(signal).putExtra(EXTRA_SYSTEM_PLAYBACK, systemPlayback)
+        // A user tap and an automatic full-screen request have different behavior when unlocked.
+        val tap = PendingIntent.getActivity(context, 0, Intent(openIntent).setAction(Intent.ACTION_VIEW),
+            PendingIntent.FLAG_IMMUTABLE)
         val timerCaption = timeAndRegion.ifBlank { local.getString(R.string.alarm_time_left) }
         val palette = signal.alarmColor.palette
         val badge = ContextCompat.getDrawable(local, R.drawable.reminder_notification_badge)?.mutate() as? LayerDrawable
@@ -153,7 +181,8 @@ internal class ReminderNotifications(private val context: Context) {
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
             .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
             .countDownTo(deadline, timerCaption)
-            .setTimeoutAfter(DURATION_MS)
+            .setContentIntent(tap)
+            .setTimeoutAfter((deadline - SystemClock.elapsedRealtime()).coerceIn(1L, DURATION_MS))
             .addAction(0, local.getString(R.string.alarm_stop), stop)
             .addExtras(Bundle().apply { putString(EXTRA_TOKEN, token) })
         if (glass) {
@@ -161,8 +190,6 @@ internal class ReminderNotifications(private val context: Context) {
             builder.setPriority(NotificationCompat.PRIORITY_LOW).setSilent(true)
                 .setRequestPromotedOngoing(false)
         } else {
-            val openIntent = Intent(signal).setClass(context, PrayerAlarmActivity::class.java)
-                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
             val options = if (Build.VERSION.SDK_INT >= 35) ActivityOptions.makeBasic().apply {
                 pendingIntentCreatorBackgroundActivityStartMode = ActivityOptions.MODE_BACKGROUND_ACTIVITY_START_ALLOWED
             }.toBundle() else null
@@ -195,6 +222,7 @@ internal class ReminderNotifications(private val context: Context) {
         const val EXTRA_SOUND = "ring_sound"
         const val EXTRA_VIBRATION = "ring_vibration"
         const val EXTRA_TOKEN = "ring_token"
+        const val EXTRA_SYSTEM_PLAYBACK = "ring_system_playback"
         private val TIME = DateTimeFormatter.ofPattern("HH:mm", Locale.ROOT)
 
         private fun stopOperation(context: Context, token: String): PendingIntent {

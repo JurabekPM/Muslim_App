@@ -2,6 +2,16 @@
 
 Oxirgi yangilanish 2026-12-12. Ushbu qayd foydalanuvchining suhbatdagi qarorlari va tekshirilgan kod holati asosida tuzildi. Keyingi ish tugagach qaydni yangilash uchun ildizdagi `AGENTS.md` ko‘rsatmalarini o‘qing.
 
+## Faol signal oynasini qaytarish
+
+2026-12-12. [PR #57](https://github.com/JurabekPM/Muslim_App/pull/57) `master`ga qo‘shildi va Android Studio nusxasi yangilandi. Faol signalni tiklash tuzatishi [PR #58](https://github.com/JurabekPM/Muslim_App/pull/58)da.
+
+Home ishorasi signalni to‘xtatmaydi. Ekran o‘chganda va uyg‘onganda xizmat joriy signal uchun qulf oynasini tekshiradi. Oyna ko‘rinmasa to‘liq ekran so‘rovini yangilaydi. Bir martalik qo‘shimcha urinishdan oldin signal, muddat, ekran, ruxsatlar, kanal va «Bezovta qilmang» holati qayta tekshiriladi. Telefon ochilsa ixcham karta qaytadi. Faol bildirishnomani bosish ham kartani tiklaydi. Boshqa ilovalar ustida ko‘rsatish imkoni bo‘lmasa, bosganda shu kartaning ixcham dialogi chiqadi. Signal, ovoz va tugash vaqti yangidan boshlanmaydi.
+
+Debug va qurilma test APK’lari yig‘ildi. 77 ta unit test hamda Wi-Fi ADB qayta ulangach Samsung SM-S916N’da 7 ta sinov o‘tdi. 5 tasi ochiq ekranda bajarildi. `PrayerAlarmGlassTest#notificationTapRestoresMissingGlassWithoutRestartingTheAlarm` oynani olib tashlab, bildirishnomaning bosish amalini chaqirdi. Karta qaytdi, ikkinchi bosishda bitta qoldi va to‘xtatilgach qayta ochilmadi.
+
+Qulfda `PrayerAlarmLockTest` ikki marta bajarildi. Home tugmasidan keyin (`-e lockedAlarm sleep`) ekran o‘chgach 2118 ms da, pastki chetdan surib chiqilgach (`-e lockedAlarm swipe`) 2168 ms da to‘liq oyna o‘zi qaytdi. Ikkalasida ham signal identifikatori va tugash vaqti saqlandi, bildirishnomadagi «To‘xtatish» amali oynani yopdi va xizmat to‘xtadi. Sinov signali ishlatildi, haqiqiy namoz vaqti kutilmadi. Emulyator ishlatilmadi.
+
 ## Ikkala uslubdagi harakat va signal rangi
 
 2026-12-12. [PR #57](https://github.com/JurabekPM/Muslim_App/pull/57) doirasida «Klassik» va «To‘lqinli» uchun bitta umumiy rang saqlanadi. Shafaq, Zumrad, Asal yoki Binafshani ikkala uslubda ham tanlash mumkin. «Saqlash»dan keyin keyingi sinov va namoz signalining qulf ekrani, bosh ekran va boshqa ilovalar ustidagi kartasi shu rangda chiqadi. Tizim bildirishnomasiga ham rang va mos belgi beriladi, yakuniy ko‘rinishni Android boshqaradi. `use_shom`, `wave_color` va namoz jadvali o‘zgarmadi.
