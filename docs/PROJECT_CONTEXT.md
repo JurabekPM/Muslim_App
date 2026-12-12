@@ -2,6 +2,22 @@
 
 Oxirgi yangilanish 2026-12-12. Ushbu qayd foydalanuvchining suhbatdagi qarorlari va tekshirilgan kod holati asosida tuzildi. Keyingi ish tugagach qaydni yangilash uchun ildizdagi `AGENTS.md` ko‘rsatmalarini o‘qing.
 
+## «Namoz eslatmalari» uchun beshta dizayn
+
+2026-12-12. [Faol signalni tiklash](https://github.com/JurabekPM/Muslim_App/pull/58) va [tugma harakatini silliqlash](https://github.com/JurabekPM/Muslim_App/pull/59) o‘zgarishlari `master`ga qo‘shildi. Ishchi va Android Studio nusxalari yangilandi. Android Studio’ning mahalliy sozlamalari saqlandi.
+
+Menyu → Namoz eslatmalari uchun ImageGen bilan tayyorlangan Liquid Glass variantlari. Keyingi namoz, besh vaqt, ovoz, tebranish, qulf uslubi va 10 soniyadan keyingi sinov ko‘rsatilgan. Qo‘qon va vaqtlar namuna sifatida olingan.
+
+| Variant | Joylashuv |
+| --- | --- |
+| [1. Asal](designs/namoz-eslatmalari/01-asal.png) | Ochiq fonda shom manzarali karta, to‘q ko‘k tugmalar va oltin ajratma |
+| [2. Zumrad](designs/namoz-eslatmalari/02-zumrad.png) | Umumiy tugma tepada, namozlar ikki ustunda |
+| [3. Moviy](designs/namoz-eslatmalari/03-moviy.png) | Kunduzgi manzara ustida shaffof panel |
+| [4. Shafaq](designs/namoz-eslatmalari/04-shafaq.png) | «To‘lqinli» uslubiga mos quyosh botishi, markazda vaqt, quyida iliq rangli panel |
+| [5. Binafsha](designs/namoz-eslatmalari/05-binafsha.png) | Tungi manzara, besh vaqtni ko‘rsatuvchi yoy va vertikal jadval |
+
+Barcha PNG fayllar ochib tekshirildi. Matnlar, besh namoz va vaqtlari solishtirildi. Yakuniy tanlov hali qilinmadi. Ruxsatlar va o‘chiq holatni tanlangan dizaynga keyin moslash kerak. Ilova kodi o‘zgarmadi.
+
 ## Faol signal oynasini qaytarish
 
 2026-12-12. [PR #57](https://github.com/JurabekPM/Muslim_App/pull/57) `master`ga qo‘shildi va Android Studio nusxasi yangilandi. Faol signalni tiklash tuzatishi [PR #58](https://github.com/JurabekPM/Muslim_App/pull/58)da.
