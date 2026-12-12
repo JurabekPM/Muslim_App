@@ -6,18 +6,26 @@
 | --- | --- | --- |
 | [![Tog‘ manzarasi ustidagi ixcham signal](bosh-ekran.webp)](bosh-ekran.webp) | [![Chatlar ro‘yxati ustidagi ayni karta](boshqa-ilova.webp)](boshqa-ilova.webp) | [![Shafaq fonidagi to‘liq ekran](qulf-ekrani.webp)](qulf-ekrani.webp) |
 
-[Harakatni ko‘rish · 7 soniya, ovozsiz](signal.webm)
+[Yuqoriga surilgan holat](surish.webp) · [Harakatni ko‘rish · 7 soniya, ovozsiz](signal.webm)
 
 ## Harakat va boshqaruv
 
 - Karta yuqoridan mayin tushadi. Namoz nomi, vaqti, hudud va qolgan soniyalar darhol ko‘rinadi. Karta tanasini bosish yangi oyna ochmaydi. Foydalanuvchi avval alohida bildirishnomani bosishi shart emas.
-- Qulf ekranida asosiy vaqt markazda turadi. Qo‘ng‘iroq atrofidagi shafaq yog‘dusi asta yorishib, so‘nadi. Ikkala ko‘rinishda ham shisha qirrasidagi aks siljiydi, qo‘ng‘iroq yengil tebranadi. Yozuvlar va tugmaning bosish maydoni barqaror qoladi.
-- «To‘xtatish» yagona amal. Uni bosganda ovoz, tebranish va joriy signal tugashi kerak. Holat almashsa ham shu signalning 60 soniyalik muddati davom etadi. Javob bo‘lmasa signal o‘zi tugaydi. Sinov ham shu tartibda ishlaydi.
+- Kartaning ikki chetida, qo‘ng‘iroq va «To‘xtatish» atrofida ko‘k yog‘du yoyiladi. Yorug‘ fonda karta ostidagi nur biroz pasayadi. Qulf ekranida asosiy vaqt joyida qoladi. Qo‘ng‘iroq atrofidagi iliq shafaq yog‘dusi asta yorishib, so‘nadi.
+- Ochiq telefonda «To‘xtatish» bir bosishda ishlaydi. Qulf ekranida ham shu tugmani bosish, ham pastdan yuqoriga surish mumkin. Animatsiya tugashini kutmasdan ovoz va tebranish to‘xtashi kerak. Holat almashsa ham shu signalning 60 soniyalik muddati davom etadi. Javob bo‘lmasa signal o‘zi tugaydi. Sinov ham shu tartibda ishlaydi.
 - Fon, chatlar, hudud va vaqt namuna sifatida chizilgan. Haqiqiy qurilmada amal qiladigan jadval hamda foydalanuvchi tanlagan til ishlatiladi.
+
+## Qulf ekranida yuqoriga surish
+
+[Payme yo‘riqnomasidagi](https://t.me/payme_uz/3241) yuqoriga surib tasdiqlash harakati namuna sifatida olindi. Quyidagi masofa va vaqtlar ushbu prototip uchun tanlandi.
+
+1. Tugma yoki uning atrofidagi pastki qismdan yuqoriga suring. Tizimning pastki navigatsiya chizig‘i uchun joy qoldirilgan. Ko‘k tugma barmoqqa ergashib torayadi va uning ortidan mayin yorug‘lik ko‘tariladi.
+2. Telefon kengligining taxminan 22,5 foizicha masofa bosilganda «Qo‘yib yuboring» yozuvi chiqadi. Barmoq shu holatda qo‘yib yuborilsa, signal tugaydi. Tugma tasdiq belgisiga aylanib, so‘nadi.
+3. Chegaraga yetmasdan qo‘yib yuborilsa yoki barmoq qaytib tushsa, tugma taxminan 385 ms ichida o‘z joyiga qaytadi. Signal va vaqt sanog‘i davom etadi. Yonlama va pastga surish hamda bekor qilingan harakat bosish deb hisoblanmaydi.
 
 ## Tekshiruv va keyingi qadam
 
-Brauzerda 320 va 736 piksel kengliklarda uchala holat, har biridagi yagona tugma va qayta ko‘rish tekshirildi. Karta ikki fonda ham bir joyda turdi. Vaqtni tezlatib, holat almashsa ham signal 60 soniyada tugashi tekshirildi. Video oxirigacha ijro etildi.
+Brauzerda 320 va 736 piksel kengliklarda uchala holat, bosish, to‘liq va qisqa surish, yonlama va pastga tortish, bekor qilish, klaviatura hamda qayta ko‘rish tekshirildi. Karta ikki fonda ham bir joyda turdi. Vaqtni tezlatib, holat almashsa ham signal 60 soniyada tugashi tekshirildi. Video oxirigacha ijro etildi.
 
 Dizayn tasdiqlangach, [joriy signal oqimida](https://github.com/JurabekPM/Muslim_App/pull/52) ikkita ketma-ket oyna chiqishini bartaraf etish va Samsung’da ruxsatlar, kartaning takrorlanmasligi, qulfga qaytish hamda o‘chirishni tekshirish kerak. Ushbu rasmlar va video qurilma sinovidan olinmagan.
 

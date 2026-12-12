@@ -6,7 +6,9 @@ Oxirgi yangilanish 2026-12-12. Ushbu qayd foydalanuvchining suhbatdagi qarorlari
 
 2026-12-12. Telefon ochiq bo‘lsa, bosh ekranda ham, boshqa ilovada ham ayni ixcham karta darhol tepada chiqishi kerak. [PR #52](https://github.com/JurabekPM/Muslim_App/pull/52) dagi avval bildirishnoma, keyin uni bosib shisha oynani ochish tartibi bekor qilindi. Karta tanasi boshqa oyna ochmaydi. Yagona amal «To‘xtatish». Ekran o‘chiq yoki telefon qulflangan bo‘lsa, to‘liq ekran kerak.
 
-[Uchta rasm va harakat namunasi](designs/prayer-alarm-unified/README.md) ko‘rib chiqish uchun tayyor. Telegram uslubidagi ixcham joylashuv, shisha qirrasida siljiydigan yorug‘lik, yumshoq soya va qulf ekranida shafaq ishlatildi. Brauzer prototipida tugma, ikki fonda karta joylashuvi va holatlar o‘rtasida davom etadigan 60 soniyalik sanoq tekshirildi. Android kodi o‘zgarmadi. Dizayn tanlangach, Samsung’da kartani bevosita chiqarish va qulf holati almashishini ADB orqali tekshirish kerak. Emulyator ishlatilmaydi.
+[Dizayn va video](designs/prayer-alarm-unified/README.md) · [Qulf ekranida yuqoriga surish](designs/prayer-alarm-unified/surish.webp). Foydalanuvchi qulf ekranida bosish va yuqoriga surishning ikkalasini ham tanladi. Qisqa yoki bekor qilingan surishda tugma joyiga qaytadi, signal davom etadi. Ochiq telefonda bir bosish saqlanadi. Telegram uslubidagi karta, qo‘ng‘iroq va tugma atrofidagi soyali yog‘du kuchaytirildi. Liquid Glass effekti shisha qirrasidagi aks va yorug‘lik orqali berildi.
+
+Brauzer prototipida bosish, yuqoriga surish, tugmaning qaytishi, ikki fonda karta joylashuvi va holatlar o‘rtasida davom etadigan 60 soniyalik sanoq tekshirildi. Android kodi o‘zgarmadi. Yangilangan dizayn tasdiqlangach, Samsung’da kartani bevosita chiqarish, qulf holati almashishi va pastki navigatsiya bilan surish ishorasi to‘qnashmasligini ADB orqali tekshirish kerak. Emulyator ishlatilmaydi.
 
 ## Qanday davom ettirish kerak
 
