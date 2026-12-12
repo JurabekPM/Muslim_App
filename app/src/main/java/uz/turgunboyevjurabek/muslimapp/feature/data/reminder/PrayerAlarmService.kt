@@ -2,10 +2,13 @@ package uz.turgunboyevjurabek.muslimapp.feature.data.reminder
 
 import android.app.NotificationChannel
 import android.app.NotificationManager
+import android.app.KeyguardManager
 import android.app.PendingIntent
 import android.app.Service
 import android.content.Context
+import android.content.BroadcastReceiver
 import android.content.Intent
+import android.content.IntentFilter
 import android.media.AudioAttributes
 import android.media.MediaPlayer
 import android.os.*
@@ -30,6 +33,9 @@ internal class PrayerAlarmService : Service() {
     private var vibrator: Vibrator? = null
     private var token: String? = null
     private var testAlarm = false
+    private var screenReceiver: BroadcastReceiver? = null
+    private var resumeCheck: Job? = null
+    private var visibleLockToken: String? = null
     private val notifications by lazy { ReminderNotifications(this) }
     private val attributes = AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM)
         .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build()
@@ -91,6 +97,7 @@ internal class PrayerAlarmService : Service() {
             return
         }
         stayAwake(remaining + 2_000)
+        watchLockScreen(intent, incoming, deadline)
         timer = scope.launch {
             delay(remaining)
             finishAlarm()
@@ -107,6 +114,32 @@ internal class PrayerAlarmService : Service() {
         if (settings.vibration && (Build.VERSION.SDK_INT < 26 || channel?.shouldVibrate() == true)) {
             vibrate()
         }
+    }
+
+    // On Samsung a Home gesture can put the alarm task behind the keyguard.
+    // Restore it only when the user wakes the locked device during this same ring.
+    private fun watchLockScreen(signal: Intent, current: String, deadline: Long) {
+        val guard = getSystemService(KeyguardManager::class.java)
+        val power = getSystemService(PowerManager::class.java)
+        val manager = getSystemService(NotificationManager::class.java)
+        val receiver = object : BroadcastReceiver() {
+            override fun onReceive(context: Context, intent: Intent) {
+                if (intent.action != Intent.ACTION_SCREEN_ON) return
+                resumeCheck?.cancel()
+                resumeCheck = scope.launch {
+                    // Give an existing lock window time to resume before requesting another.
+                    delay(450)
+                    if (token != current || visibleLockToken == current || !power.isInteractive ||
+                        !guard.isKeyguardLocked || SystemClock.elapsedRealtime() >= deadline ||
+                        (Build.VERSION.SDK_INT >= 34 && !manager.canUseFullScreenIntent())
+                    ) return@launch
+                    startForeground(ReminderNotifications.RING_ID, notifications.build(signal, systemPlayback = false))
+                }
+            }
+        }
+        ContextCompat.registerReceiver(this, receiver, IntentFilter(Intent.ACTION_SCREEN_ON),
+            ContextCompat.RECEIVER_NOT_EXPORTED)
+        screenReceiver = receiver
     }
 
     @Suppress("DEPRECATION")
@@ -133,6 +166,11 @@ internal class PrayerAlarmService : Service() {
     }
 
     private fun releasePlayback() {
+        screenReceiver?.let { unregisterReceiver(it) }
+        screenReceiver = null
+        resumeCheck?.cancel()
+        resumeCheck = null
+        visibleLockToken = null
         timer?.cancel()
         timer = null
         mutableDeadline.value = null
@@ -183,5 +221,12 @@ internal class PrayerAlarmService : Service() {
         }
 
         fun isRinging(token: String?) = token != null && instance?.token == token
+
+        fun lockVisible(token: String?, visible: Boolean) {
+            val service = instance ?: return
+            if (token != null && token == service.token) {
+                service.visibleLockToken = if (visible) token else null
+            }
+        }
     }
 }

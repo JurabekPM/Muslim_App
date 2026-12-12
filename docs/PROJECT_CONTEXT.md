@@ -16,7 +16,11 @@ Brauzer prototipida bosish, yuqoriga surish, tugmaning qaytishi, ikki fonda kart
 
 Qulf ekranida [besh namoz va sinovning qisqa nomlari](designs/prayer-alarm-unified/typography-bold/c-nomlar.webp) ishlatiladi. To‘liq jumla bildirishnomada qoladi. Nunito Bold, yumaloq raqamlar va shafaq foni oflayn ishlaydi. Keng yotiq oynada boshqaruv o‘ngga o‘tadi. «To‘xtatish»ni bosish yoki pastki boshqaruvdan yuqoriga surib qo‘yib yuborish mavjud signalni o‘chiradi. Qisqa, yonlama yoki bekor qilingan ishorada signal davom etishi kerak.
 
-Debug va AndroidTest APK’lari yig‘ildi. 58 ta mahalliy unit test o‘tdi. Release lint 0 ta xato va 6 ta ogohlantirish qayd etdi. Foydalanuvchi Samsung sinovini keyinga qoldirdi. Emulyator ishlatilmadi. Telefon qaytganda ADB manzilini yangidan tekshirish, `AlarmFaceTest` hamda `PrayerAlarmTest`ni ishga tushirish, 10 soniyalik sinovda qulf ustidagi ko‘rinish, bosish, qisqa va to‘liq surish, pastki tizim navigatsiyasi hamda qayta qulflashni tekshirish kerak.
+2026-12-12. [PR #54](https://github.com/JurabekPM/Muslim_App/pull/54) Samsung SM-S916N (API 37) da ADB bilan tekshirildi. Pastki chetdan Home ishorasi bilan chiqilgach, qulf ekranida signal oynasi qaytmayotgan edi. Endi ekran uyg‘onganda telefon hali qulflangan, signal faol va oyna yashirin bo‘lsa, xizmat ayni signal bildirishnomasini yangilaydi. Samsung avval kartani, taxminan 5–6 soniyadan so‘ng to‘liq oynani ko‘rsatdi. Signal identifikatori va tugash vaqti o‘zgarmadi. Bosish va to‘liq yuqoriga surish signalni to‘xtatdi. Qisqa va yonlama surish signalni o‘chirmadi.
+
+`AlarmFaceTest` va `PrayerAlarmTest`dagi 7 ta test hamda alohida `PrayerAlarmLockTest` o‘tdi. Oxirgisini ekran o‘chiq va qulflangan paytda `-e lockedAlarm relock` bilan boshlang. Signal ko‘ringach Home ishorasi bilan chiqing, ekranni o‘chirib yoqing va oyna qaytgach «To‘xtatish»ni bosing. Yakuniy avtomatik sinovda 10 soniyalik kutishdan 103 ms keyin signal keldi va 60,040 soniyada tugadi. Ovoz, takroriy tebranish va xizmatning yopilishi ADB orqali tekshirildi. 58 ta unit test o‘tdi. Release lint 0 ta xato va 6 ta ogohlantirish qayd etdi. Emulyator ishlatilmadi.
+
+Ochiq telefonda [tasdiqlangan ko‘k karta](designs/prayer-alarm-unified/bosh-ekran.webp) hali darhol chiqmaydi. Samsung tizim bildirishnomasini ko‘rsatadi. Boshqa ilovalar ustida ko‘rsatish ruxsati yoqilmadi. Qulf ekraniga berilgan ruxsat bundan alohida.
 
 ## PR #52 dagi avvalgi holat va tekshiruvlar
 

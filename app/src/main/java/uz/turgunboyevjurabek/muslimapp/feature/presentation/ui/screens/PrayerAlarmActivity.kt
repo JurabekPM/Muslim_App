@@ -91,6 +91,16 @@ internal class PrayerAlarmActivity : ComponentActivity() {
         }
     }
 
+    override fun onResume() {
+        super.onResume()
+        if (!compact) PrayerAlarmService.lockVisible(intent.data?.lastPathSegment, true)
+    }
+
+    override fun onPause() {
+        if (!compact) PrayerAlarmService.lockVisible(intent.data?.lastPathSegment, false)
+        super.onPause()
+    }
+
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
