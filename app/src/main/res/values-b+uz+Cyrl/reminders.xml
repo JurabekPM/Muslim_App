@@ -32,4 +32,8 @@
     <string name="alarm_overlay_settings">Бошқа иловалар устида кўрсатиш</string>
     <string name="alarm_overlay_hint">Карта фақат сигнал чалаётганда бошқа иловалар устида кўринади. Рухсатсиз оддий билдиришнома келади.</string>
     <string name="alarm_overlay_allowed">Рухсат берилган. Карта фақат сигнал чалаётганда бошқа иловалар устида кўринади.</string>
+    <string name="alarm_lock_style">Қулф экрани услуби</string>
+    <string name="alarm_style_classic">Классик</string>
+    <string name="alarm_style_shom">Шом</string>
+    <string name="shom_stop">Сигнални тўхтатиш</string>
 </resources>

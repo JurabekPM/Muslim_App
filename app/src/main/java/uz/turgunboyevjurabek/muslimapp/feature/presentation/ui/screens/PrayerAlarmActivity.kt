@@ -52,29 +52,50 @@ internal class PrayerAlarmActivity : ComponentActivity() {
             val current = alarmIntent ?: return@setContent
             val token = current.data?.lastPathSegment
             val deadline = current.getLongExtra(ReminderNotifications.EXTRA_DEADLINE, 0)
-            val stop = {
-                if (token != null) ReminderNotifications.stop(this, token)
-                finishAndRemoveTask()
-            }
-            BackHandler(onBack = stop)
-            LaunchedEffect(token) {
-                val manager = getSystemService(NotificationManager::class.java)
-                while (SystemClock.elapsedRealtime() < deadline) {
-                    val active = PrayerAlarmService.isRinging(token) || manager.activeNotifications.any {
-                        it.id == ReminderNotifications.RING_ID && it.notification.extras.getString(ReminderNotifications.EXTRA_TOKEN) == token
-                    }
-                    if (!active || unlocked()) break
-                    delay(350)
+            val shom = current.getBooleanExtra(ReminderNotifications.EXTRA_USE_SHOM, false)
+            key(token) {
+                var active by remember { mutableStateOf(true) }
+                fun finishCurrent() {
+                    if (alarmIntent === current && !isFinishing) finishAndRemoveTask()
                 }
-                finishAndRemoveTask()
-            }
-            MuslimAppTheme(darkTheme = true) {
-                val title = current.getStringExtra(ReminderNotifications.EXTRA_TITLE).orEmpty()
-                val time = current.getStringExtra(ReminderNotifications.EXTRA_TIME).orEmpty()
-                val region = current.getStringExtra(ReminderNotifications.EXTRA_REGION).orEmpty()
-                key(token) {
-                    val shortTitle = current.getStringExtra(ReminderNotifications.EXTRA_SHORT_TITLE) ?: title
-                    AlarmFace(shortTitle, time, region, deadline, stop)
+                fun stopCurrent() {
+                    if (active && token != null && alarmIntent === current) {
+                        active = false
+                        ReminderNotifications.stop(this@PrayerAlarmActivity, token)
+                    }
+                }
+                LaunchedEffect(Unit) {
+                    val manager = getSystemService(NotificationManager::class.java)
+                    while (active) {
+                        if (unlocked()) {
+                            finishCurrent()
+                            break
+                        }
+                        val remaining = deadline - SystemClock.elapsedRealtime()
+                        val ringing = PrayerAlarmService.isRinging(token) || manager.activeNotifications.any {
+                            it.id == ReminderNotifications.RING_ID &&
+                                it.notification.extras.getString(ReminderNotifications.EXTRA_TOKEN) == token
+                        }
+                        if (!ringing || (deadline > 0 && remaining <= 0)) {
+                            active = false
+                            if (!shom) finishCurrent()
+                            break
+                        }
+                        delay(if (deadline > 0) minOf(remaining, 250L) else 250L)
+                    }
+                }
+                MuslimAppTheme(darkTheme = true) {
+                    val title = current.getStringExtra(ReminderNotifications.EXTRA_SHORT_TITLE)
+                        ?: current.getStringExtra(ReminderNotifications.EXTRA_TITLE).orEmpty()
+                    val time = current.getStringExtra(ReminderNotifications.EXTRA_TIME).orEmpty()
+                    val region = current.getStringExtra(ReminderNotifications.EXTRA_REGION).orEmpty()
+                    if (shom) {
+                        ShomAlarmFace(title, time, region, deadline, active, ::stopCurrent, ::finishCurrent)
+                    } else {
+                        val stop = { stopCurrent(); finishCurrent() }
+                        BackHandler(onBack = stop)
+                        AlarmFace(title, time, region, deadline, stop)
+                    }
                 }
             }
         }

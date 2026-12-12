@@ -36,6 +36,7 @@ internal class PrayerReminders @Inject constructor(
     private val mutableSettings = MutableStateFlow(ReminderSettings(
         prefs.getBoolean("enabled", false), prefs.getStringSet("prayers", initial.prayers)!!.toSet(),
         prefs.getBoolean("sound", true), prefs.getBoolean("vibration", true),
+        useShom = prefs.getBoolean("use_shom", initial.useShom),
     ))
     val settings = mutableSettings.asStateFlow()
     private val mutableStatus = MutableStateFlow<ReminderStatus?>(null)
@@ -66,15 +67,24 @@ internal class PrayerReminders @Inject constructor(
         scope.launch { store.changes.collect { if (settings.value.enabled) reconcile() } }
     }
 
+    fun setShomLockScreen(useShom: Boolean) = update(settings.value.copy(useShom = useShom))
+
     fun update(value: ReminderSettings) {
+        val previous = settings.value
+        if (value == previous) return
+        // The lock screen is chosen at delivery. A style change must not replace scheduled alarms.
+        val needsSync = value != previous.copy(useShom = value.useShom)
         prefs.edit {
-            putBoolean("enabled", value.enabled)
-            putStringSet("prayers", value.prayers)
-            putBoolean("sound", value.sound)
-            putBoolean("vibration", value.vibration)
+            if (value.useShom != previous.useShom) putBoolean("use_shom", value.useShom)
+            if (needsSync) {
+                putBoolean("enabled", value.enabled)
+                putStringSet("prayers", value.prayers)
+                putBoolean("sound", value.sound)
+                putBoolean("vibration", value.vibration)
+            }
         }
         mutableSettings.value = value
-        sync()
+        if (needsSync) sync()
     }
 
     fun sync() { scope.launch { reconcile() } }

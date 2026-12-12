@@ -2,6 +2,18 @@
 
 Oxirgi yangilanish 2026-12-12. Ushbu qayd foydalanuvchining suhbatdagi qarorlari va tekshirilgan kod holati asosida tuzildi. Keyingi ish tugagach qaydni yangilash uchun ildizdagi `AGENTS.md` ko‘rsatmalarini o‘qing.
 
+## Qulf ekranida «Klassik» yoki «Shom»
+
+2026-12-12. [PR #55](https://github.com/JurabekPM/Muslim_App/pull/55) bilan #46–48 va #52–54 ham `master`ga qo‘shildi. Ishchi nusxadagi `master` va Android Studio nusxasi shu holatgacha yangilandi. #49–51 alohida dizayn takliflari bo‘lib qoldi.
+
+«Menyu → Namoz eslatmalari → Qulf ekrani uslubi»da dastlab «Klassik» tanlangan. «Shom» tanlansa, keyingi sinov va barcha namozlarning qulf ekranida [shafaq fonidagi to‘lqin](designs/shom/namuna.png) chiqadi. Tanlov sakkiz tilda mavjud va jadvalni almashtirmaydi. Shafaq asosiy rang, qolgan uch rang komponentga parametr sifatida beriladi. Telefon ochiq bo‘lsa, ikkala uslubda ham ko‘k karta saqlanadi.
+
+Pastki panelni bosish yoki ekran balandligining 70/786 qismicha yuqoriga surib qo‘yib yuborish ayni signalni to‘xtatadi. ✓ chiqqach ham barmoqni ushlab turish, yuqorigacha tortish va qaytarish mumkin. Qisqa yoki uzilgan surishda signal davom etadi. Ovoz va tebranish darhol o‘chadi, panel 750 ms da chiqadi. Kam harakat rejimida 150 ms davomida so‘nadi. Signal o‘zi tugasa, panel barmoq uzilguncha harakatni kuzatadi.
+
+Samsung SM-S916N (API 37) da ADB orqali tekshirildi. 42 ta avtomatik qurilma sinovi va 68 ta unit test o‘tdi. 10 soniyalik sinov belgilangan paytdan 193 ms keyin boshlandi va 60,008 soniya davom etdi. Ochiq telefonda bosh ekran va Kalkulyator ustidagi bitta 1080 px oyna, tugma bilan yopish va qayta ishga tushmaydigan ovoz tekshirildi. «Yaqin masjidlar» qidiruv testida natijani tekshirishdan oldin klaviatura yopiladi. Sahifaning o‘zi o‘zgarmadi.
+
+Qulflangan Samsung’da `PrayerAlarmLockTest` uchun `-e lockedAlarm shom` haqiqiy sinov signalini yoqadi. Qisqa surish, tepada ikki soniya kutish, pastga qaytish va ikkinchi surishda o‘chirish tekshirildi. Telefon qulfda qoldi va oldingi uslub tiklandi. Sinov yozuvi mahalliy saqlandi. APK va AAB yig‘ildi, release lintda 0 xato va avvalgi 6 ogohlantirish qoldi. Namunadagi ikkala Node.js tekshiruvi o‘tdi. TalkBack amali semantika orqali tekshirildi. Haqiqiy navbatdagi namoz vaqti kutilmadi. Emulyator va unga mo‘ljallangan, saqlangan jadvalni almashtiradigan ikki sinov ishlatilmadi.
+
 ## Namoz signali uchun yangi qaror
 
 2026-12-12. Telefon ochiq bo‘lsa, bosh ekranda ham, boshqa ilovada ham ayni ixcham karta darhol tepada chiqishi kerak. [PR #52](https://github.com/JurabekPM/Muslim_App/pull/52) dagi avval bildirishnoma, keyin uni bosib shisha oynani ochish tartibi bekor qilindi. Karta tanasi boshqa oyna ochmaydi. Yagona amal «To‘xtatish». Ekran o‘chiq yoki telefon qulflangan bo‘lsa, to‘liq ekran kerak.
