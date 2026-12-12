@@ -8,6 +8,20 @@
 
 [Yuqoriga surilgan holat](surish.webp) · [Harakatni ko‘rish · 7 soniya, ovozsiz](signal.webm)
 
+## Qulf ekranidagi yozuvlar
+
+![Namoz nomi, soat va hudud yozuvining uch varianti](typography/taqqoslash.png)
+
+[Uchala ko‘rinishni to‘liq ekranda solishtirish](typography/ekranlar.webp)
+
+| Variant | Matn va joylashuv | Shrift |
+| --- | --- | --- |
+| [A · Mayin](typography/a-mayin.webp) | «Shom namozi» soat tepasida. Yumaloq raqamlar ostida hudud nomi shaffof kapsulada turadi. | [Nunito](https://fonts.google.com/specimen/Nunito) 600, 400 va 500 |
+| [B · Sodda](typography/b-sodda.webp) | Hudud tepada. Yirik soat ostidagi «Shom vaqti kirdi» jumlasi signal sababini bildiradi. | Soat uchun Roboto Flex 335, qolgan yozuvlar uchun [Manrope](https://fonts.google.com/specimen/Manrope) 500 |
+| [C · Nafis](typography/c-nafis.webp) | «Shom vaqti» oltin tusdagi kursivda. Raqamlar ingichka, hudud nomi soat ostida. | [Lora](https://fonts.google.com/specimen/Lora) Italic 500 va Manrope 300, 500 |
+
+Tanlov ochiq. Uchta rasmda ham fon, yog‘du va signalni o‘chirish boshqaruvlari bir xil. Yuqoridagi videoda oldingi yozuvlar bilan surish harakati ko‘rsatilgan.
+
 ## Harakat va boshqaruv
 
 - Karta yuqoridan mayin tushadi. Namoz nomi, vaqti, hudud va qolgan soniyalar darhol ko‘rinadi. Karta tanasini bosish yangi oyna ochmaydi. Foydalanuvchi avval alohida bildirishnomani bosishi shart emas.

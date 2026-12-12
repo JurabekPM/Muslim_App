@@ -10,6 +10,8 @@ Oxirgi yangilanish 2026-12-12. Ushbu qayd foydalanuvchining suhbatdagi qarorlari
 
 Brauzer prototipida bosish, yuqoriga surish, tugmaning qaytishi, ikki fonda karta joylashuvi va holatlar o‘rtasida davom etadigan 60 soniyalik sanoq tekshirildi. Android kodi o‘zgarmadi. Yangilangan dizayn tasdiqlangach, Samsung’da kartani bevosita chiqarish, qulf holati almashishi va pastki navigatsiya bilan surish ishorasi to‘qnashmasligini ADB orqali tekshirish kerak. Emulyator ishlatilmaydi.
 
+[Qulf ekranidagi yozuvlar](designs/prayer-alarm-unified/typography/taqqoslash.png) · [To‘liq ekranlar](designs/prayer-alarm-unified/typography/ekranlar.webp). 2026-12-12 kuni uch variant tayyorlandi. A — «Shom namozi», B — «Shom vaqti kirdi», C — «Shom vaqti». 1170 × 2535 o‘lchamdagi uchta rasmda namoz nomi, vaqt va hududning markazda turishi hamda bir-biriga tegmasligi tekshirildi. Tanlov kutilmoqda. Android kodiga qo‘llanmagan.
+
 ## Qanday davom ettirish kerak
 
 Yangi Codex chatida ushbu loyiha papkasini oching va quyidagini yuboring.
