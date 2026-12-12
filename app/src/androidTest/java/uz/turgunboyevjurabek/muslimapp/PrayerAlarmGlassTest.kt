@@ -3,6 +3,7 @@ package uz.turgunboyevjurabek.muslimapp
 import android.app.KeyguardManager
 import android.app.Notification
 import android.app.NotificationManager
+import android.content.Context
 import android.os.Bundle
 import android.os.PowerManager
 import android.os.SystemClock
@@ -24,6 +25,8 @@ import uz.turgunboyevjurabek.muslimapp.core.MyApplication
 import uz.turgunboyevjurabek.muslimapp.core.utils.AppLanguage
 import uz.turgunboyevjurabek.muslimapp.feature.data.reminder.PrayerAlarmService
 import uz.turgunboyevjurabek.muslimapp.feature.data.reminder.ReminderNotifications
+import uz.turgunboyevjurabek.muslimapp.feature.domain.model.Regions
+import uz.turgunboyevjurabek.muslimapp.feature.domain.model.ReminderSettings
 
 /** Opt in with -e glassAlarm true. Tap Stop over Home or another app within 50 seconds. */
 @SdkSuppress(minSdkVersion = 29)
@@ -31,17 +34,62 @@ class PrayerAlarmGlassTest {
     private val instrumentation = InstrumentationRegistry.getInstrumentation()
 
     // Inspect only this process's windows. The underlying app must keep input focus.
+    private fun glassViews() = WindowInspector.getGlobalWindowViews().filter { view ->
+        val params = view.layoutParams as? WindowManager.LayoutParams
+        params != null && params.type == WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY &&
+            params.title.toString() == "Muslim App • Prayer alarm" && view.isShown && view.isLaidOut &&
+            params.flags and WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE != 0
+    }
+
     private fun glassWindows(): Int {
         var count = 0
-        instrumentation.runOnMainSync {
-            count = WindowInspector.getGlobalWindowViews().count { view ->
-                val params = view.layoutParams as? WindowManager.LayoutParams
-                params != null && params.type == WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY &&
-                    params.title.toString() == "Muslim App • Prayer alarm" && view.isShown && view.isLaidOut &&
-                    params.flags and WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE != 0
+        instrumentation.runOnMainSync { count = glassViews().size }
+        return count
+    }
+
+    @Test fun notificationTapRestoresMissingGlassWithoutRestartingTheAlarm() = runBlocking {
+        val app = instrumentation.targetContext.applicationContext
+        val manager = app.getSystemService(NotificationManager::class.java)
+        val notifications = ReminderNotifications(app)
+        val settings = ReminderSettings(sound = false, vibration = false)
+        fun ring() = manager.activeNotifications.singleOrNull { it.id == ReminderNotifications.RING_ID }
+        assumeTrue(app.getSystemService(PowerManager::class.java).isInteractive &&
+            !app.getSystemService(KeyguardManager::class.java).isKeyguardLocked)
+        assumeTrue(Settings.canDrawOverlays(app) && notifications.available(settings))
+        assumeTrue(ring() == null && PrayerAlarmService.deadline.value == null)
+        ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+            val signal = checkNotNull(notifications.prepare(settings, Regions.resolve(null), null))
+            val token = checkNotNull(signal.data?.lastPathSegment)
+            try {
+                scenario.onActivity { it.startService(signal) }
+                withTimeout(5_000) { while (ring() == null || glassWindows() == 0) delay(50) }
+                val original = checkNotNull(ring()).notification
+                val tap = checkNotNull(original.contentIntent)
+                // Simulate the OS detaching only this app's overlay while playback stays active.
+                scenario.onActivity {
+                    val view = glassViews().single()
+                    (view.context.getSystemService(Context.WINDOW_SERVICE) as WindowManager).removeViewImmediate(view)
+                }
+                assertEquals(0, glassWindows())
+                tap.send()
+                withTimeout(4_000) { while (glassWindows() == 0) delay(50) }
+                tap.send()
+                delay(500)
+                assertEquals(1, glassWindows())
+                val restored = checkNotNull(ring()).notification
+                assertEquals(token, restored.extras.getString(ReminderNotifications.EXTRA_TOKEN))
+                assertTrue(kotlin.math.abs(original.`when` - restored.`when`) < 200)
+                assertNull(restored.fullScreenIntent)
+                restored.actions.single().actionIntent.send()
+                withTimeout(3_000) { while (glassWindows() != 0 || ring() != null) delay(50) }
+                tap.send()
+                delay(500)
+                assertNull(ring())
+                assertEquals(0, glassWindows())
+            } finally {
+                instrumentation.runOnMainSync { PrayerAlarmService.stopIfCurrent(token) }
             }
         }
-        return count
     }
 
     @Test fun unlockedPreviewStopsFromGlassCard() = runBlocking {
@@ -73,7 +121,7 @@ class PrayerAlarmGlassTest {
                 assertTrue(SystemClock.elapsedRealtime() >= deadline - 150)
                 assertEquals(ReminderNotifications.GLASS_CHANNEL, alarm.channelId)
                 assertTrue(alarm.flags and Notification.FLAG_FOREGROUND_SERVICE != 0)
-                assertNull(alarm.contentIntent)
+                checkNotNull(alarm.contentIntent)
                 assertNull(alarm.fullScreenIntent)
                 assertEquals(local.getString(R.string.alarm_stop), alarm.actions.single().title)
                 withTimeout(3_000) { while (glassWindows() == 0) delay(100) }

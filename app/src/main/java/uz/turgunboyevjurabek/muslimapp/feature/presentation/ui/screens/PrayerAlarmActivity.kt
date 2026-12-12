@@ -8,25 +8,51 @@ import android.os.Build
 import android.os.Bundle
 import android.os.PowerManager
 import android.os.SystemClock
+import android.view.Gravity
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
+import uz.turgunboyevjurabek.muslimapp.R
 import uz.turgunboyevjurabek.muslimapp.core.utils.AppLanguage
 import uz.turgunboyevjurabek.muslimapp.feature.data.reminder.ReminderNotifications
 import uz.turgunboyevjurabek.muslimapp.feature.data.reminder.PrayerAlarmService
 import uz.turgunboyevjurabek.muslimapp.feature.data.reminder.alarmColor
+import uz.turgunboyevjurabek.muslimapp.feature.data.reminder.alarmCardTitle
+import uz.turgunboyevjurabek.muslimapp.feature.data.reminder.alarmDeadline
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.theme.MuslimAppTheme
 
 internal class PrayerAlarmActivity : ComponentActivity() {
     private var alarmIntent by mutableStateOf<Intent?>(null)
+    private var compact = false
 
     private fun unlocked() = getSystemService(PowerManager::class.java).isInteractive &&
         !getSystemService(KeyguardManager::class.java).isKeyguardLocked
+
+    private fun isActive(signal: Intent): Boolean {
+        val token = signal.data?.lastPathSegment ?: return false
+        if (signal.alarmDeadline <= SystemClock.elapsedRealtime()) return false
+        if (PrayerAlarmService.isRinging(token)) return true
+        // Only the notification-only fallback has no in-process service. A delayed system UI
+        // removal after Stop must never bring a service-owned alarm back.
+        return signal.getBooleanExtra(ReminderNotifications.EXTRA_SYSTEM_PLAYBACK, false) &&
+            getSystemService(NotificationManager::class.java).activeNotifications.any {
+                it.id == ReminderNotifications.RING_ID && it.tag == token
+            }
+    }
+
+    private fun handledByOverlay(signal: Intent): Boolean {
+        val token = signal.data?.lastPathSegment ?: return false
+        return PrayerAlarmService.restoreCard(token) || signal.action != Intent.ACTION_VIEW
+    }
 
     override fun attachBaseContext(newBase: Context) {
         super.attachBaseContext(AppLanguage.load(newBase).localize(newBase))
@@ -34,25 +60,36 @@ internal class PrayerAlarmActivity : ComponentActivity() {
 
     @Suppress("DEPRECATION")
     override fun onCreate(savedInstanceState: Bundle?) {
+        compact = unlocked()
+        if (compact) setTheme(R.style.Theme_MuslimApp_PrayerAlarm_Card)
         super.onCreate(savedInstanceState)
-        if (unlocked()) {
+        if (!isActive(intent) || (compact && handledByOverlay(intent))) {
             finishAndRemoveTask()
             return
         }
         if (Build.VERSION.SDK_INT >= 27) {
-            setShowWhenLocked(true)
-            setTurnScreenOn(true)
-        } else {
+            setShowWhenLocked(!compact)
+            setTurnScreenOn(!compact)
+        } else if (!compact) {
             window.addFlags(WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED or WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON)
         }
-        window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-        val bars = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT)
-        enableEdgeToEdge(statusBarStyle = bars, navigationBarStyle = bars)
+        if (compact) {
+            // The explicit tap still gets a usable card on devices without overlay permission.
+            window.setGravity(Gravity.TOP or Gravity.CENTER_HORIZONTAL)
+            val metrics = resources.displayMetrics
+            window.setLayout(minOf((520 * metrics.density).toInt(), metrics.widthPixels),
+                WindowManager.LayoutParams.WRAP_CONTENT)
+            setFinishOnTouchOutside(true)
+        } else {
+            window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+            val bars = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT)
+            enableEdgeToEdge(statusBarStyle = bars, navigationBarStyle = bars)
+        }
         alarmIntent = intent
         setContent {
             val current = alarmIntent ?: return@setContent
             val token = current.data?.lastPathSegment
-            val deadline = current.getLongExtra(ReminderNotifications.EXTRA_DEADLINE, 0)
+            val deadline = current.alarmDeadline
             val shom = current.getBooleanExtra(ReminderNotifications.EXTRA_USE_SHOM, false)
             key(token) {
                 var active by remember { mutableStateOf(true) }
@@ -66,23 +103,18 @@ internal class PrayerAlarmActivity : ComponentActivity() {
                     }
                 }
                 LaunchedEffect(Unit) {
-                    val manager = getSystemService(NotificationManager::class.java)
                     while (active) {
-                        if (unlocked()) {
+                        if (unlocked() != compact) {
+                            if (!compact && token != null) PrayerAlarmService.restoreCard(token)
                             finishCurrent()
                             break
                         }
-                        val remaining = deadline - SystemClock.elapsedRealtime()
-                        val ringing = PrayerAlarmService.isRinging(token) || manager.activeNotifications.any {
-                            it.id == ReminderNotifications.RING_ID &&
-                                it.notification.extras.getString(ReminderNotifications.EXTRA_TOKEN) == token
-                        }
-                        if (!ringing || (deadline > 0 && remaining <= 0)) {
+                        if (!isActive(current)) {
                             active = false
-                            if (!shom) finishCurrent()
+                            if (compact || !shom) finishCurrent()
                             break
                         }
-                        delay(if (deadline > 0) minOf(remaining, 250L) else 250L)
+                        delay((deadline - SystemClock.elapsedRealtime()).coerceIn(1L, 250L))
                     }
                 }
                 MuslimAppTheme(darkTheme = true) {
@@ -91,7 +123,14 @@ internal class PrayerAlarmActivity : ComponentActivity() {
                     val time = current.getStringExtra(ReminderNotifications.EXTRA_TIME).orEmpty()
                     val region = current.getStringExtra(ReminderNotifications.EXTRA_REGION).orEmpty()
                     val color = current.alarmColor
-                    if (shom) {
+                    if (compact) {
+                        Box(Modifier.padding(start = 7.dp, end = 7.dp, top = 8.dp, bottom = 32.dp)) {
+                            AlarmCard(alarmCardTitle(current), time, region, deadline, color) {
+                                stopCurrent()
+                                finishCurrent()
+                            }
+                        }
+                    } else if (shom) {
                         ShomAlarmFace(title, time, region, deadline, active, ::stopCurrent, ::finishCurrent,
                             palette = color.palette)
                     } else {
@@ -105,18 +144,24 @@ internal class PrayerAlarmActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
-        PrayerAlarmService.lockVisible(intent.data?.lastPathSegment, true)
+        if (!compact && !isFinishing) PrayerAlarmService.lockVisible(intent.data?.lastPathSegment, true)
     }
 
     override fun onPause() {
-        PrayerAlarmService.lockVisible(intent.data?.lastPathSegment, false)
+        if (!compact) PrayerAlarmService.lockVisible(intent.data?.lastPathSegment, false)
         super.onPause()
     }
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
+        if (!isActive(intent)) return
+        val nowCompact = unlocked()
+        if (nowCompact && handledByOverlay(intent)) {
+            finishAndRemoveTask()
+            return
+        }
         setIntent(intent)
-        alarmIntent = intent
-        if (unlocked()) finishAndRemoveTask()
+        if (nowCompact != compact) recreate()
+        else if (alarmIntent?.data != intent.data) alarmIntent = intent
     }
 }

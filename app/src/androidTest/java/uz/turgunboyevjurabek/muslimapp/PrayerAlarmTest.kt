@@ -67,6 +67,25 @@ class PrayerAlarmTest {
         }
     }
 
+    @Test fun notificationTapIsDistinctFromStopAndRepostingUsesOnlyRemainingTime() {
+        val notifications = ReminderNotifications(context)
+        val settings = ReminderSettings(sound = false, vibration = false)
+        assumeTrue(notifications.available(settings))
+        val signal = checkNotNull(notifications.prepare(settings, Regions.resolve(null), null))
+            .putExtra(ReminderNotifications.EXTRA_DEADLINE, SystemClock.elapsedRealtime() + 8_000)
+        for ((system, glass) in listOf(false to true, false to false, true to false)) {
+            val notification = notifications.build(signal, systemPlayback = system, glass = glass)
+            val tap = checkNotNull(notification.contentIntent)
+            if (Build.VERSION.SDK_INT >= 31) assertTrue(tap.isActivity)
+            assertNotEquals(tap, notification.actions.single().actionIntent)
+            if (glass) assertNull(notification.fullScreenIntent) else {
+                assertNotNull(notification.fullScreenIntent)
+                assertNotEquals(tap, notification.fullScreenIntent)
+            }
+            if (Build.VERSION.SDK_INT >= 26) assertTrue(notification.timeoutAfter in 1L..8_000L)
+        }
+    }
+
     @Test fun cancelDuringCountdownLeavesNoAlarm() = runBlocking {
         assumeTrue(manager.areNotificationsEnabled() && manager[ReminderNotifications.RING_ID] == null)
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->
@@ -105,7 +124,7 @@ class PrayerAlarmTest {
                 previewToken = checkNotNull(alarm.token)
                 val glass = Build.VERSION.SDK_INT >= 26 &&
                     alarm.notification.channelId == ReminderNotifications.GLASS_CHANNEL
-                assertNull(alarm.notification.contentIntent)
+                assertNotNull(alarm.notification.contentIntent)
                 if (glass) assertNull(alarm.notification.fullScreenIntent)
                 else assertNotNull(alarm.notification.fullScreenIntent)
                 assertTrue(alarm.notification.extras.getBoolean(android.app.Notification.EXTRA_CHRONOMETER_COUNT_DOWN))
@@ -122,7 +141,7 @@ class PrayerAlarmTest {
                 val stop = alarm.notification.actions.single()
                 assertEquals(local.getString(R.string.alarm_stop), stop.title)
                 assertTrue(alarm.notification.flags and android.app.Notification.FLAG_FOREGROUND_SERVICE != 0)
-                if (Build.VERSION.SDK_INT >= 26) assertEquals(60_000L, alarm.notification.timeoutAfter)
+                if (Build.VERSION.SDK_INT >= 26) assertTrue(alarm.notification.timeoutAfter in 55_000L..60_000L)
                 delay(55_000)
                 assertEquals(alarm.token, manager[id]?.token)
                 withTimeout(9_000) { while (manager[id]?.token == alarm.token) delay(100) }

@@ -33,12 +33,14 @@ internal class PrayerAlarmService : Service() {
     private var wakeLock: PowerManager.WakeLock? = null
     private var player: MediaPlayer? = null
     private var vibrator: Vibrator? = null
-    private var token: String? = null
+    private var ringing: Intent? = null
+    private val token get() = ringing?.data?.lastPathSegment
     private var testAlarm = false
     private var screenReceiver: BroadcastReceiver? = null
     private var resumeCheck: Job? = null
     private var visibleLockToken: String? = null
     private var overlay: PrayerAlarmOverlay? = null
+    private var postedSurface = AlarmSurface.None
     private val guard by lazy { getSystemService(KeyguardManager::class.java) }
     private val power by lazy { getSystemService(PowerManager::class.java) }
     private val notifications by lazy { ReminderNotifications(this) }
@@ -92,18 +94,18 @@ internal class PrayerAlarmService : Service() {
         if (token == incoming) return
         releasePlayback()
         testAlarm = isTest
-        token = incoming
+        ringing = intent
         val settings = ReminderSettings(sound = intent.getBooleanExtra(ReminderNotifications.EXTRA_SOUND, true),
             vibration = intent.getBooleanExtra(ReminderNotifications.EXTRA_VIBRATION, true))
-        val deadline = intent.getLongExtra(ReminderNotifications.EXTRA_DEADLINE, 0)
+        val deadline = intent.alarmDeadline
         val remaining = deadline - SystemClock.elapsedRealtime()
         if (remaining <= 0 || !notifications.available(settings)) {
             finishAlarm()
             return
         }
-        present(intent, incoming, deadline)
+        present(intent, incoming)
         stayAwake(remaining + 2_000)
-        watchScreen(intent, incoming, deadline)
+        watchScreen(incoming)
         timer = scope.launch {
             delay((deadline - SystemClock.elapsedRealtime()).coerceAtLeast(0))
             finishAlarm()
@@ -122,42 +124,67 @@ internal class PrayerAlarmService : Service() {
         }
     }
 
-    private fun present(signal: Intent, current: String, deadline: Long) {
-        if (power.isInteractive && !guard.isKeyguardLocked && overlay == null) {
-            val local = AppLanguage.load(this).localize(this)
-            val title = if (testAlarm) local.getString(R.string.alarm_test)
-                else local.getString(R.string.alarm_card_title, signal.getStringExtra(ReminderNotifications.EXTRA_SHORT_TITLE))
-            overlay = PrayerAlarmOverlay.show(
-                this, title,
-                signal.getStringExtra(ReminderNotifications.EXTRA_TIME).orEmpty(),
-                signal.getStringExtra(ReminderNotifications.EXTRA_REGION).orEmpty(),
-                deadline, signal.alarmColor,
-            ) { stopIfCurrent(current) }
+    private fun surface(current: String, signal: Intent) = alarmSurface(
+        token, current, signal.alarmDeadline - SystemClock.elapsedRealtime(),
+        power.isInteractive, guard.isKeyguardLocked,
+    )
+
+    private fun present(signal: Intent, current: String, target: AlarmSurface = surface(current, signal)) {
+        when (target) {
+            AlarmSurface.None -> return
+            AlarmSurface.Lock -> hideOverlay()
+            AlarmSurface.Card -> {
+                if (overlay?.isShowing == true) return
+                hideOverlay()
+                val local = AppLanguage.load(this).localize(this)
+                overlay = PrayerAlarmOverlay.show(
+                    this, local.alarmCardTitle(signal),
+                    signal.getStringExtra(ReminderNotifications.EXTRA_TIME).orEmpty(),
+                    signal.getStringExtra(ReminderNotifications.EXTRA_REGION).orEmpty(),
+                    signal.alarmDeadline, signal.alarmColor,
+                ) { stopIfCurrent(current) }
+                // A tap with no overlay access opens the small dialog. Do not fire another
+                // full-screen notification in response to that same tap.
+                if (overlay == null && postedSurface == AlarmSurface.Lock) return
+            }
         }
         startForeground(ReminderNotifications.RING_ID,
             notifications.build(signal, systemPlayback = false, glass = overlay != null))
+        postedSurface = if (overlay == null) AlarmSurface.Lock else AlarmSurface.Card
     }
 
-    // The same ring can move between the keyguard and an unlocked app. Never restart playback.
-    private fun watchScreen(signal: Intent, current: String, deadline: Long) {
+    // Coalesce the screen broadcast and activity callbacks, never the playback or its deadline.
+    private fun reconcile(current: String, screenTransition: Boolean) {
+        val signal = ringing ?: return
+        if (current != token) return
+        if (!screenTransition && resumeCheck?.isActive == true) return
+        resumeCheck?.cancel()
+        resumeCheck = scope.launch {
+            delay(300)
+            fun needed() = surface(current, signal).onTransition(screenTransition, visibleLockToken == current)
+            when (needed()) {
+                AlarmSurface.None -> return@launch
+                AlarmSurface.Card -> present(signal, current, AlarmSurface.Card)
+                AlarmSurface.Lock -> {
+                    // Re-arm on screen off as well as wake. Give SystemUI the first opportunity.
+                    present(signal, current, AlarmSurface.Lock)
+                    delay(700)
+                    when (needed()) {
+                        AlarmSurface.Lock -> notifications.restoreLockWindow(signal)
+                        AlarmSurface.Card -> present(signal, current, AlarmSurface.Card)
+                        AlarmSurface.None -> Unit
+                    }
+                }
+            }
+        }
+    }
+
+    private fun watchScreen(current: String) {
         val receiver = object : BroadcastReceiver() {
             override fun onReceive(context: Context, intent: Intent) {
                 if (token != current) return
-                resumeCheck?.cancel()
-                if (intent.action == Intent.ACTION_SCREEN_OFF) {
-                    hideOverlay()
-                    return
-                }
-                resumeCheck = scope.launch {
-                    // Samsung can return to an already visible alarm when waking the screen.
-                    if (intent.action == Intent.ACTION_SCREEN_ON) delay(450)
-                    if (token != current || !power.isInteractive || SystemClock.elapsedRealtime() >= deadline) return@launch
-                    if (guard.isKeyguardLocked) {
-                        hideOverlay()
-                        if (visibleLockToken == current) return@launch
-                    } else if (overlay != null) return@launch
-                    present(signal, current, deadline)
-                }
+                if (intent.action == Intent.ACTION_SCREEN_OFF) hideOverlay()
+                reconcile(current, screenTransition = true)
             }
         }
         val filter = IntentFilter(Intent.ACTION_SCREEN_ON).apply {
@@ -203,10 +230,11 @@ internal class PrayerAlarmService : Service() {
         resumeCheck?.cancel()
         resumeCheck = null
         visibleLockToken = null
+        postedSurface = AlarmSurface.None
         timer?.cancel()
         timer = null
         mutableDeadline.value = null
-        token = null
+        ringing = null
         player?.release()
         player = null
         vibrationLoop?.cancel()
@@ -254,10 +282,19 @@ internal class PrayerAlarmService : Service() {
 
         fun isRinging(token: String?) = token != null && instance?.token == token
 
+        fun restoreCard(token: String): Boolean {
+            val service = instance ?: return false
+            val signal = service.ringing ?: return false
+            if (service.surface(token, signal) != AlarmSurface.Card) return false
+            service.present(signal, token, AlarmSurface.Card)
+            return service.overlay != null
+        }
+
         fun lockVisible(token: String?, visible: Boolean) {
             val service = instance ?: return
             if (token != null && token == service.token) {
                 service.visibleLockToken = if (visible) token else null
+                if (!visible) service.reconcile(token, screenTransition = false)
             }
         }
     }

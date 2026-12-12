@@ -2,6 +2,14 @@
 
 Oxirgi yangilanish 2026-12-12. Ushbu qayd foydalanuvchining suhbatdagi qarorlari va tekshirilgan kod holati asosida tuzildi. Keyingi ish tugagach qaydni yangilash uchun ildizdagi `AGENTS.md` ko‘rsatmalarini o‘qing.
 
+## Faol signal oynasini qaytarish
+
+2026-12-12. [PR #57](https://github.com/JurabekPM/Muslim_App/pull/57) `master`ga qo‘shildi va Android Studio nusxasi yangilandi. Keyingi tuzatish `codex/restore-active-prayer-alarm` tarmog‘ida.
+
+Home ishorasi signalni to‘xtatmaydi. Ekran o‘chganda va uyg‘onganda xizmat joriy signal uchun qulf oynasini tekshiradi. Oyna ko‘rinmasa to‘liq ekran so‘rovini yangilaydi. Bir martalik qo‘shimcha urinishdan oldin signal, muddat, ekran, ruxsatlar, kanal va «Bezovta qilmang» holati qayta tekshiriladi. Telefon ochilsa ixcham karta qaytadi. Faol bildirishnomani bosish ham kartani tiklaydi. Boshqa ilovalar ustida ko‘rsatish imkoni bo‘lmasa, bosganda shu kartaning ixcham dialogi chiqadi. Signal, ovoz va tugash vaqti yangidan boshlanmaydi.
+
+Debug va qurilma test APK’lari yig‘ildi. 77 ta unit test o‘tdi. Samsung SM-S916N Wi-Fi ADB’dan uzildi, telefonda yangi kod tasdiqlanmadi. Keyingi sinovlar uchun telefon ochiq paytda `PrayerAlarmGlassTest#notificationTapRestoresMissingGlassWithoutRestartingTheAlarm` va `PrayerAlarmTest`ni, qulfda ekran o‘chiq paytda `PrayerAlarmLockTest`ni `-e lockedAlarm sleep` bilan bajaring. Oxirgi sinov Home va ekran o‘chishini takrorlaydi, signalning o‘zi qaytishi, identifikatori va muddati o‘zgarmasligini tekshiradi. Emulyator ishlatilmadi.
+
 ## Ikkala uslubdagi harakat va signal rangi
 
 2026-12-12. [PR #57](https://github.com/JurabekPM/Muslim_App/pull/57) doirasida «Klassik» va «To‘lqinli» uchun bitta umumiy rang saqlanadi. Shafaq, Zumrad, Asal yoki Binafshani ikkala uslubda ham tanlash mumkin. «Saqlash»dan keyin keyingi sinov va namoz signalining qulf ekrani, bosh ekran va boshqa ilovalar ustidagi kartasi shu rangda chiqadi. Tizim bildirishnomasiga ham rang va mos belgi beriladi, yakuniy ko‘rinishni Android boshqaradi. `use_shom`, `wave_color` va namoz jadvali o‘zgarmadi.

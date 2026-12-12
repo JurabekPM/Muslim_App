@@ -34,6 +34,7 @@ import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.screens.PrayerAla
 /**
  * Run on a locked phone with -e lockedAlarm true, then dismiss by hand or via ADB.
  * With -e lockedAlarm relock, swipe Home, turn the display off and back on, then dismiss.
+ * With -e lockedAlarm sleep, leave through Home and turn the screen off without manually waking it.
  * With -e lockedAlarm shom, exercise a continuous reversal and release on the real keyguard.
  * With -e lockedAlarm classic, hold the raised stop button for a second, then release.
  */
@@ -54,7 +55,7 @@ class PrayerAlarmLockTest {
 
     @Test fun previewWakesLockedPhoneAndStopsBeforeTimeout() = runBlocking {
         val mode = InstrumentationRegistry.getArguments().getString("lockedAlarm")
-        assumeTrue(mode == "true" || mode == "relock" || mode == "shom" || mode == "classic")
+        assumeTrue(mode in setOf("true", "relock", "sleep", "shom", "classic"))
         val app = instrumentation.targetContext.applicationContext as MyApplication
         val power = app.getSystemService(PowerManager::class.java)
         val guard = app.getSystemService(KeyguardManager::class.java)
@@ -106,14 +107,33 @@ class PrayerAlarmLockTest {
                 assertTrue(guard.isKeyguardLocked)
                 awaitWindow(false)
             }
-            if (mode == "relock") {
+            if (mode == "relock" || mode == "sleep") {
                 instrumentation.sendStatus(0, Bundle().apply { putString("alarm.lock", "Waiting for Home and relock") })
+                if (mode == "sleep") {
+                    delay(800)
+                    instrumentation.uiAutomation.executeShellCommand("input keyevent KEYCODE_HOME").close()
+                }
                 awaitWindow(false)
-                withTimeout(10_000) { while (power.isInteractive) delay(100) }
+                if (mode == "sleep") {
+                    delay(700)
+                    check(onMain { PrayerAlarmService.isRinging(current) })
+                    instrumentation.uiAutomation.executeShellCommand("input keyevent KEYCODE_SLEEP").close()
+                }
+                withTimeout(10_000) { while (power.isInteractive) delay(40) }
+                val offAt = SystemClock.elapsedRealtime()
                 val restored = checkNotNull(awaitWindow(true))
                 assertEquals(current, restored.data?.lastPathSegment)
                 assertEquals(deadline, restored.getLongExtra(ReminderNotifications.EXTRA_DEADLINE, 0))
                 assertTrue(guard.isKeyguardLocked && power.isInteractive)
+                if (mode == "sleep") {
+                    val active = checkNotNull(ring()).notification
+                    assertEquals(current, active.extras.getString(ReminderNotifications.EXTRA_TOKEN))
+                    instrumentation.sendStatus(0, Bundle().apply {
+                        putString("alarm.lock", "Restored in ${SystemClock.elapsedRealtime() - offAt}ms with same deadline")
+                    })
+                    active.actions.single().actionIntent.send()
+                    awaitWindow(false)
+                }
             }
             if (mode == "true" || mode == "relock") {
                 instrumentation.sendStatus(0, Bundle().apply { putString("alarm.lock", "Visible, awaiting dismissal") })
