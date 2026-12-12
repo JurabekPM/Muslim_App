@@ -35,6 +35,7 @@ import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.screens.PrayerAla
  * Run on a locked phone with -e lockedAlarm true, then dismiss by hand or via ADB.
  * With -e lockedAlarm relock, swipe Home, turn the display off and back on, then dismiss.
  * With -e lockedAlarm sleep, leave through Home and turn the screen off without manually waking it.
+ * With -e lockedAlarm swipe, use the bottom edge gesture on a gesture-navigation device instead.
  * With -e lockedAlarm shom, exercise a continuous reversal and release on the real keyguard.
  * With -e lockedAlarm classic, hold the raised stop button for a second, then release.
  */
@@ -55,7 +56,8 @@ class PrayerAlarmLockTest {
 
     @Test fun previewWakesLockedPhoneAndStopsBeforeTimeout() = runBlocking {
         val mode = InstrumentationRegistry.getArguments().getString("lockedAlarm")
-        assumeTrue(mode in setOf("true", "relock", "sleep", "shom", "classic"))
+        val autoRelock = mode == "sleep" || mode == "swipe"
+        assumeTrue(autoRelock || mode in setOf("true", "relock", "shom", "classic"))
         val app = instrumentation.targetContext.applicationContext as MyApplication
         val power = app.getSystemService(PowerManager::class.java)
         val guard = app.getSystemService(KeyguardManager::class.java)
@@ -107,16 +109,26 @@ class PrayerAlarmLockTest {
                 assertTrue(guard.isKeyguardLocked)
                 awaitWindow(false)
             }
-            if (mode == "relock" || mode == "sleep") {
+            if (mode == "relock" || autoRelock) {
                 instrumentation.sendStatus(0, Bundle().apply { putString("alarm.lock", "Waiting for Home and relock") })
-                if (mode == "sleep") {
+                if (autoRelock) {
                     delay(800)
-                    instrumentation.uiAutomation.executeShellCommand("input keyevent KEYCODE_HOME").close()
+                    val home = if (mode == "swipe") onMain {
+                        val root = ActivityLifecycleMonitorRegistry.getInstance().getActivitiesInStage(Stage.RESUMED)
+                            .filterIsInstance<PrayerAlarmActivity>().single().window.decorView
+                        check(root.hasWindowFocus() && PrayerAlarmService.isRinging(current))
+                        val x = root.width / 2
+                        "input swipe $x ${root.height - 1} $x ${root.height * 3 / 5} 220"
+                    } else "input keyevent KEYCODE_HOME"
+                    instrumentation.uiAutomation.executeShellCommand(home).close()
                 }
                 awaitWindow(false)
-                if (mode == "sleep") {
+                if (autoRelock) {
                     delay(700)
                     check(onMain { PrayerAlarmService.isRinging(current) })
+                    assertTrue("Home should leave the alarm hidden until relock",
+                        onMain { ActivityLifecycleMonitorRegistry.getInstance().getActivitiesInStage(Stage.RESUMED)
+                            .none { it is PrayerAlarmActivity && it.hasWindowFocus() } })
                     instrumentation.uiAutomation.executeShellCommand("input keyevent KEYCODE_SLEEP").close()
                 }
                 withTimeout(10_000) { while (power.isInteractive) delay(40) }
@@ -125,7 +137,7 @@ class PrayerAlarmLockTest {
                 assertEquals(current, restored.data?.lastPathSegment)
                 assertEquals(deadline, restored.getLongExtra(ReminderNotifications.EXTRA_DEADLINE, 0))
                 assertTrue(guard.isKeyguardLocked && power.isInteractive)
-                if (mode == "sleep") {
+                if (autoRelock) {
                     val active = checkNotNull(ring()).notification
                     assertEquals(current, active.extras.getString(ReminderNotifications.EXTRA_TOKEN))
                     instrumentation.sendStatus(0, Bundle().apply {

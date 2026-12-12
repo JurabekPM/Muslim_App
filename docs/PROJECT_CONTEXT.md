@@ -4,11 +4,13 @@ Oxirgi yangilanish 2026-12-12. Ushbu qayd foydalanuvchining suhbatdagi qarorlari
 
 ## Faol signal oynasini qaytarish
 
-2026-12-12. [PR #57](https://github.com/JurabekPM/Muslim_App/pull/57) `master`ga qo‘shildi va Android Studio nusxasi yangilandi. Keyingi tuzatish `codex/restore-active-prayer-alarm` tarmog‘ida.
+2026-12-12. [PR #57](https://github.com/JurabekPM/Muslim_App/pull/57) `master`ga qo‘shildi va Android Studio nusxasi yangilandi. Faol signalni tiklash tuzatishi [PR #58](https://github.com/JurabekPM/Muslim_App/pull/58)da.
 
 Home ishorasi signalni to‘xtatmaydi. Ekran o‘chganda va uyg‘onganda xizmat joriy signal uchun qulf oynasini tekshiradi. Oyna ko‘rinmasa to‘liq ekran so‘rovini yangilaydi. Bir martalik qo‘shimcha urinishdan oldin signal, muddat, ekran, ruxsatlar, kanal va «Bezovta qilmang» holati qayta tekshiriladi. Telefon ochilsa ixcham karta qaytadi. Faol bildirishnomani bosish ham kartani tiklaydi. Boshqa ilovalar ustida ko‘rsatish imkoni bo‘lmasa, bosganda shu kartaning ixcham dialogi chiqadi. Signal, ovoz va tugash vaqti yangidan boshlanmaydi.
 
-Debug va qurilma test APK’lari yig‘ildi. 77 ta unit test o‘tdi. Samsung SM-S916N Wi-Fi ADB’dan uzildi, telefonda yangi kod tasdiqlanmadi. Keyingi sinovlar uchun telefon ochiq paytda `PrayerAlarmGlassTest#notificationTapRestoresMissingGlassWithoutRestartingTheAlarm` va `PrayerAlarmTest`ni, qulfda ekran o‘chiq paytda `PrayerAlarmLockTest`ni `-e lockedAlarm sleep` bilan bajaring. Oxirgi sinov Home va ekran o‘chishini takrorlaydi, signalning o‘zi qaytishi, identifikatori va muddati o‘zgarmasligini tekshiradi. Emulyator ishlatilmadi.
+Debug va qurilma test APK’lari yig‘ildi. 77 ta unit test hamda Wi-Fi ADB qayta ulangach Samsung SM-S916N’da 7 ta sinov o‘tdi. 5 tasi ochiq ekranda bajarildi. `PrayerAlarmGlassTest#notificationTapRestoresMissingGlassWithoutRestartingTheAlarm` oynani olib tashlab, bildirishnomaning bosish amalini chaqirdi. Karta qaytdi, ikkinchi bosishda bitta qoldi va to‘xtatilgach qayta ochilmadi.
+
+Qulfda `PrayerAlarmLockTest` ikki marta bajarildi. Home tugmasidan keyin (`-e lockedAlarm sleep`) ekran o‘chgach 2118 ms da, pastki chetdan surib chiqilgach (`-e lockedAlarm swipe`) 2168 ms da to‘liq oyna o‘zi qaytdi. Ikkalasida ham signal identifikatori va tugash vaqti saqlandi, bildirishnomadagi «To‘xtatish» amali oynani yopdi va xizmat to‘xtadi. Sinov signali ishlatildi, haqiqiy namoz vaqti kutilmadi. Emulyator ishlatilmadi.
 
 ## Ikkala uslubdagi harakat va signal rangi
 
