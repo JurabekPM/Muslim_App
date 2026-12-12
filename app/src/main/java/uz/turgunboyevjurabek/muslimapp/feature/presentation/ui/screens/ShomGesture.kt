@@ -1,18 +1,22 @@
 package uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.screens
 
+import kotlin.math.cos
 import kotlin.math.exp
 import kotlin.math.hypot
 import kotlin.math.sin
 
 /** Input stays in screen pixels. Only the drawing coordinates use the 387 × 786 reference. */
 internal class ShomGesture {
+    private val motion = AlarmDragVelocity()
     var active = false
         private set
-    var drag = 0f
+    var displacement = 0f
         private set
+    val drag get() = displacement.coerceAtLeast(0f)
+    val velocity get() = -motion.velocity
     var focus = 193.5f
         private set
-    val armed get() = active && drag >= 70f
+    val armed get() = active && drag >= 70f && !motion.flungDown
 
     private var startX = 0f
     private var startY = 0f
@@ -21,7 +25,7 @@ internal class ShomGesture {
     private var tapSlopPx = 0f
     private var moved = false
 
-    fun begin(x: Float, y: Float, width: Float, height: Float, density: Float): Boolean {
+    fun begin(x: Float, y: Float, width: Float, height: Float, density: Float, timeMs: Long = 0L): Boolean {
         if (active || width <= 0f || height <= 0f || density <= 0f) return false
         if (x !in 0f..width || y !in (height * .785f)..height) return false
         startX = x
@@ -31,22 +35,26 @@ internal class ShomGesture {
         tapSlopPx = 8f * density
         active = true
         moved = false
-        move(x, y)
+        motion.reset(y * 786f / screenHeight, timeMs)
+        move(x, y, timeMs)
         return true
     }
 
-    fun move(x: Float, y: Float) {
+    fun move(x: Float, y: Float, timeMs: Long = 0L) {
         if (!active) return
         if (!x.isFinite() || !y.isFinite()) return cancel()
         val up = startY - y
         // Returning to the original position disarms a swipe but cannot turn it into a tap.
         moved = moved || hypot(x - startX, up) > tapSlopPx
-        drag = (up * 786f / screenHeight).coerceAtLeast(0f)
+        motion.sample(y * 786f / screenHeight, timeMs)
+        val pull = up * 786f / screenHeight
+        // Compress the bottom edge progressively without letting the controls disappear.
+        displacement = if (pull >= 0f) pull else 32f * pull / (32f - pull)
         focus = (x / screenWidth).coerceIn(0f, 1f) * 387f
     }
 
-    fun release(x: Float, y: Float): Boolean {
-        move(x, y)
+    fun release(x: Float, y: Float, timeMs: Long = 0L): Boolean {
+        move(x, y, timeMs)
         val confirmed = active && (!moved || armed)
         active = false
         return confirmed
@@ -80,13 +88,13 @@ internal object ShomMotion {
     fun exitShift(exit: Float, reduced: Boolean) =
         if (reduced) 0f else smooth(exit) * (786f + 245f)
 
-    fun returnDrag(drag: Float, dt: Float) = drag * exp(-14f * dt.coerceAtLeast(0f))
-
     fun pressure(current: Float, active: Boolean, dt: Float): Float {
         val target = if (active) 1f else 0f
         return target + (current - target) * exp(-20f * dt.coerceAtLeast(0f))
     }
 
-    fun swell(height: Float, since: Float) =
-        if (since < 0f || since >= 1.5f) 0f else height * exp(-5f * since) * sin(19f * since)
+    fun swell(height: Float, since: Float, initial: Float = 0f): Float {
+        if (since < 0f || since >= 1.5f) return 0f
+        return exp(-4.5f * since) * (height * sin(20f * since) + initial * cos(20f * since))
+    }
 }

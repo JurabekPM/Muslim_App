@@ -26,6 +26,7 @@ import androidx.savedstate.SavedStateRegistryOwner
 import androidx.savedstate.setViewTreeSavedStateRegistryOwner
 import uz.turgunboyevjurabek.muslimapp.R
 import uz.turgunboyevjurabek.muslimapp.core.utils.AppLanguage
+import uz.turgunboyevjurabek.muslimapp.feature.domain.model.WaveColor
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.theme.MuslimAppTheme
 
 /** One non-focusable window per ring. The foreground app keeps its input and navigation. */
@@ -37,7 +38,7 @@ internal class PrayerAlarmOverlay private constructor(context: Context) : SavedS
     private val view = ComposeView(context)
 
     @RequiresApi(26)
-    private fun attach(title: String, time: String, region: String, deadline: Long, stop: () -> Unit) {
+    private fun attach(title: String, time: String, region: String, deadline: Long, color: WaveColor, stop: () -> Unit) {
         state.performAttach()
         state.performRestore(null)
         lifecycle.currentState = Lifecycle.State.RESUMED
@@ -49,7 +50,7 @@ internal class PrayerAlarmOverlay private constructor(context: Context) : SavedS
                     Modifier.widthIn(max = 520.dp).fillMaxWidth()
                         .padding(start = 7.dp, end = 7.dp, top = 8.dp, bottom = 32.dp)
                 ) {
-                    AlarmCard(title, time, region, deadline, stop)
+                    AlarmCard(title, time, region, deadline, color, stop)
                 }
             }
         }
@@ -86,7 +87,8 @@ internal class PrayerAlarmOverlay private constructor(context: Context) : SavedS
 
     companion object {
         fun show(
-            context: Context, title: String, time: String, region: String, deadline: Long, stop: () -> Unit,
+            context: Context, title: String, time: String, region: String, deadline: Long,
+            color: WaveColor, stop: () -> Unit,
         ): PrayerAlarmOverlay? {
             if (Build.VERSION.SDK_INT < 26 || !Settings.canDrawOverlays(context)) return null
             val display = context.getSystemService(DisplayManager::class.java)
@@ -101,7 +103,7 @@ internal class PrayerAlarmOverlay private constructor(context: Context) : SavedS
                     applyOverrideConfiguration(Configuration().apply { setLocale(AppLanguage.load(context).locale) })
                 }
                 window = PrayerAlarmOverlay(local)
-                window.attach(title, time, region, deadline, stop)
+                window.attach(title, time, region, deadline, color, stop)
                 return window
             } catch (_: WindowManager.BadTokenException) {
                 // An overlay grant can disappear between canDrawOverlays and addView.

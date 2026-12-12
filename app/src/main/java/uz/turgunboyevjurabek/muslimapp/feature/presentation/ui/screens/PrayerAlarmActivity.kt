@@ -19,6 +19,7 @@ import kotlinx.coroutines.delay
 import uz.turgunboyevjurabek.muslimapp.core.utils.AppLanguage
 import uz.turgunboyevjurabek.muslimapp.feature.data.reminder.ReminderNotifications
 import uz.turgunboyevjurabek.muslimapp.feature.data.reminder.PrayerAlarmService
+import uz.turgunboyevjurabek.muslimapp.feature.data.reminder.alarmColor
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.theme.MuslimAppTheme
 
 internal class PrayerAlarmActivity : ComponentActivity() {
@@ -89,12 +90,13 @@ internal class PrayerAlarmActivity : ComponentActivity() {
                         ?: current.getStringExtra(ReminderNotifications.EXTRA_TITLE).orEmpty()
                     val time = current.getStringExtra(ReminderNotifications.EXTRA_TIME).orEmpty()
                     val region = current.getStringExtra(ReminderNotifications.EXTRA_REGION).orEmpty()
+                    val color = current.alarmColor
                     if (shom) {
-                        ShomAlarmFace(title, time, region, deadline, active, ::stopCurrent, ::finishCurrent)
+                        ShomAlarmFace(title, time, region, deadline, active, ::stopCurrent, ::finishCurrent,
+                            palette = color.palette)
                     } else {
-                        val stop = { stopCurrent(); finishCurrent() }
-                        BackHandler(onBack = stop)
-                        AlarmFace(title, time, region, deadline, stop)
+                        BackHandler { stopCurrent(); finishCurrent() }
+                        AlarmFace(title, time, region, deadline, color, finish = ::finishCurrent, stop = ::stopCurrent)
                     }
                 }
             }

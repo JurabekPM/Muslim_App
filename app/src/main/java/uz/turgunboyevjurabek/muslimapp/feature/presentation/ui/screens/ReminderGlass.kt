@@ -34,6 +34,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import uz.turgunboyevjurabek.muslimapp.R
+import uz.turgunboyevjurabek.muslimapp.feature.domain.model.WaveColor
 import kotlin.math.PI
 import kotlin.math.sin
 
@@ -95,9 +96,14 @@ internal fun SunsetBell(phase: State<Float>, diameter: Dp) {
 }
 
 @Composable
-internal fun SunsetLandscape(modifier: Modifier = Modifier) {
-    val shade = remember {
-        Brush.verticalGradient(0f to Color.Transparent, .6f to Color.Transparent, 1f to Color(0xEF090C20))
+internal fun SunsetLandscape(color: WaveColor, modifier: Modifier = Modifier) {
+    val shade = remember(color) {
+        val c = color.colors
+        val tint = if (color == WaveColor.Sunset) 0f else 1f
+        Brush.verticalGradient(
+            0f to c.ink.copy(.38f * tint), .36f to c.deep.copy(.48f * tint),
+            .62f to c.primary.copy(.21f * tint), 1f to c.ink.copy(.94f)
+        )
     }
     Box(modifier) {
         Image(painterResource(R.drawable.alarm_shafaq), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
@@ -106,27 +112,32 @@ internal fun SunsetLandscape(modifier: Modifier = Modifier) {
 }
 
 @Composable
-internal fun GlassAlarmBell(phase: State<Float>, diameter: Dp) {
-    Box(Modifier.size(diameter).drawWithCache {
+internal fun GlassAlarmBell(phase: State<Float>, diameter: Dp, colors: AlarmColors) {
+    Box(Modifier.size(diameter).graphicsLayer {
+        val rise = drift(phase.value * 3f)
+        translationY = size.height * .038f * rise
+        scaleY = 1f + .034f * rise
+        scaleX = 1f / scaleY
+    }.drawWithCache {
         val radius = size.minDimension / 2
         val glow = Brush.radialGradient(
-            0f to Color(0xBFFFBC71), .4f to Color(0x65F46953),
-            .64f to Color(0x28AF4797), 1f to Color.Transparent,
+            0f to colors.halo.copy(.8f), .4f to colors.glow.copy(.47f),
+            .64f to colors.shade.copy(.17f), 1f to Color.Transparent,
             center = Offset(radius, radius), radius = (radius * 4f).coerceAtLeast(1f)
         )
         val lens = Brush.verticalGradient(listOf(
-            Color(0x77FFF0CA), Color(0x49EE9162), Color(0x50733864), Color(0x86FFC9AF)
+            colors.highlight.copy(.57f), colors.mid.copy(.55f), colors.deep.copy(.59f), colors.reflection.copy(.57f)
         ))
         val rim = Brush.linearGradient(listOf(
-            Color.White, Color(0xFFFFE3BC), Color(0x6AFDE0E8), Color(0xFFFFCBA3)
+            Color.White, colors.highlight, colors.reflection.copy(.4f), colors.halo
         ))
-        val reflection = Brush.radialGradient(listOf(Color(0xCCFFF8D7), Color.Transparent),
+        val reflection = Brush.radialGradient(listOf(colors.reflection.copy(.82f), Color.Transparent),
             Offset(radius * .77f, -radius * .16f), radius.coerceAtLeast(1f))
         val ring = Stroke(1.dp.toPx())
         onDrawBehind {
             val pulse = drift(phase.value * 2)
             scale(1.12f, .93f) { drawCircle(glow, radius * 4f, alpha = .85f + .15f * pulse) }
-            drawCircle(SunsetGold, radius * (1.37f + pulse * .055f), alpha = .4f - .1f * pulse, style = ring)
+            drawCircle(colors.highlight, radius * (1.37f + pulse * .055f), alpha = .4f - .1f * pulse, style = ring)
             drawCircle(lens, radius)
             drawCircle(reflection, radius)
             drawCircle(rim, radius, style = ring)
@@ -136,7 +147,7 @@ internal fun GlassAlarmBell(phase: State<Float>, diameter: Dp) {
             val cycle = phase.value * 2f % 1f
             rotationZ = if (cycle < .4f) 9f * drift(cycle * 6f) * (1f - cycle / .4f) else 0f
             transformOrigin = TransformOrigin(.5f, .14f)
-        }, tint = Color(0xFFFFF3D1))
+        }, tint = colors.highlight)
     }
 }
 

@@ -12,6 +12,14 @@ class PrayerReminderTest {
     private val prayers = ReminderSettings().prayers
     private fun at(time: String) = date.atTime(LocalTime.parse(time)).atZone(scheduleZone).toInstant()
 
+    @Test fun waveColorsUseStableKeysAndDefaultToTheOriginalSunset() {
+        assertEquals(listOf("sunset", "jade", "amber", "lilac"), WaveColor.entries.map { it.key })
+        for (color in WaveColor.entries) assertEquals(color, WaveColor.fromKey(color.key))
+        assertEquals(WaveColor.Sunset, ReminderSettings().waveColor)
+        assertEquals(WaveColor.Sunset, WaveColor.fromKey(null))
+        assertEquals(WaveColor.Sunset, WaveColor.fromKey("unknown"))
+    }
+
     @Test fun sunriseAndElapsedPrayersAreSkipped() {
         val result = nextReminder(mapOf(date to times), prayers, at("05:59"))
         assertEquals(ReminderPrayer.Dhuhr, result?.prayer)

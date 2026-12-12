@@ -144,18 +144,20 @@ internal class ShomWave(private val palette: ShomPalette) {
         val progress = if (reduced) 0f else exit
         val rebound = if (reduced) 0f else swell
         val pull = unit(drag / 115f)
+        val squeeze = unit(-drag / 32f)
         val launch = smooth(progress / .32f)
         val travel = smooth(progress)
-        val energy = unit(.18f * pressed + .87f * pull + launch)
-        val point = mix(CENTER, focus, unit(pressed + pull * 2f))
+        val energy = unit(.24f * pressed + .87f * pull + .36f * squeeze + abs(rebound) * .012f + launch)
+        val point = mix(CENTER, focus, unit(pressed + pull * 2f + squeeze + abs(rebound) * .045f))
         val peak = mix(point, CENTER, launch * .45f)
         val phase = t * 2.25f + progress * 3.3f
         // Only the finger-shaped bulge saturates. The base translates by the entire drag.
-        val stretch = 108f * (1f - exp(-drag / 101f))
+        val stretch = 108f * (1f - exp(-max(0f, drag) / 101f))
         val base = 654f - drag + .31f * stretch - 86f * launch - 53f * smooth((drag - 425f) / 200f)
         val origin = base - 22f
         val tail = 796f + 102f * travel
-        val highestLabelPoint = sample(phase, peak, stretch, base, tail, energy, launch, travel, pressed, rebound)
+        val highestLabelPoint = sample(phase, peak, stretch, base, tail, energy, launch, travel,
+            pressed, rebound - 14f * squeeze)
         val naturalY = 694f - drag + .54f * stretch - launch * 90f - rebound * .32f
         textY = max(max(65f, naturalY), max(highestLabelPoint + 43f, surface[COUNT / 2] + 59f))
         val tip = min(textY - 33f, surface[COUNT / 2] + 29f)
@@ -202,11 +204,14 @@ internal class ShomWave(private val palette: ShomPalette) {
         for (i in x.indices) {
             val distance = x[i] - peak
             val radius = abs(distance)
-            val current = sin(k[i] * 7.2f + phase) * 3.8f + sin(k[i] * 12.7f - phase * .82f) * 2.5f
+            val current = sin(k[i] * 7.2f + phase) * 5.6f + sin(k[i] * 12.7f - phase * .82f) * 3.4f
             val finger = strength * bell(distance / (71f + 34f * launch))
-            val crest = energy * (15f * sin(radius / 39f - phase * .87f) + 8f * sin(x[i] / 57f + phase))
+            val crest = energy * (19f * sin(radius / 39f - phase * .87f) + 11f * sin(x[i] / 57f + phase))
             val bounce = rebound * cos(radius / 35f) * bell(distance / 167f)
-            surface[i] = base - centerLift[i] - 1.5f * current - finger - crest - bounce
+            val y = base - centerLift[i] - 1.5f * current - finger - crest - bounce
+            // A hard downward throw should leave water behind the arrow and label.
+            val dip = max(0f, y - 660f)
+            surface[i] = y - dip * dip / (26f + dip)
             flow[i] = if (travel == 0f) tail else tail + travel * (
                 46f * sin(k[i] * 7.2f + phase) + 24f * sin(k[i] * 13.8f - 2f * phase) +
                     78f * bell((distance + 40f) / 36f))

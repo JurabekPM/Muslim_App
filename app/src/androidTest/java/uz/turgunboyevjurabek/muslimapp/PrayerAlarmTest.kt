@@ -19,6 +19,7 @@ import uz.turgunboyevjurabek.muslimapp.feature.data.reminder.ReminderNotificatio
 import uz.turgunboyevjurabek.muslimapp.feature.data.reminder.PrayerAlarmService
 import uz.turgunboyevjurabek.muslimapp.feature.data.reminder.label
 import uz.turgunboyevjurabek.muslimapp.feature.domain.model.*
+import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.screens.palette
 
 class PrayerAlarmTest {
     private val instrumentation = InstrumentationRegistry.getInstrumentation()
@@ -44,6 +45,26 @@ class PrayerAlarmTest {
         assertEquals(local.getString(R.string.alarm_test_short),
             preview.getStringExtra(ReminderNotifications.EXTRA_SHORT_TITLE))
         assertEquals(local.getString(R.string.alarm_test), preview.getStringExtra(ReminderNotifications.EXTRA_TITLE))
+    }
+
+    @Test fun previewAndPrayerRetainTheSameColorForLockOverlayAndFallback() {
+        val notifications = ReminderNotifications(context)
+        val settings = ReminderSettings(sound = false, vibration = false)
+        assumeTrue(notifications.available(settings))
+        val region = Regions.resolve(null)
+        val prayer = ReminderEvent(ReminderPrayer.Fajr, Instant.now())
+        for (wave in listOf(false, true)) for (color in WaveColor.entries) {
+            for (event in listOf(prayer, null)) {
+                val style = settings.copy(useShom = wave, waveColor = color)
+                val signal = checkNotNull(notifications.prepare(style, region, event))
+                assertEquals(wave, signal.getBooleanExtra(ReminderNotifications.EXTRA_USE_SHOM, !wave))
+                assertEquals(color.key, signal.getStringExtra(ReminderNotifications.EXTRA_WAVE_COLOR))
+                val normal = notifications.build(signal, systemPlayback = false, glass = true)
+                val fallback = notifications.build(signal, systemPlayback = true)
+                assertEquals(color.palette.depth[2], normal.color)
+                assertEquals(normal.color, fallback.color)
+            }
+        }
     }
 
     @Test fun cancelDuringCountdownLeavesNoAlarm() = runBlocking {

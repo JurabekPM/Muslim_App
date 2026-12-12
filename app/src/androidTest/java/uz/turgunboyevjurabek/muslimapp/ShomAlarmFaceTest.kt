@@ -1,6 +1,7 @@
 package uz.turgunboyevjurabek.muslimapp
 
 import android.os.SystemClock
+import android.view.MotionEvent
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
@@ -30,6 +31,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.test.filters.SdkSuppress
 import androidx.test.platform.app.InstrumentationRegistry
@@ -41,6 +43,7 @@ import org.junit.Test
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.theme.MuslimAppTheme
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.screens.ShomAlarmFace
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.screens.ShomPalette
+import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.screens.ShomSession
 
 class ShomAlarmFaceTest {
     @get:Rule val compose = createComposeRule()
@@ -138,6 +141,53 @@ class ShomAlarmFaceTest {
             face.performTouchInput { up() }
             assertHolding(false)
         }
+    }
+
+    @Test fun quickDownwardFlickAboveThresholdDisarmsAndLeavesTapAvailable() {
+        show()
+        face.performTouchInput {
+            down(at(705))
+            moveTo(at(380))
+        }
+        assertHolding(true)
+        face.performTouchInput {
+            advanceEventTime(150)
+            for (y in listOf(380, 430, 490, 550)) moveTo(at(y), 16)
+            up()
+        }
+        assertHolding(false)
+        face.performTouchInput { click(at(705)) }
+        assertDismissed()
+    }
+
+    @Test fun downwardPullCompressesTheWaveThenReboundsAndSettles() {
+        // AndroidView uses uptime. Step its session directly to control the frames.
+        val session = ShomSession(0L) { stops.incrementAndGet() }
+        session.size = IntSize(387, 786)
+        val start = SystemClock.uptimeMillis() - 48L
+        fun send(action: Int, time: Long, y: Float) {
+            val event = MotionEvent.obtain(start, start + time, action, 193f, y, 0)
+            try {
+                assertTrue(session.touch(event, 1f, 0) { session.confirm() })
+            } finally {
+                event.recycle()
+            }
+        }
+        send(MotionEvent.ACTION_DOWN, 0, 665f)
+        send(MotionEvent.ACTION_MOVE, 16, 700f)
+        send(MotionEvent.ACTION_MOVE, 32, 740f)
+        assertTrue(session.drag < -1f)
+        send(MotionEvent.ACTION_UP, 48, 740f)
+        val released = SystemClock.uptimeMillis()
+        var peak = 0f
+        for (frame in 1..125) {
+            session.tick(released + frame * 16L, reduced = false)
+            peak = maxOf(peak, session.drag)
+        }
+        assertTrue("Wave must cross its resting position", peak > 1f)
+        assertEquals(0f, session.drag, .1f)
+        assertTrue(!session.armed && !session.closing)
+        assertEquals(0, stops.get())
     }
 
     @Test fun horizontalMotionAdditionalPointerAndSystemCancellationDoNotDismiss() {

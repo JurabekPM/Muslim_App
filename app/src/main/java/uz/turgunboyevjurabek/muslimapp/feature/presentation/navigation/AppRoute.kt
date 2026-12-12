@@ -10,5 +10,6 @@ internal object AppRoute {
     const val REGIONS = "RegionSelectionScreen"
     const val MENU = "MenuScreen"
     const val REMINDERS = "PrayerReminders"
+    const val ALARM_STYLE = "AlarmStyle"
     const val MOSQUES = "NearbyMosques"
 }

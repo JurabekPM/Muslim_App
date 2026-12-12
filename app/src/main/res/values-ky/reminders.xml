@@ -34,6 +34,16 @@
     <string name="alarm_overlay_allowed">Уруксат берилди. Карточка башка колдонмолордун үстүндө сигнал жаңырганда гана көрүнөт.</string>
     <string name="alarm_lock_style">Кулпу экранынын стили</string>
     <string name="alarm_style_classic">Классика</string>
-    <string name="alarm_style_shom">Шом</string>
+    <string name="alarm_style_shom">Толкундар</string>
+    <string name="alarm_palette_title">Коңгуроонун түсү</string>
+    <string name="alarm_color_sunset">Күүгүм</string>
+    <string name="alarm_color_jade">Зымырыт</string>
+    <string name="alarm_color_amber">Бал</string>
+    <string name="alarm_color_lilac">Кызгылт көк</string>
+    <string name="alarm_preview_label">Алдын ала көрүү</string>
+    <string name="alarm_style_save">Сактоо</string>
+    <string name="alarm_preview_replay">Кайра көрүү</string>
+    <string name="alarm_preview_hint">Үнсүз жана титирөөсүз сынап көрүңүз</string>
+    <string name="alarm_style_summary">%1$s · %2$s</string>
     <string name="shom_stop">Сигналды токтотуу</string>
 </resources>

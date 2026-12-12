@@ -34,6 +34,16 @@
     <string name="alarm_overlay_allowed">Разрешено. Карточка видна поверх других приложений только во время сигнала.</string>
     <string name="alarm_lock_style">Стиль экрана блокировки</string>
     <string name="alarm_style_classic">Классика</string>
-    <string name="alarm_style_shom">Шом</string>
+    <string name="alarm_style_shom">Волны</string>
+    <string name="alarm_palette_title">Цвет сигнала</string>
+    <string name="alarm_color_sunset">Закат</string>
+    <string name="alarm_color_jade">Изумруд</string>
+    <string name="alarm_color_amber">Мёд</string>
+    <string name="alarm_color_lilac">Сирень</string>
+    <string name="alarm_preview_label">Предпросмотр</string>
+    <string name="alarm_style_save">Сохранить</string>
+    <string name="alarm_preview_replay">Повторить</string>
+    <string name="alarm_preview_hint">Попробуйте без звука и вибрации</string>
+    <string name="alarm_style_summary">%1$s · %2$s</string>
     <string name="shom_stop">Остановить сигнал</string>
 </resources>

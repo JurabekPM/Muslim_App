@@ -2,7 +2,31 @@
 
 Oxirgi yangilanish 2026-12-12. Ushbu qayd foydalanuvchining suhbatdagi qarorlari va tekshirilgan kod holati asosida tuzildi. Keyingi ish tugagach qaydni yangilash uchun ildizdagi `AGENTS.md` ko‘rsatmalarini o‘qing.
 
-## Qulf ekranida «Klassik» yoki «Shom»
+## Ikkala uslubdagi harakat va signal rangi
+
+2026-12-12. [PR #57](https://github.com/JurabekPM/Muslim_App/pull/57) doirasida «Klassik» va «To‘lqinli» uchun bitta umumiy rang saqlanadi. Shafaq, Zumrad, Asal yoki Binafshani ikkala uslubda ham tanlash mumkin. «Saqlash»dan keyin keyingi sinov va namoz signalining qulf ekrani, bosh ekran va boshqa ilovalar ustidagi kartasi shu rangda chiqadi. Tizim bildirishnomasiga ham rang va mos belgi beriladi, yakuniy ko‘rinishni Android boshqaradi. `use_shom`, `wave_color` va namoz jadvali o‘zgarmadi.
+
+Yuqoriga surib, barmoqni uzmasdan keskin pastga qaytarish to‘xtatish ishorasini bekor qiladi. «Klassik» tugmasi cho‘zilib, «To‘lqinli» paneli barmoq ostida to‘lqinlanib, harakat tezligiga qarab tebranadi va joyiga qaytadi. Signal davom etadi. Bosish yoki yetarlicha yuqoriga surib qo‘yib yuborish signalni to‘xtatadi. Ovozsiz namunada ham shu harakatlar ishlaydi.
+
+Yangilangan [Klassik](designs/shom/klassik.png) va [To‘lqinli](designs/shom/tolqinli.png) namunalari Samsung’dan olindi. 73 ta unit test va ADB orqali Samsung SM-S916N’da 28 ta qurilma sinovi o‘tdi. 25 ta avtomatik tekshiruvdan tashqari bosh ekrandan Kalkulyatorga o‘tish va kartadan to‘xtatish, qulfda «Klassik» (Binafsha) va «To‘lqinli» (Zumrad) uchun keskin qaytarish va qayta yuqoriga surish sinovdan o‘tdi. Avvalgi sozlamalar tiklandi. Sinov signali ishlatildi, haqiqiy namoz vaqti kutilmadi. Emulyator ishlatilmadi.
+
+Release APK va AAB yig‘ildi. `lintRelease` 0 xato va avvalgi 6 ta ogohlantirish bilan yakunlandi.
+
+## Qulf ekrani uslubi va rang tanlovi
+
+2026-12-12. [PR #56](https://github.com/JurabekPM/Muslim_App/pull/56) `master`ga qo‘shildi. Ishchi va Android Studio nusxalaridagi `master` shu holatga yangilandi. Faqat avvalgi maketlar bo‘lgan #49–51 yopildi.
+
+«Menyu → Namoz eslatmalari → Qulf ekrani uslubi» alohida sahifa ochadi. Telefon tik turganda tepada ovozsiz jonli namuna, pastda tanlovlar turadi. Keng yotiq ekranda ular yonma-yon joylashadi. Ikkala namuna haqiqiy qulf ekrani komponentlaridan foydalanadi. Bosish yoki yuqoriga surish faqat namunani to‘xtatadi. «Qayta ko‘rish» uni qayta boshlaydi.
+
+Uslublar «Klassik» va foydalanuvchi tanlagan «To‘lqinli» deb ataladi. Shom namozi nomi va `use_shom` kaliti o‘zgarmadi. Ranglar hujjatdagi Shafaq (asosiy), Zumrad, Asal va Binafsha. «Saqlash» tanlovni keyingi sinov va haqiqiy signallarga qo‘llaydi. Orqaga qaytish saqlanmagan tanlovni bekor qiladi. «Klassik» avval saqlangan rangni unutmaydi. `wave_color` yo‘q yoki noma’lum bo‘lsa, Shafaq ishlaydi.
+
+[Klassik, yorug‘ mavzu](designs/shom/klassik.png) va [To‘lqinli, qorong‘i mavzu](designs/shom/tolqinli.png) rasmlari Samsung’dagi sinovdan olindi. Ularda namuna uchun Samarqand va 16:53 berilgan. Ilovada navbatdagi namoz va hudud ko‘rsatiladi. Jadval bo‘lmasa, «Sinov» va joriy vaqt chiqadi.
+
+«Klassik»dagi tugmani yuqoriga tortganda tugma doiraga yig‘ilib, ✓ ko‘rinadi. Yetarlicha surib qo‘yib yuborganda signal darhol to‘xtaydi va doira 480 ms davomida yuqoriga chiqadi. Qisqa yoki bekor qilingan surish tugmani qaytaradi. Bir marta bosish avvalgidek darhol ishlaydi.
+
+Samsung SM-S916N (API 37) da dastlab 44 ta qurilma testi o‘tdi. 10 soniyalik sinov belgilangan paytdan 179 ms keyin boshlanib, 59,942 soniya chalindi. Yakuniy versiyada 69 ta unit test, 17 ta tegishli qurilma testi va alohida ikkita haqiqiy qulf sinovi (`-e lockedAlarm classic` va `-e lockedAlarm shom`) o‘tdi. To‘lqin uchun boshqa rang berildi, sinovdan keyin avvalgi sozlamalar tiklandi. Android tizimidagi ortga qaytish saqlanmagan tanlovni bekor qilishi ham tekshirildi. Haqiqiy namoz vaqti kutilmadi, emulyator ishlatilmadi.
+
+## Qulf ekranining birinchi versiyasi
 
 2026-12-12. [PR #55](https://github.com/JurabekPM/Muslim_App/pull/55) bilan #46–48 va #52–54 ham `master`ga qo‘shildi. Ishchi nusxadagi `master` va Android Studio nusxasi shu holatgacha yangilandi. #49–51 alohida dizayn takliflari bo‘lib qoldi.
 

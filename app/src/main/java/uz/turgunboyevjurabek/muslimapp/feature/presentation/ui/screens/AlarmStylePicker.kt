@@ -1,9 +1,7 @@
 package uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.screens
 
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
+import androidx.compose.foundation.*
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.selection.selectable
@@ -11,83 +9,132 @@ import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.GenericShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Notifications
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
+import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.BiasAlignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import uz.turgunboyevjurabek.muslimapp.R
+import uz.turgunboyevjurabek.muslimapp.feature.domain.model.WaveColor
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.pressScale
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.rememberPressScale
 
+private val WaveColor.label: Int get() = when (this) {
+    WaveColor.Sunset -> R.string.alarm_color_sunset
+    WaveColor.Jade -> R.string.alarm_color_jade
+    WaveColor.Amber -> R.string.alarm_color_amber
+    WaveColor.Lilac -> R.string.alarm_color_lilac
+}
+
 @Composable
-internal fun AlarmStylePicker(useShom: Boolean, onSelect: (Boolean) -> Unit) {
-    Text(stringResource(R.string.alarm_lock_style), Modifier.semantics { heading() },
-        style = MaterialTheme.typography.titleMedium)
-    Row(Modifier.fillMaxWidth().selectableGroup(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-        StyleChoice(shom = false, selected = !useShom, modifier = Modifier.weight(1f)) { onSelect(false) }
-        StyleChoice(shom = true, selected = useShom, modifier = Modifier.weight(1f)) { onSelect(true) }
+internal fun alarmStyleSummary(wave: Boolean, color: WaveColor): String = stringResource(
+    R.string.alarm_style_summary,
+    stringResource(if (wave) R.string.alarm_style_shom else R.string.alarm_style_classic),
+    stringResource(color.label),
+)
+
+@Composable
+internal fun AlarmStyleRow(wave: Boolean, color: WaveColor, onOpen: () -> Unit) {
+    val colors = MaterialTheme.colorScheme
+    val interaction = remember { MutableInteractionSource() }
+    Row(Modifier.fillMaxWidth().testTag("alarm-style-row").pressScale(rememberPressScale(interaction))
+        .clip(RoundedCornerShape(20.dp)).background(colors.surfaceContainerLow)
+        .clickable(interaction, null, role = Role.Button, onClick = onOpen)
+        .padding(12.dp), verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Box(Modifier.size(52.dp).clip(RoundedCornerShape(14.dp)).background(SunsetPlum)) {
+            Image(painterResource(if (wave) R.drawable.shom_sky else R.drawable.reminder_shom),
+                null, Modifier.matchParentSize(), contentScale = ContentScale.Crop, alpha = if (wave) 1f else .65f)
+            if (wave) {
+                Spacer(Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(21.dp)
+                    .background(paletteBrush(color), waveShape))
+            } else {
+                Icon(painterResource(R.drawable.ic_reminder_bell), null, Modifier.align(Alignment.Center)
+                    .size(30.dp).background(paletteBrush(color), CircleShape)
+                    .border(1.dp, Color(color.palette.halo), CircleShape).padding(5.dp), tint = Color.White)
+            }
+        }
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(stringResource(R.string.alarm_lock_style), style = MaterialTheme.typography.titleMedium)
+            Text(alarmStyleSummary(wave, color), color = colors.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
+        }
+        Icon(painterResource(R.drawable.ic_chevron_down), null, Modifier.size(20.dp).rotate(-90f),
+            tint = colors.onSurfaceVariant)
     }
 }
 
 @Composable
-private fun StyleChoice(shom: Boolean, selected: Boolean, modifier: Modifier, onClick: () -> Unit) {
-    val colors = MaterialTheme.colorScheme
-    val interaction = remember { MutableInteractionSource() }
-    val fill by animateColorAsState(if (selected) colors.secondaryContainer else colors.surfaceContainer,
-        label = "Lock screen selection")
-    val stroke by animateColorAsState(if (selected) colors.tertiary else colors.outlineVariant,
-        label = "Lock screen border")
-    Surface(
-        modifier.pressScale(rememberPressScale(interaction))
-            .selectable(selected, interaction, null, role = Role.RadioButton, onClick = onClick),
-        color = fill, shape = RoundedCornerShape(18.dp), border = BorderStroke(1.dp, stroke),
-    ) {
-        Column(Modifier.padding(5.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            Box(Modifier.fillMaxWidth().height(54.dp).clip(RoundedCornerShape(13.dp)).background(SunsetPlum)) {
-                Image(painterResource(if (shom) R.drawable.shom_sky else R.drawable.reminder_shom),
-                    null, Modifier.matchParentSize(),
-                    contentScale = ContentScale.Crop, alignment = BiasAlignment(0f, .07f), alpha = if (shom) 1f else .54f)
-                if (shom) {
-                    Spacer(Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(22.dp)
-                        .background(waveTint, waveShape))
-                } else {
-                    Icon(Icons.Filled.Notifications, null, Modifier.align(Alignment.TopCenter).padding(top = 5.dp)
-                        .size(29.dp).background(SunsetGold.copy(alpha = .25f), CircleShape).padding(5.dp), tint = SunsetIvory)
-                    Spacer(Modifier.align(Alignment.BottomCenter).padding(bottom = 6.dp).width(68.dp).height(9.dp)
-                        .background(buttonTint, CircleShape))
-                }
-                if (selected) Icon(painterResource(R.drawable.ic_menu_check), null, Modifier.align(Alignment.TopEnd)
-                    .padding(4.dp).size(18.dp).background(fill, CircleShape).padding(3.dp), tint = colors.onSecondaryContainer)
+internal fun StyleOptions(wave: Boolean, onSelect: (Boolean) -> Unit) {
+    Row(Modifier.fillMaxWidth().selectableGroup().background(MaterialTheme.colorScheme.surfaceContainer,
+        RoundedCornerShape(21.dp)).padding(4.dp)) {
+        listOf(false, true).forEach { animated ->
+            val colors = MaterialTheme.colorScheme
+            val selected = animated == wave
+            val interaction = remember { MutableInteractionSource() }
+            val fill by animateColorAsState(if (selected) colors.secondaryContainer else Color.Transparent,
+                label = "Style selection")
+            Row(Modifier.weight(1f).testTag(if (animated) "alarm-style-wave" else "alarm-style-classic")
+                .pressScale(rememberPressScale(interaction)).background(fill, RoundedCornerShape(17.dp))
+                .selectable(selected, interaction, null, role = Role.RadioButton) { onSelect(animated) }
+                .heightIn(min = 48.dp).padding(6.dp),
+                horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
+                verticalAlignment = Alignment.CenterVertically) {
+                val tint = if (selected) colors.onSecondaryContainer else colors.onSurfaceVariant
+                if (selected) Icon(painterResource(R.drawable.ic_menu_check), null, Modifier.size(17.dp), tint = tint)
+                Text(stringResource(if (animated) R.string.alarm_style_shom else R.string.alarm_style_classic),
+                    color = tint, style = MaterialTheme.typography.titleSmall, textAlign = TextAlign.Center)
             }
-            Text(stringResource(if (shom) R.string.alarm_style_shom else R.string.alarm_style_classic),
-                Modifier.padding(top = 5.dp, bottom = 2.dp), textAlign = TextAlign.Center,
-                color = if (selected) colors.onSecondaryContainer else colors.onSurface,
-                style = MaterialTheme.typography.titleSmall)
         }
     }
 }
 
-private val buttonTint = Brush.verticalGradient(listOf(Color(0xFFBDEEFF), Color(0xFF138BF0), Color(0xFF0665C8)))
-private val waveTint = Brush.verticalGradient(listOf(Color(0xFFFFD299), Color(0xFF8F3A5D), Color(0xFF311839)))
+@Composable
+internal fun AlarmColorOptions(wave: Boolean, color: WaveColor, onSelect: (WaveColor) -> Unit) {
+    val colors = MaterialTheme.colorScheme
+    Text(stringResource(R.string.alarm_palette_title), style = MaterialTheme.typography.titleMedium)
+    Row(Modifier.fillMaxWidth().selectableGroup(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        WaveColor.entries.forEach { choice ->
+            val selected = color == choice
+            val interaction = remember { MutableInteractionSource() }
+            val stroke by animateColorAsState(if (selected) colors.onSurface else Color.Transparent,
+                label = "Palette selection")
+            Column(Modifier.weight(1f).testTag("alarm-color-${choice.key}")
+                .pressScale(rememberPressScale(interaction))
+                .selectable(selected, interaction, null, role = Role.RadioButton) { onSelect(choice) },
+                horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Box(Modifier.fillMaxWidth().height(52.dp).border(2.dp, stroke, RoundedCornerShape(18.dp))
+                    .padding(4.dp).clip(RoundedCornerShape(14.dp)).background(Color(choice.palette.halo))) {
+                    Spacer(Modifier.matchParentSize().background(paletteBrush(choice),
+                        if (wave) waveShape else RectangleShape))
+                    if (selected) Icon(painterResource(R.drawable.ic_menu_check), null,
+                        Modifier.align(Alignment.Center).size(24.dp).background(Color(choice.palette.ink).copy(alpha = .75f),
+                            CircleShape).padding(4.dp), tint = Color.White)
+                }
+                Text(stringResource(choice.label), style = MaterialTheme.typography.labelMedium,
+                    color = if (selected) colors.onSurface else colors.onSurfaceVariant, textAlign = TextAlign.Center)
+            }
+        }
+    }
+}
+
+@Composable
+private fun paletteBrush(color: WaveColor) = remember(color) {
+    Brush.verticalGradient(color.palette.depth.map { Color(it) })
+}
+
 private val waveShape = GenericShape { size, _ ->
     val w = size.width
     val h = size.height

@@ -4,14 +4,19 @@ import android.app.KeyguardManager
 import android.app.Notification
 import android.app.NotificationManager
 import android.content.Intent
+import android.graphics.Rect
 import android.os.Bundle
 import android.os.PowerManager
 import android.os.SystemClock
+import android.provider.Settings
 import android.view.MotionEvent
 import android.view.View
+import android.view.accessibility.AccessibilityNodeInfo
+import androidx.core.content.edit
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry
 import androidx.test.runner.lifecycle.Stage
+import java.util.concurrent.FutureTask
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
@@ -23,12 +28,14 @@ import uz.turgunboyevjurabek.muslimapp.core.MyApplication
 import uz.turgunboyevjurabek.muslimapp.core.utils.AppLanguage
 import uz.turgunboyevjurabek.muslimapp.feature.data.reminder.PrayerAlarmService
 import uz.turgunboyevjurabek.muslimapp.feature.data.reminder.ReminderNotifications
+import uz.turgunboyevjurabek.muslimapp.feature.domain.model.WaveColor
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.screens.PrayerAlarmActivity
 
 /**
  * Run on a locked phone with -e lockedAlarm true, then dismiss by hand or via ADB.
  * With -e lockedAlarm relock, swipe Home, turn the display off and back on, then dismiss.
  * With -e lockedAlarm shom, exercise a continuous reversal and release on the real keyguard.
+ * With -e lockedAlarm classic, hold the raised stop button for a second, then release.
  */
 class PrayerAlarmLockTest {
     private val instrumentation = InstrumentationRegistry.getInstrumentation()
@@ -47,7 +54,7 @@ class PrayerAlarmLockTest {
 
     @Test fun previewWakesLockedPhoneAndStopsBeforeTimeout() = runBlocking {
         val mode = InstrumentationRegistry.getArguments().getString("lockedAlarm")
-        assumeTrue(mode == "true" || mode == "relock" || mode == "shom")
+        assumeTrue(mode == "true" || mode == "relock" || mode == "shom" || mode == "classic")
         val app = instrumentation.targetContext.applicationContext as MyApplication
         val power = app.getSystemService(PowerManager::class.java)
         val guard = app.getSystemService(KeyguardManager::class.java)
@@ -57,12 +64,16 @@ class PrayerAlarmLockTest {
         check(guard.isKeyguardLocked && !power.isInteractive) { "Lock the phone and switch the display off" }
         check(manager.areNotificationsEnabled() && ring() == null && PrayerAlarmService.deadline.value == null)
         var previewToken: String? = null
-        val originalStyle = app.reminders.settings.value.useShom
+        val original = app.reminders.settings.value
+        val preferred = if (mode == "classic") WaveColor.Lilac else WaveColor.Jade
+        val color = if (original.waveColor == preferred) WaveColor.Amber else preferred
         val preferences = app.getSharedPreferences("prayer_reminders", android.content.Context.MODE_PRIVATE)
         val hadStyle = preferences.contains("use_shom")
+        val previousColor = preferences.getString("wave_color", null)
         try {
             instrumentation.runOnMainSync {
-                if (mode == "shom") app.reminders.setShomLockScreen(true)
+                if (mode == "shom") app.reminders.setLockStyle(true, color)
+                if (mode == "classic") app.reminders.setLockStyle(false, color)
                 app.reminders.preview()
             }
             withTimeout(5_000) { while (PrayerAlarmService.deadline.value == null) delay(50) }
@@ -79,8 +90,15 @@ class PrayerAlarmLockTest {
             val deadline = initial.getLongExtra(ReminderNotifications.EXTRA_DEADLINE, 0)
             assertTrue(deadline > due)
             assertTrue(guard.isKeyguardLocked && power.isInteractive)
+            if (mode == "classic") {
+                assertTrue(!initial.getBooleanExtra(ReminderNotifications.EXTRA_USE_SHOM, true))
+                assertEquals(color.key, initial.getStringExtra(ReminderNotifications.EXTRA_WAVE_COLOR))
+                dismissClassic(current, local.getString(R.string.alarm_stop))
+                assertTrue(guard.isKeyguardLocked)
+            }
             if (mode == "shom") {
                 assertTrue(initial.getBooleanExtra(ReminderNotifications.EXTRA_USE_SHOM, false))
+                assertEquals(color.key, initial.getStringExtra(ReminderNotifications.EXTRA_WAVE_COLOR))
                 delay(800)
                 instrumentation.sendStatus(0, Bundle().apply { putString("alarm.shom", "Ready") })
                 delay(1_500)
@@ -97,7 +115,9 @@ class PrayerAlarmLockTest {
                 assertEquals(deadline, restored.getLongExtra(ReminderNotifications.EXTRA_DEADLINE, 0))
                 assertTrue(guard.isKeyguardLocked && power.isInteractive)
             }
-            instrumentation.sendStatus(0, Bundle().apply { putString("alarm.lock", "Visible, awaiting dismissal") })
+            if (mode == "true" || mode == "relock") {
+                instrumentation.sendStatus(0, Bundle().apply { putString("alarm.lock", "Visible, awaiting dismissal") })
+            }
             withTimeout(50_000) {
                 while (PrayerAlarmService.isRinging(current) ||
                     ring()?.notification?.extras?.getString(ReminderNotifications.EXTRA_TOKEN) == current
@@ -105,15 +125,101 @@ class PrayerAlarmLockTest {
             }
             assertTrue("Alarm timed out instead of being dismissed", SystemClock.elapsedRealtime() - due < 59_000)
         } finally {
-            instrumentation.runOnMainSync {
+            onMain<Unit> {
                 PrayerAlarmService.cancelPreview()
                 previewToken?.let { PrayerAlarmService.stopIfCurrent(it) }
-                if (mode == "shom") {
-                    app.reminders.setShomLockScreen(originalStyle)
-                    if (!hadStyle) preferences.edit().remove("use_shom").apply()
+                if (mode == "shom" || mode == "classic") {
+                    val current = app.reminders.settings.value
+                    app.reminders.update(current.copy(useShom = original.useShom, waveColor = original.waveColor))
+                    preferences.edit {
+                        if (!hadStyle) remove("use_shom")
+                        putString("wave_color", previousColor)
+                    }
+                    assertEquals(original, app.reminders.settings.value)
+                    assertEquals(hadStyle, preferences.contains("use_shom"))
+                    assertEquals(original.useShom, preferences.getBoolean("use_shom", false))
+                    assertEquals(previousColor, preferences.getString("wave_color", null))
                 }
             }
         }
+    }
+
+    // Surface failures on the test thread so the finally block can restore the saved style.
+    private fun <T> onMain(block: () -> T): T {
+        val task = FutureTask<T> { block() }
+        instrumentation.runOnMainSync(task)
+        return task.get()
+    }
+
+    private suspend fun dismissClassic(token: String, label: String) {
+        // Locate the localized Compose button even on a landscape or large-font lock screen.
+        fun findStop(node: AccessibilityNodeInfo?): Rect? {
+            if (node == null) return null
+            if (node.isVisibleToUser && (node.text?.toString() == label || node.contentDescription?.toString() == label)) {
+                return Rect().also { node.getBoundsInScreen(it) }
+            }
+            for (index in 0 until node.childCount) findStop(node.getChild(index))?.let { return it }
+            return null
+        }
+        val button = withTimeout(5_000) {
+            var bounds: Rect?
+            do {
+                delay(100)
+                bounds = findStop(instrumentation.uiAutomation.rootInActiveWindow)
+            } while (bounds == null || bounds.isEmpty)
+            checkNotNull(bounds)
+        }
+        val activity = onMain {
+            ActivityLifecycleMonitorRegistry.getInstance().getActivitiesInStage(Stage.RESUMED)
+                .filterIsInstance<PrayerAlarmActivity>().single()
+        }
+        val distance = onMain {
+            val view = activity.window.decorView
+            val origin = IntArray(2)
+            view.getLocationOnScreen(origin)
+            button.offset(-origin[0], -origin[1])
+            minOf(view.width, view.height) * .34f
+        }
+        val animated = Settings.Global.getFloat(activity.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) > 0f
+        var start = SystemClock.uptimeMillis()
+        fun send(action: Int, progress: Float) = onMain<Unit> {
+            val view = activity.window.decorView
+            check(view.hasWindowFocus() && PrayerAlarmService.isRinging(token))
+            if (action == MotionEvent.ACTION_DOWN) start = SystemClock.uptimeMillis()
+            val event = MotionEvent.obtain(start, SystemClock.uptimeMillis(), action,
+                button.exactCenterX(), button.exactCenterY() - distance * progress, 0)
+            try { view.dispatchTouchEvent(event) } finally { event.recycle() }
+            if (action == MotionEvent.ACTION_UP && progress == 0f) {
+                assertTrue("Reversing must preserve playback", PrayerAlarmService.isRinging(token))
+            } else if (action == MotionEvent.ACTION_UP) {
+                assertTrue("Playback must stop on release", !PrayerAlarmService.isRinging(token))
+                if (animated) assertTrue("Window must stay open for the exit animation", !activity.isFinishing)
+            }
+        }
+        // Reverse an armed drag back to the exact starting point, then try again.
+        delay(850)
+        send(MotionEvent.ACTION_DOWN, 0f)
+        for (frame in 1..26) {
+            delay(16)
+            send(MotionEvent.ACTION_MOVE, frame / 18f)
+        }
+        delay(240)
+        for (frame in 1..9) {
+            delay(16)
+            send(MotionEvent.ACTION_MOVE, (26f / 18f) * (1f - frame / 9f))
+        }
+        send(MotionEvent.ACTION_UP, 0f)
+        delay(1_600)
+        send(MotionEvent.ACTION_DOWN, 0f)
+        for (frame in 1..30) {
+            delay(16)
+            send(MotionEvent.ACTION_MOVE, frame / 30f)
+        }
+        instrumentation.sendStatus(0, Bundle().apply { putString("alarm.classic", "Holding") })
+        delay(1_000)
+        send(MotionEvent.ACTION_UP, 1f)
+        awaitWindow(false)
+        assertTrue(onMain { activity.isFinishing || activity.isDestroyed })
     }
 
     private suspend fun dragAndReverse(token: String) {
@@ -122,9 +228,10 @@ class PrayerAlarmLockTest {
             view = ActivityLifecycleMonitorRegistry.getInstance().getActivitiesInStage(Stage.RESUMED)
                 .filterIsInstance<PrayerAlarmActivity>().single().window.decorView
         }
-        val start = SystemClock.uptimeMillis()
+        var start = SystemClock.uptimeMillis()
         fun send(action: Int, y: Float) = instrumentation.runOnMainSync {
             check(view.hasWindowFocus() && PrayerAlarmService.isRinging(token))
+            if (action == MotionEvent.ACTION_DOWN) start = SystemClock.uptimeMillis()
             val event = MotionEvent.obtain(start, SystemClock.uptimeMillis(), action,
                 view.width * .77f, view.height * y / 786f, 0)
             try { view.dispatchTouchEvent(event) } finally { event.recycle() }
@@ -144,9 +251,10 @@ class PrayerAlarmLockTest {
         send(MotionEvent.ACTION_DOWN, 705f)
         move(705f, 20f, 1_500)
         delay(2_000)
-        move(20f, 680f, 1_000)
-        send(MotionEvent.ACTION_UP, 680f)
-        delay(500)
+        move(20f, 710f, 245)
+        send(MotionEvent.ACTION_UP, 710f)
+        delay(1_600)
+        instrumentation.runOnMainSync { check(PrayerAlarmService.isRinging(token)) }
         send(MotionEvent.ACTION_DOWN, 705f)
         move(705f, 315f, 920)
         send(MotionEvent.ACTION_UP, 315f)
