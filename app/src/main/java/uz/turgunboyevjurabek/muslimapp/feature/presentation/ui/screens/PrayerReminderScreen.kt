@@ -198,9 +198,9 @@ internal fun PrayerReminderScreen(reminders: PrayerReminders, onOpenStyle: () ->
                             style = MaterialTheme.typography.bodyMedium)
                         Button(onClick = { if (previewDeadline != null) reminders.cancelPreview() else requestOrPreview(true) },
                             modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
-                                .clip(RoundedCornerShape(16.dp)).background(sunsetButton), shape = RoundedCornerShape(16.dp),
+                                .clip(RoundedCornerShape(16.dp)).background(s.waveColor.colors.action), shape = RoundedCornerShape(16.dp),
                             colors = ButtonDefaults.buttonColors(containerColor = Color.Transparent,
-                                contentColor = SunsetInk)) {
+                                contentColor = s.waveColor.colors.ink)) {
                             if (previewDeadline == null) {
                                 Icon(Icons.Default.PlayArrow, null)
                                 Spacer(Modifier.width(8.dp))

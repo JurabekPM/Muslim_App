@@ -23,6 +23,7 @@ import uz.turgunboyevjurabek.muslimapp.core.MyApplication
 import uz.turgunboyevjurabek.muslimapp.core.utils.AppLanguage
 import uz.turgunboyevjurabek.muslimapp.feature.domain.model.ReminderSettings
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.screens.PrayerAlarmOverlay
+import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.screens.palette
 
 /** Owns the countdown, playback and its deadline independently of activities and the notification shade. */
 internal class PrayerAlarmService : Service() {
@@ -68,6 +69,7 @@ internal class PrayerAlarmService : Service() {
         val cancel = PendingIntent.getBroadcast(this, 0, cancelIntent, PendingIntent.FLAG_IMMUTABLE)
         val waiting = NotificationCompat.Builder(this, CHANNEL)
             .setSmallIcon(R.drawable.ic_reminder_bell)
+            .setColor((application as MyApplication).reminders.settings.value.waveColor.palette.depth[2])
             .setContentTitle(title).setContentText(local.getString(R.string.alarm_delay))
             .countDownTo(deadline, local.getString(R.string.alarm_time_left))
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
@@ -129,7 +131,7 @@ internal class PrayerAlarmService : Service() {
                 this, title,
                 signal.getStringExtra(ReminderNotifications.EXTRA_TIME).orEmpty(),
                 signal.getStringExtra(ReminderNotifications.EXTRA_REGION).orEmpty(),
-                deadline,
+                deadline, signal.alarmColor,
             ) { stopIfCurrent(current) }
         }
         startForeground(ReminderNotifications.RING_ID,

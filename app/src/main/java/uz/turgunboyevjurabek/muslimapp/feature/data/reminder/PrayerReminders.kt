@@ -69,8 +69,7 @@ internal class PrayerReminders @Inject constructor(
     }
 
     fun setLockStyle(useShom: Boolean, waveColor: WaveColor) {
-        val current = settings.value
-        update(current.copy(useShom = useShom, waveColor = if (useShom) waveColor else current.waveColor))
+        update(settings.value.copy(useShom = useShom, waveColor = waveColor))
     }
 
     fun update(value: ReminderSettings) {

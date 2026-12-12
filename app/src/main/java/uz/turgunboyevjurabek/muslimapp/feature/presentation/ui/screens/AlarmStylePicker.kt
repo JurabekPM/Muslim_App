@@ -19,6 +19,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
@@ -31,19 +32,19 @@ import uz.turgunboyevjurabek.muslimapp.feature.domain.model.WaveColor
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.pressScale
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.rememberPressScale
 
-internal val WaveColor.palette: ShomPalette get() = when (this) {
-    WaveColor.Sunset -> ShomPalette.Sunset
-    WaveColor.Jade -> ShomPalette.Jade
-    WaveColor.Amber -> ShomPalette.Amber
-    WaveColor.Lilac -> ShomPalette.Lilac
-}
-
 private val WaveColor.label: Int get() = when (this) {
     WaveColor.Sunset -> R.string.alarm_color_sunset
     WaveColor.Jade -> R.string.alarm_color_jade
     WaveColor.Amber -> R.string.alarm_color_amber
     WaveColor.Lilac -> R.string.alarm_color_lilac
 }
+
+@Composable
+internal fun alarmStyleSummary(wave: Boolean, color: WaveColor): String = stringResource(
+    R.string.alarm_style_summary,
+    stringResource(if (wave) R.string.alarm_style_shom else R.string.alarm_style_classic),
+    stringResource(color.label),
+)
 
 @Composable
 internal fun AlarmStyleRow(wave: Boolean, color: WaveColor, onOpen: () -> Unit) {
@@ -59,18 +60,16 @@ internal fun AlarmStyleRow(wave: Boolean, color: WaveColor, onOpen: () -> Unit) 
                 null, Modifier.matchParentSize(), contentScale = ContentScale.Crop, alpha = if (wave) 1f else .65f)
             if (wave) {
                 Spacer(Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(21.dp)
-                    .background(waveBrush(color), waveShape))
+                    .background(paletteBrush(color), waveShape))
             } else {
                 Icon(painterResource(R.drawable.ic_reminder_bell), null, Modifier.align(Alignment.Center)
-                    .size(30.dp).background(SunsetPlum.copy(alpha = .6f), CircleShape).padding(5.dp), tint = SunsetIvory)
+                    .size(30.dp).background(paletteBrush(color), CircleShape)
+                    .border(1.dp, Color(color.palette.halo), CircleShape).padding(5.dp), tint = Color.White)
             }
         }
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(stringResource(R.string.alarm_lock_style), style = MaterialTheme.typography.titleMedium)
-            val summary = if (wave) stringResource(R.string.alarm_style_summary,
-                stringResource(R.string.alarm_style_shom), stringResource(color.label))
-            else stringResource(R.string.alarm_style_classic)
-            Text(summary, color = colors.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
+            Text(alarmStyleSummary(wave, color), color = colors.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
         }
         Icon(painterResource(R.drawable.ic_chevron_down), null, Modifier.size(20.dp).rotate(-90f),
             tint = colors.onSurfaceVariant)
@@ -103,7 +102,7 @@ internal fun StyleOptions(wave: Boolean, onSelect: (Boolean) -> Unit) {
 }
 
 @Composable
-internal fun WaveOptions(color: WaveColor, onSelect: (WaveColor) -> Unit) {
+internal fun AlarmColorOptions(wave: Boolean, color: WaveColor, onSelect: (WaveColor) -> Unit) {
     val colors = MaterialTheme.colorScheme
     Text(stringResource(R.string.alarm_palette_title), style = MaterialTheme.typography.titleMedium)
     Row(Modifier.fillMaxWidth().selectableGroup(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -118,7 +117,8 @@ internal fun WaveOptions(color: WaveColor, onSelect: (WaveColor) -> Unit) {
                 horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Box(Modifier.fillMaxWidth().height(52.dp).border(2.dp, stroke, RoundedCornerShape(18.dp))
                     .padding(4.dp).clip(RoundedCornerShape(14.dp)).background(Color(choice.palette.halo))) {
-                    Spacer(Modifier.matchParentSize().background(waveBrush(choice), waveShape))
+                    Spacer(Modifier.matchParentSize().background(paletteBrush(choice),
+                        if (wave) waveShape else RectangleShape))
                     if (selected) Icon(painterResource(R.drawable.ic_menu_check), null,
                         Modifier.align(Alignment.Center).size(24.dp).background(Color(choice.palette.ink).copy(alpha = .75f),
                             CircleShape).padding(4.dp), tint = Color.White)
@@ -131,7 +131,7 @@ internal fun WaveOptions(color: WaveColor, onSelect: (WaveColor) -> Unit) {
 }
 
 @Composable
-private fun waveBrush(color: WaveColor) = remember(color) {
+private fun paletteBrush(color: WaveColor) = remember(color) {
     Brush.verticalGradient(color.palette.depth.map { Color(it) })
 }
 

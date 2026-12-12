@@ -1,7 +1,6 @@
 package uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.screens
 
 import android.os.SystemClock
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -29,6 +28,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
@@ -77,15 +77,11 @@ internal fun AlarmStyleEditor(
             Column(modifier.verticalScroll(rememberScrollState()).padding(vertical = 6.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 StyleOptions(wave) { wave = it }
-                AnimatedVisibility(wave) {
-                    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                        WaveOptions(color) { color = it }
-                    }
-                }
+                AlarmColorOptions(wave, color) { color = it }
                 Button(onClick = { onSave(wave, color) },
                     modifier = Modifier.testTag("alarm-style-save").fillMaxWidth().heightIn(min = 50.dp)
-                    .clip(RoundedCornerShape(18.dp)).background(sunsetButton), shape = RoundedCornerShape(18.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = Color.Transparent, contentColor = SunsetInk)) {
+                    .clip(RoundedCornerShape(18.dp)).background(color.colors.action), shape = RoundedCornerShape(18.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = Color.Transparent, contentColor = color.colors.ink)) {
                     Text(stringResource(R.string.alarm_style_save), style = MaterialTheme.typography.titleMedium)
                 }
             }
@@ -110,16 +106,19 @@ internal fun AlarmStyleEditor(
 
 @Composable
 private fun StylePreview(wave: Boolean, color: WaveColor, status: ReminderStatus?, modifier: Modifier) {
-    val glow by animateColorAsState(if (wave) Color(color.palette.lower) else Color(0xFF348FD8),
-        label = "Preview glow")
+    val glow by animateColorAsState(Color(color.palette.lower), label = "Preview glow")
     val description = stringResource(R.string.alarm_preview_label)
+    val selection = alarmStyleSummary(wave, color)
     Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
         Box(Modifier.weight(1f).fillMaxWidth().background(Brush.radialGradient(listOf(
             glow.copy(alpha = .26f), Color.Transparent))).padding(vertical = 12.dp),
             contentAlignment = Alignment.Center) {
             val shape = RoundedCornerShape(12)
             BoxWithConstraints(Modifier.heightIn(max = 610.dp).aspectRatio(387f / 786f)
-                .testTag("alarm-style-preview").semantics { contentDescription = description }
+                .testTag("alarm-style-preview").semantics {
+                    contentDescription = description
+                    stateDescription = selection
+                }
                 .shadow(10.dp, shape).clip(shape).background(SunsetPlum)
                 .border(1.dp, Color.White.copy(alpha = .32f), shape)
                 .consumeWindowInsets(WindowInsets.safeDrawing)) {
@@ -168,6 +167,6 @@ private fun AlarmSample(wave: Boolean, color: WaveColor, status: ReminderStatus?
             delay((deadline - SystemClock.elapsedRealtime()).coerceAtLeast(0))
             ended = true
         }
-        AlarmFace(title, time, region, deadline, finish = { ended = true }, stop = {})
+        AlarmFace(title, time, region, deadline, color = color, finish = { ended = true }, stop = {})
     }
 }

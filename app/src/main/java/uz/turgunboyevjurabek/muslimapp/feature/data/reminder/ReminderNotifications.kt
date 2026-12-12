@@ -10,6 +10,8 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.graphics.drawable.GradientDrawable
+import android.graphics.drawable.LayerDrawable
 import android.media.AudioAttributes
 import android.media.AudioManager
 import android.os.Build
@@ -27,6 +29,9 @@ import uz.turgunboyevjurabek.muslimapp.R
 import uz.turgunboyevjurabek.muslimapp.core.utils.AppLanguage
 import uz.turgunboyevjurabek.muslimapp.feature.domain.model.*
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.screens.PrayerAlarmActivity
+import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.screens.palette
+
+internal val Intent.alarmColor get() = WaveColor.fromKey(getStringExtra(ReminderNotifications.EXTRA_WAVE_COLOR))
 
 internal val ReminderPrayer.label: Int get() = when (this) {
     ReminderPrayer.Fajr -> R.string.fajr
@@ -134,10 +139,14 @@ internal class ReminderNotifications(private val context: Context) {
             .joinToString(" · ")
         val deadline = signal.getLongExtra(EXTRA_DEADLINE, SystemClock.elapsedRealtime())
         val timerCaption = timeAndRegion.ifBlank { local.getString(R.string.alarm_time_left) }
+        val palette = signal.alarmColor.palette
+        val badge = ContextCompat.getDrawable(local, R.drawable.reminder_notification_badge)?.mutate() as? LayerDrawable
+        (badge?.getDrawable(0) as? GradientDrawable)?.colors = intArrayOf(palette.edge[1], palette.depth[1])
+        badge?.getDrawable(1)?.setTint(palette.ink)
         val builder = NotificationCompat.Builder(local, channel)
             .setSmallIcon(R.drawable.ic_reminder_dome)
-            .setColor(0xFF995F50.toInt())
-            .setLargeIcon(ContextCompat.getDrawable(local, R.drawable.reminder_notification_badge)?.toBitmap())
+            .setColor(palette.depth[2])
+            .setLargeIcon(badge?.toBitmap())
             .setContentTitle(signal.getStringExtra(EXTRA_TITLE))
             .setContentText(timeAndRegion)
             .setCategory(NotificationCompat.CATEGORY_ALARM)

@@ -43,7 +43,9 @@ internal class ShomPainter(
         cubicTo(6f, 2f, 2f, 6f, 0f, 8f)
     }
     private val symbol = Path()
-    private val lineLight = LinearGradient(0f, 0f, 36f, 0f, 0xC2FFDAB7.toInt(), 0x00FFDAB7, Shader.TileMode.CLAMP)
+    private val accent = palette.edge[1]
+    private val lineLight = LinearGradient(0f, 0f, 36f, 0f, palette.reflected,
+        palette.reflected and 0x00FFFFFF, Shader.TileMode.CLAMP)
     private var lastSecond = -1L
     private var countdown = ""
     private var layoutWidth = 0f
@@ -101,7 +103,7 @@ internal class ShomPainter(
             drawHeading(header, sy / unit)
         }
         if (timer > 0f && state.remaining >= 0) canvas.withSave {
-            translate(width / 2f, (573f - drag * 1.3f) * sy - slide)
+            translate(width / 2f, (573f - maxOf(drag * 1.3f, drag * .4f)) * sy - slide)
             scale(unit, unit)
             drawTimer(state.seconds, (state.remaining + 999) / 1000, timer)
         }
@@ -127,7 +129,7 @@ internal class ShomPainter(
         val length = min(36f, layoutWidth / 2f - edge - 6f)
         if (length > 0f) {
             fill.shader = lineLight
-            fill.alpha = (255 * alpha).roundToInt()
+            fill.alpha = (194 * alpha).roundToInt()
             repeat(2) { side ->
                 withSave {
                     if (side == 1) scale(-1f, 1f)
@@ -139,7 +141,7 @@ internal class ShomPainter(
             fill.shader = null
         }
         font(extra, titleSize, -2.4f)
-        text.color = Gold
+        text.color = accent
         text.alpha = (255 * alpha).roundToInt()
         drawText(title, 0f, 0f, text)
         val clockY = maxOf(76f * ratio, 63f)
@@ -149,7 +151,7 @@ internal class ShomPainter(
         drawText(time, 0f, clockY, text)
         if (city.isNotBlank()) {
             val cityY = clockY + maxOf(43f * ratio, citySize + 14f)
-            stroke.color = Gold
+            stroke.color = accent
             stroke.alpha = text.alpha
             stroke.strokeWidth = 1.6f
             withSave {
@@ -167,14 +169,14 @@ internal class ShomPainter(
             countdown = String.format(locale, "%02d:%02d", left / 60, left % 60)
             lastSecond = left
         }
-        fill.color = 0xCD171323.toInt()
+        fill.color = palette.ink
         fill.alpha = (205 * alpha).roundToInt()
         drawRoundRect(-55f, -17f, 55f, 17f, 17f, 17f, fill)
-        stroke.color = 0xFFFFE3DB.toInt()
+        stroke.color = palette.reflected
         stroke.alpha = (82 * alpha).roundToInt()
         stroke.strokeWidth = 1f
         drawRoundRect(-55f, -17f, 55f, 17f, 17f, 17f, stroke)
-        fill.color = Gold
+        fill.color = accent
         fill.alpha = (255 * alpha).roundToInt()
         for (i in 0..8) {
             val half = 1f + (.25f + .25f * sin(i * 1.8f + t * 11f)) * (13f - kotlin.math.abs(4 - i) * 2.3f)
@@ -235,7 +237,6 @@ internal class ShomPainter(
     }
 
     private companion object {
-        val Gold = 0xFFFFE1B9.toInt()
         val Ivory = 0xFFFFF8EF.toInt()
     }
 }

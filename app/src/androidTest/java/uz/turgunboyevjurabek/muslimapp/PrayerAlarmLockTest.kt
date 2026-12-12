@@ -65,14 +65,15 @@ class PrayerAlarmLockTest {
         check(manager.areNotificationsEnabled() && ring() == null && PrayerAlarmService.deadline.value == null)
         var previewToken: String? = null
         val original = app.reminders.settings.value
-        val color = if (original.waveColor == WaveColor.Jade) WaveColor.Lilac else WaveColor.Jade
+        val preferred = if (mode == "classic") WaveColor.Lilac else WaveColor.Jade
+        val color = if (original.waveColor == preferred) WaveColor.Amber else preferred
         val preferences = app.getSharedPreferences("prayer_reminders", android.content.Context.MODE_PRIVATE)
         val hadStyle = preferences.contains("use_shom")
         val previousColor = preferences.getString("wave_color", null)
         try {
             instrumentation.runOnMainSync {
                 if (mode == "shom") app.reminders.setLockStyle(true, color)
-                if (mode == "classic") app.reminders.setLockStyle(false, original.waveColor)
+                if (mode == "classic") app.reminders.setLockStyle(false, color)
                 app.reminders.preview()
             }
             withTimeout(5_000) { while (PrayerAlarmService.deadline.value == null) delay(50) }
@@ -91,7 +92,7 @@ class PrayerAlarmLockTest {
             assertTrue(guard.isKeyguardLocked && power.isInteractive)
             if (mode == "classic") {
                 assertTrue(!initial.getBooleanExtra(ReminderNotifications.EXTRA_USE_SHOM, true))
-                assertEquals(original.waveColor.key, initial.getStringExtra(ReminderNotifications.EXTRA_WAVE_COLOR))
+                assertEquals(color.key, initial.getStringExtra(ReminderNotifications.EXTRA_WAVE_COLOR))
                 dismissClassic(current, local.getString(R.string.alarm_stop))
                 assertTrue(guard.isKeyguardLocked)
             }
@@ -180,18 +181,35 @@ class PrayerAlarmLockTest {
             minOf(view.width, view.height) * .34f
         }
         val animated = Settings.Global.getFloat(activity.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) > 0f
-        val start = SystemClock.uptimeMillis()
+        var start = SystemClock.uptimeMillis()
         fun send(action: Int, progress: Float) = onMain<Unit> {
             val view = activity.window.decorView
             check(view.hasWindowFocus() && PrayerAlarmService.isRinging(token))
+            if (action == MotionEvent.ACTION_DOWN) start = SystemClock.uptimeMillis()
             val event = MotionEvent.obtain(start, SystemClock.uptimeMillis(), action,
                 button.exactCenterX(), button.exactCenterY() - distance * progress, 0)
             try { view.dispatchTouchEvent(event) } finally { event.recycle() }
-            if (action == MotionEvent.ACTION_UP) {
+            if (action == MotionEvent.ACTION_UP && progress == 0f) {
+                assertTrue("Reversing must preserve playback", PrayerAlarmService.isRinging(token))
+            } else if (action == MotionEvent.ACTION_UP) {
                 assertTrue("Playback must stop on release", !PrayerAlarmService.isRinging(token))
                 if (animated) assertTrue("Window must stay open for the exit animation", !activity.isFinishing)
             }
         }
+        // Reverse an armed drag back to the exact starting point, then try again.
+        delay(850)
+        send(MotionEvent.ACTION_DOWN, 0f)
+        for (frame in 1..26) {
+            delay(16)
+            send(MotionEvent.ACTION_MOVE, frame / 18f)
+        }
+        delay(240)
+        for (frame in 1..9) {
+            delay(16)
+            send(MotionEvent.ACTION_MOVE, (26f / 18f) * (1f - frame / 9f))
+        }
+        send(MotionEvent.ACTION_UP, 0f)
+        delay(1_600)
         send(MotionEvent.ACTION_DOWN, 0f)
         for (frame in 1..30) {
             delay(16)
@@ -210,9 +228,10 @@ class PrayerAlarmLockTest {
             view = ActivityLifecycleMonitorRegistry.getInstance().getActivitiesInStage(Stage.RESUMED)
                 .filterIsInstance<PrayerAlarmActivity>().single().window.decorView
         }
-        val start = SystemClock.uptimeMillis()
+        var start = SystemClock.uptimeMillis()
         fun send(action: Int, y: Float) = instrumentation.runOnMainSync {
             check(view.hasWindowFocus() && PrayerAlarmService.isRinging(token))
+            if (action == MotionEvent.ACTION_DOWN) start = SystemClock.uptimeMillis()
             val event = MotionEvent.obtain(start, SystemClock.uptimeMillis(), action,
                 view.width * .77f, view.height * y / 786f, 0)
             try { view.dispatchTouchEvent(event) } finally { event.recycle() }
@@ -232,9 +251,10 @@ class PrayerAlarmLockTest {
         send(MotionEvent.ACTION_DOWN, 705f)
         move(705f, 20f, 1_500)
         delay(2_000)
-        move(20f, 680f, 1_000)
-        send(MotionEvent.ACTION_UP, 680f)
-        delay(500)
+        move(20f, 710f, 245)
+        send(MotionEvent.ACTION_UP, 710f)
+        delay(1_600)
+        instrumentation.runOnMainSync { check(PrayerAlarmService.isRinging(token)) }
         send(MotionEvent.ACTION_DOWN, 705f)
         move(705f, 315f, 920)
         send(MotionEvent.ACTION_UP, 315f)

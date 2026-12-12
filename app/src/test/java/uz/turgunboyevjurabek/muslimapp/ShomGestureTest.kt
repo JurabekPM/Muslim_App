@@ -4,6 +4,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.screens.AlarmDragMotion
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.screens.ShomGesture
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.screens.ShomMotion
 
@@ -69,6 +70,68 @@ class ShomGestureTest {
     }
 
     @Test
+    fun hardDownwardReversalDisarmsEvenAboveTheThresholdAndUpwardMotionRearms() {
+        for (resume in listOf(false, true)) {
+            down()
+            gesture.move(192f, 80f, 180L)
+            assertTrue(gesture.armed)
+            gesture.move(192f, 280f, 208L)
+            gesture.move(192f, 550f, 235L)
+            assertTrue(gesture.drag > 70f)
+            assertFalse(gesture.armed)
+            if (resume) {
+                gesture.move(192f, 420f, 252L)
+                assertTrue(gesture.armed)
+                assertTrue(gesture.release(192f, 420f, 258L))
+            } else {
+                assertFalse(gesture.release(192f, 550f, 246L))
+            }
+        }
+    }
+
+    @Test
+    fun holdingAfterFlickAndReleasingCannotSilentlyRearm() {
+        down()
+        gesture.move(192f, 120f, 240L)
+        gesture.move(192f, 374f, 272L)
+        assertFalse(gesture.armed)
+        gesture.move(192f, 372f, 1100L)
+        assertFalse(gesture.armed)
+        assertFalse(gesture.release(192f, 372f, 1120L))
+        assertEquals(0f, gesture.velocity, 0f)
+    }
+
+    @Test
+    fun returningExactlyToTheOriginStillTransfersMomentumToTheSpring() {
+        for (scale in listOf(.5f, 1f, 3f)) {
+            assertTrue(gesture.begin(192f, 705f * scale, 387f, 786f * scale, scale))
+            gesture.move(192f, 100f * scale, 350L)
+            gesture.move(192f, 500f * scale, 390L)
+            assertFalse(gesture.release(192f, 705f * scale, 410L))
+            assertEquals(0f, gesture.displacement, 0f)
+            assertTrue(gesture.velocity < -800f)
+            fun sample(t: Float) = AlarmDragMotion.returnDrag(gesture.displacement, gesture.velocity, t)
+            assertTrue(sample(.07f) < -25f)
+            assertTrue(sample(.25f) > 10f)
+            assertTrue(sample(.43f) < -3f)
+            assertEquals(0f, sample(1.5f), 0f)
+        }
+    }
+
+    @Test
+    fun downwardPullHasResistanceAndReleasesWithoutDismissing() {
+        down()
+        gesture.move(192f, 725f, 100L)
+        val first = gesture.displacement
+        assertTrue(first in -19f..-1f)
+        gesture.move(192f, 780f, 200L)
+        assertTrue(gesture.displacement in -32f..first)
+        assertFalse(gesture.release(192f, 780f, 420L))
+        assertEquals(0f, gesture.velocity, 0f)
+        assertTrue(AlarmDragMotion.returnDrag(gesture.displacement, 0f, .19f) > 5f)
+    }
+
+    @Test
     fun sidewaysMovementAndInterruptedPointersNeverConfirm() {
         down()
         assertFalse(gesture.release(222f, 705f))
@@ -128,17 +191,15 @@ class ShomGestureTest {
     @Test
     fun decayIsIndependentOfFrameRateAndRipplesSettle() {
         for (hz in listOf(30, 60, 120)) {
-            var drag = 685f
             var pressure = 1f
             repeat(hz / 10) {
-                drag = ShomMotion.returnDrag(drag, 1f / hz)
                 pressure = ShomMotion.pressure(pressure, false, 1f / hz)
             }
-            assertEquals(ShomMotion.returnDrag(685f, .1f), drag, .001f)
             assertEquals(ShomMotion.pressure(1f, false, .1f), pressure, .0001f)
         }
         assertTrue(ShomMotion.pressure(0f, true, .1f) > .8f)
-        assertTrue(ShomMotion.returnDrag(685f, 1.4f) < .01f)
+        assertEquals(685f, AlarmDragMotion.returnDrag(685f, 0f, 0f), 0f)
+        assertEquals(0f, AlarmDragMotion.returnDrag(685f, 0f, 1.5f), 0f)
         assertTrue(ShomMotion.swell(24f, .1f) > 0f)
         assertTrue(ShomMotion.swell(24f, .25f) < 0f)
         assertEquals(0f, ShomMotion.swell(24f, 1.5f), 0f)

@@ -35,7 +35,7 @@
     <string name="alarm_lock_style">Lock screen style</string>
     <string name="alarm_style_classic">Classic</string>
     <string name="alarm_style_shom">Waves</string>
-    <string name="alarm_palette_title">Color</string>
+    <string name="alarm_palette_title">Alarm color</string>
     <string name="alarm_color_sunset">Sunset</string>
     <string name="alarm_color_jade">Emerald</string>
     <string name="alarm_color_amber">Honey</string>

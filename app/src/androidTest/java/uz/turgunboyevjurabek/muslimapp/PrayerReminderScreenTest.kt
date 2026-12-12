@@ -11,6 +11,7 @@ import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isToggleable
@@ -83,7 +84,7 @@ class PrayerReminderScreenTest {
     @Test fun previewIsSilentAndBackDiscardsEditsInDarkTheme() = checkStyles(dark = true) { initial, prefs ->
         val stored = prefs.getString("wave_color", null)
         classic.performClick().assertIsSelected()
-        color(WaveColor.Sunset).assertDoesNotExist()
+        color(initial.waveColor).assertIsSelected()
         wave.performClick().assertIsSelected()
         classic.assertIsNotSelected()
         color(initial.waveColor).assertIsSelected()
@@ -105,7 +106,7 @@ class PrayerReminderScreenTest {
         color(initial.waveColor).assertIsSelected()
     }
 
-    @Test fun savingClassicPreservesWaveColorAndAlarm() = checkStyles(dark = false) { initial, prefs ->
+    @Test fun savingClassicUpdatesSharedColorWithoutReschedulingAlarm() = checkStyles(dark = false) { initial, prefs ->
         val originalColor = prefs.getString("wave_color", null)
         val chosen = if (initial.waveColor == WaveColor.Jade) WaveColor.Lilac else WaveColor.Jade
         val save = compose.onNodeWithTag("alarm-style-save")
@@ -124,18 +125,23 @@ class PrayerReminderScreenTest {
         openStyle()
         wave.assertIsSelected()
         color(chosen).assertIsSelected()
-        color(WaveColor.Amber).performClick()
-        classic.performClick()
+        classic.performClick().assertIsSelected()
+        color(chosen).assertIsSelected()
+        color(WaveColor.Amber).performClick().assertIsSelected()
         save.performClick()
         preview.assertDoesNotExist()
-        assertEquals(initial.copy(useShom = false, waveColor = chosen), app.reminders.settings.value)
+        val summary = app.getString(R.string.alarm_style_summary, app.getString(R.string.alarm_style_classic),
+            app.getString(R.string.alarm_color_amber))
+        compose.onNodeWithTag("alarm-style-row").assertTextContains(summary)
+        assertEquals(initial.copy(useShom = false, waveColor = WaveColor.Amber), app.reminders.settings.value)
         assertEquals(false, prefs.getBoolean("use_shom", true))
-        assertEquals(chosen.key, prefs.getString("wave_color", null))
+        assertEquals(WaveColor.Amber.key, prefs.getString("wave_color", null))
         assertEquals(scheduledAlarm, prefs.getString("alarm_uri", null))
         openStyle()
         classic.assertIsSelected()
+        color(WaveColor.Amber).assertIsSelected()
         wave.performClick()
-        color(chosen).assertIsSelected()
+        color(WaveColor.Amber).assertIsSelected()
     }
 
     @Test fun fivePrayersAndIndependentSoundSwitchInDarkTheme() {

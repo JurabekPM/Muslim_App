@@ -30,9 +30,10 @@ import androidx.compose.ui.viewinterop.AndroidView
 import uz.turgunboyevjurabek.muslimapp.R
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.appLocale
 
-private val skyTint = Brush.verticalGradient(
-    0f to Color(0x151D1730), .4f to Color(0x22883233), .65f to Color(0x17450F2E),
-    .82f to Color(0x77090E2B), .95f to Color(0xEE091029), 1f to Color(0xFF080C20),
+private fun ShomPalette.skyTint() = Brush.verticalGradient(
+    0f to Color(ink).copy(alpha = .14f), .4f to Color(depth[3]).copy(alpha = .23f),
+    .65f to Color(lower).copy(alpha = .15f), .82f to Color(ink).copy(alpha = .48f),
+    .95f to Color(depth.last()).copy(alpha = .93f), 1f to Color(ink),
 )
 
 @Composable
@@ -70,7 +71,7 @@ internal fun ShomAlarmFace(
     Box(Modifier.fillMaxSize().clipToBounds()) {
         Image(painterResource(R.drawable.shom_sky), null, Modifier.matchParentSize(),
             contentScale = ContentScale.Crop, alignment = BiasAlignment(0f, .35f))
-        Spacer(Modifier.matchParentSize().background(skyTint))
+        Spacer(Modifier.matchParentSize().background(remember(palette) { palette.skyTint() }))
         key(session, painter, reduced) {
             AndroidView(modifier = Modifier.matchParentSize(),
                 factory = { ShomCanvas(it, session, painter, reduced) { onFinish() } },
@@ -147,6 +148,9 @@ internal class ShomSession(val deadline: Long, private val stop: () -> Unit) {
     private val start = SystemClock.uptimeMillis()
     private var exitStart = 0L
     private var reboundStart = 0L
+    private var releasePosition = 0f
+    private var releaseSpeed = 0f
+    private var initialSwell = 0f
     private var reboundHeight = 0f
     private var previous = start
     var size = IntSize.Zero
@@ -178,6 +182,7 @@ internal class ShomSession(val deadline: Long, private val stop: () -> Unit) {
         if (closing) return false
         closing = true
         exitStart = SystemClock.uptimeMillis()
+        ripple(26f + 16f * ShomMotion.smooth(drag / 130f))
         gesture.cancel()
         if (!expired && (deadline <= 0 || SystemClock.elapsedRealtime() < deadline)) stop()
         return true
@@ -188,10 +193,10 @@ internal class ShomSession(val deadline: Long, private val stop: () -> Unit) {
         when (event.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
                 if (expired || event.y >= size.height - bottom ||
-                    !gesture.begin(event.x, event.y, size.width.toFloat(), size.height.toFloat(), density)) return false
+                    !gesture.begin(event.x, event.y, size.width.toFloat(), size.height.toFloat(), density,
+                        event.eventTime)) return false
                 pointerId = event.getPointerId(0)
-                reboundHeight = 0f
-                swell = 0f
+                ripple(14f)
                 syncDrag()
             }
             MotionEvent.ACTION_CANCEL -> cancelDrag()
@@ -203,7 +208,8 @@ internal class ShomSession(val deadline: Long, private val stop: () -> Unit) {
                     return true
                 }
                 for (i in 0 until event.historySize) {
-                    gesture.move(event.getHistoricalX(index, i), event.getHistoricalY(index, i))
+                    gesture.move(event.getHistoricalX(index, i), event.getHistoricalY(index, i),
+                        event.getHistoricalEventTime(i))
                 }
                 val x = event.getX(index)
                 val y = event.getY(index)
@@ -211,12 +217,12 @@ internal class ShomSession(val deadline: Long, private val stop: () -> Unit) {
                     if (Build.VERSION.SDK_INT >= 33 && event.flags and MotionEvent.FLAG_CANCELED != 0) {
                         cancelDrag()
                     } else {
-                        val accepted = gesture.release(x, y)
+                        val accepted = gesture.release(x, y, event.eventTime)
                         syncDrag()
                         if (accepted) onClick() else cancelDrag()
                     }
                 } else {
-                    gesture.move(x, y)
+                    gesture.move(x, y, event.eventTime)
                     syncDrag()
                 }
             }
@@ -225,16 +231,24 @@ internal class ShomSession(val deadline: Long, private val stop: () -> Unit) {
     }
 
     private fun syncDrag() {
-        drag = gesture.drag
+        drag = gesture.displacement
         focus = gesture.focus
         armed = gesture.armed
+    }
+
+    private fun ripple(amplitude: Float) {
+        initialSwell = swell
+        reboundHeight = amplitude
+        reboundStart = SystemClock.uptimeMillis()
     }
 
     private fun cancelDrag() {
         gesture.cancel()
         armed = false
-        reboundHeight = minOf(24f, drag * .4f + pressure * 2f)
-        reboundStart = SystemClock.uptimeMillis()
+        releasePosition = drag
+        releaseSpeed = gesture.velocity
+        // The localized ripple travels with a different period than the entire sheet.
+        ripple((releaseSpeed * .023f - drag * .54f).coerceIn(-38f, 38f))
         if (expired) confirm()
     }
 
@@ -247,10 +261,11 @@ internal class ShomSession(val deadline: Long, private val stop: () -> Unit) {
         }
         seconds = if (reduced) 0f else (frame - start).coerceAtLeast(0) / 1000f
         pressure = ShomMotion.pressure(pressure, gesture.active, dt)
+        val age = (frame - reboundStart) / 1000f
         if (closing) exit = ShomMotion.exitProgress(frame - exitStart, reduced)
         else if (!gesture.active) {
-            drag = if (reduced || drag < .01f) 0f else ShomMotion.returnDrag(drag, dt)
+            drag = if (reduced) 0f else AlarmDragMotion.returnDrag(releasePosition, releaseSpeed, age)
         }
-        swell = if (reduced) 0f else ShomMotion.swell(reboundHeight, (frame - reboundStart) / 1000f)
+        swell = if (reduced) 0f else ShomMotion.swell(reboundHeight, age, initialSwell)
     }
 }

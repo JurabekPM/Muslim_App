@@ -1,6 +1,7 @@
 package uz.turgunboyevjurabek.muslimapp
 
 import android.os.SystemClock
+import android.provider.Settings
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.width
@@ -100,6 +101,80 @@ class AlarmFaceTest {
         stop.performTouchInput { swipe(center, center + Offset(76.dp.toPx(), 0f)) }
         compose.runOnIdle { assertEquals(0, stops) }
         stop.performTouchInput { swipe(center, center - Offset(0f, 135.dp.toPx())) }
+        compose.runOnIdle { assertEquals(1, stops) }
+    }
+
+    @Test fun pullingDownReboundsPastRestAndSettlesWithoutStopping() {
+        showAlarm()
+        val original = glassBounds
+        val scale = Settings.Global.getFloat(context.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f)
+        compose.mainClock.autoAdvance = false
+        compose.onRoot().performTouchInput {
+            down(original.center)
+            moveTo(original.center + Offset(0f, 36.dp.toPx()))
+        }
+        compose.mainClock.advanceTimeBy(64)
+        assertTrue(glassBounds.center.y > original.center.y + 1f)
+        compose.onRoot().performTouchInput { up() }
+        if (scale > 0f) {
+            // Sample the crossing over several frames to allow for different motion scales.
+            val interval = (32 * scale).toLong().coerceAtLeast(16L)
+            val bounced = (1..16).any {
+                compose.mainClock.advanceTimeBy(interval)
+                glassBounds.center.y < original.center.y - 1f
+            }
+            assertTrue("Glass must spring above its starting position", bounced)
+        }
+        compose.mainClock.autoAdvance = true
+        assertEquals(original, glassBounds)
+        compose.runOnIdle {
+            assertEquals(0, stops)
+            assertEquals(0, finishes)
+        }
+    }
+
+    @Test fun flickingDownToTheExactOriginKeepsMomentum() {
+        val scale = Settings.Global.getFloat(context.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f)
+        showAlarm()
+        val original = glassBounds
+        compose.mainClock.autoAdvance = false
+        compose.onRoot().performTouchInput {
+            down(original.center)
+            moveTo(original.center - Offset(0f, 140.dp.toPx()), 200)
+            moveTo(original.center - Offset(0f, 70.dp.toPx()), 24)
+            moveTo(original.center, 24)
+            up()
+        }
+        if (scale > 0f) {
+            compose.mainClock.advanceTimeBy(80)
+            assertTrue(glassBounds.center.y > original.center.y + 1f)
+        }
+        compose.mainClock.autoAdvance = true
+        assertEquals(original, glassBounds)
+        compose.runOnIdle { assertEquals(0, stops) }
+    }
+
+    @Test fun fastDownwardReversalCancelsEvenAboveThresholdAndNextTapWorks() {
+        showAlarm()
+        val original = glassBounds
+        compose.onRoot().performTouchInput {
+            down(original.center)
+            moveTo(original.center - Offset(0f, 225.dp.toPx()))
+        }
+        assertTrue(glassBounds.width < original.width)
+        compose.onRoot().performTouchInput {
+            advanceEventTime(150)
+            for (distance in listOf(225, 185, 145, 105)) {
+                moveTo(original.center - Offset(0f, distance.dp.toPx()), 16)
+            }
+            up()
+        }
+        assertEquals(original, glassBounds)
+        compose.runOnIdle {
+            assertEquals(0, stops)
+            assertEquals(0, finishes)
+        }
+        stop.performTouchInput { click() }
         compose.runOnIdle { assertEquals(1, stops) }
     }
 
