@@ -1,6 +1,6 @@
 # Muslim App davom ettirish qaydi
 
-Oxirgi yangilanish 2026-12-12. Ushbu qayd foydalanuvchining suhbatdagi qarorlari va tekshirilgan kod holati asosida tuzildi. Keyingi ish tugagach qaydni yangilash uchun ildizdagi `AGENTS.md` ko‘rsatmalarini o‘qing.
+Oxirgi yangilanish 2026-12-13. Ushbu qayd foydalanuvchining suhbatdagi qarorlari va tekshirilgan kod holati asosida tuzildi. Keyingi ish tugagach qaydni yangilash uchun ildizdagi `AGENTS.md` ko‘rsatmalarini o‘qing.
 
 ## «Namoz eslatmalari» uchun beshta dizayn
 
@@ -17,6 +17,16 @@ Menyu → Namoz eslatmalari uchun ImageGen bilan tayyorlangan Liquid Glass varia
 | [5. Binafsha](designs/namoz-eslatmalari/05-binafsha.png) | Tungi manzara, besh vaqtni ko‘rsatuvchi yoy va vertikal jadval |
 
 Barcha PNG fayllar ochib tekshirildi. Matnlar, besh namoz va vaqtlari solishtirildi. Yakuniy tanlov hali qilinmadi. Ruxsatlar va o‘chiq holatni tanlangan dizaynga keyin moslash kerak. Ilova kodi o‘zgarmadi.
+
+2026-12-13. Foydalanuvchiga 3-variant «Moviy» va 4-variant «Shafaq» ma’qul bo‘ldi. Shu ikkita maket asosida [dizayn PR’i](https://github.com/JurabekPM/Muslim_App/pull/60)ga beshta yangi rang taklifi qo‘shildi. «Marvarid» va «Zaytun» ochiq mavzuda chapga tekislangan vaqtni ishlatadi. «Anor» va «Mis» qorong‘i mavzuda vaqtni markazga joylaydi. «Tosh ko‘k» chapga tekislangan vaqt va quyuq shisha panelni birlashtiradi.
+
+- [Marvarid](designs/namoz-eslatmalari/yangi-ranglar/01-marvarid.png) — Sadaf rang shisha va to‘q grafit
+- [Zaytun](designs/namoz-eslatmalari/yangi-ranglar/02-zaytun.png) — Sokin zaytun va iliq ohaktosh
+- [Tosh ko‘k](designs/namoz-eslatmalari/yangi-ranglar/03-tosh-kok.png) — Kulrang-ko‘k shisha va xira oqshom
+- [Anor](designs/namoz-eslatmalari/yangi-ranglar/04-anor.png) — Anor po‘sti va sokin pushti yog‘du
+- [Mis](designs/namoz-eslatmalari/yangi-ranglar/05-mis.png) — To‘q grafit va kuygan mis rang
+
+Beshta PNG ochib ko‘rildi, matnlar va jadval vaqtlari solishtirildi. Barchasi eslatmalar yoqilgan namuna holatini ko‘rsatadi. Rang tanlovidan so‘ng mavzular va ruxsat holatlari amaldagi sozlamalar bilan tekshiriladi.
 
 ## Faol signal oynasini qaytarish
 
