@@ -6,10 +6,6 @@
     <string name="appearance_classic">Classic</string>
     <string name="appearance_card">Card</string>
     <string name="appearance_panorama">Panorama</string>
-    <string name="appearance_landscape">Artwork</string>
-    <string name="appearance_dawn">Dawn</string>
-    <string name="appearance_courtyard">Courtyard</string>
-    <string name="appearance_night">Blue night</string>
     <string name="appearance_alignment">Text and time</string>
     <string name="appearance_left">Left</string>
     <string name="appearance_center">Center</string>

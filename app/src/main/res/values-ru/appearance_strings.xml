@@ -6,10 +6,6 @@
     <string name="appearance_classic">Классика</string>
     <string name="appearance_card">Карточка</string>
     <string name="appearance_panorama">Панорама</string>
-    <string name="appearance_landscape">Пейзаж</string>
-    <string name="appearance_dawn">Рассвет</string>
-    <string name="appearance_courtyard">Дворик</string>
-    <string name="appearance_night">Синяя ночь</string>
     <string name="appearance_alignment">Текст и время</string>
     <string name="appearance_left">Слева</string>
     <string name="appearance_center">По центру</string>

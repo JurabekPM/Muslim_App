@@ -3,18 +3,14 @@ package uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components
 import androidx.compose.ui.graphics.lerp
 
 import androidx.compose.ui.res.stringResource
-import androidx.annotation.DrawableRes
-import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.height
@@ -24,7 +20,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.BiasAlignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithCache
@@ -36,10 +31,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.luminance
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.shadow.Shadow
-import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.DpOffset
@@ -62,7 +54,6 @@ import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.animation.Animate
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.animation.rememberSunsetProgressPhase
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.animation.sunsetProgressColors
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.animation.sunsetProgressLight
-import java.util.Locale
 import kotlin.math.PI
 import kotlin.math.sin
 import kotlin.random.Random
@@ -77,25 +68,6 @@ private data class ProgressSparkle(
     val phase: Float,
 )
 
-private enum class PrayerArtwork(@param:DrawableRes val image: Int, val alignment: BiasAlignment) {
-    Dawn(R.drawable.img_1, BiasAlignment(0f, 0.68f)),
-    Sunrise(R.drawable.img_2, BiasAlignment(0f, 0.32f)),
-    Noon(R.drawable.img_4, BiasAlignment(0f, 0.75f)),
-    Afternoon(R.drawable.prayer_asr, BiasAlignment(0f, 0f)),
-    Sunset(R.drawable.img_3, BiasAlignment(0f, 0.55f)),
-    Night(R.drawable.img_5, BiasAlignment(0f, -0.12f)),
-}
-
-private fun artworkFor(prayer: String?): PrayerArtwork = when (prayer?.trim()?.lowercase(Locale.ROOT)) {
-    "bomdod" -> PrayerArtwork.Dawn
-    "quyosh" -> PrayerArtwork.Sunrise
-    "peshin" -> PrayerArtwork.Noon
-    "asr" -> PrayerArtwork.Afternoon
-    "shom" -> PrayerArtwork.Sunset
-    "xufton", "hufton" -> PrayerArtwork.Night
-    else -> PrayerArtwork.Night
-}
-
 @Composable
 internal fun FeaturedPrayerCard(
     today: Bugungi,
@@ -103,7 +75,6 @@ internal fun FeaturedPrayerCard(
     nextName: String?,
     modifier: Modifier = Modifier,
 ) {
-    val artwork = remember(today.featuredPrayer) { artworkFor(today.featuredPrayer) }
     val appearance = LocalAppAppearance.current
     val alignment = appearance.alignment
     val right = alignment == PrayerAlignment.End
@@ -146,22 +117,11 @@ internal fun FeaturedPrayerCard(
         contentAlignment = Alignment.CenterStart,
     ) {
         Box(Modifier.matchParentSize(), contentAlignment = if (right) Alignment.CenterStart else Alignment.CenterEnd) {
-            Crossfade(
-                targetState = artwork,
-                modifier = Modifier.fillMaxWidth(if (centered) 1f else .66f).fillMaxHeight().graphicsLayer {
-                    scaleX = if (right) -1f else 1f
-                },
-                animationSpec = tween(420),
-                label = "Prayer card background",
-            ) { scene ->
-                Image(
-                    painter = painterResource(scene.image),
-                    contentDescription = null,
-                    modifier = Modifier.fillMaxSize(),
-                    contentScale = ContentScale.Crop,
-                    alignment = scene.alignment,
-                )
-            }
+            PrayerArtworkImage(
+                today.featuredPrayer,
+                Modifier.fillMaxWidth(if (centered) 1f else .66f).fillMaxHeight(),
+                mirrored = right,
+            )
         }
         Box(Modifier.matchParentSize().background(scrim))
         if (interval != null && nextName != null) {

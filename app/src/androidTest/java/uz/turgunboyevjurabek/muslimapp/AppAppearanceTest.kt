@@ -3,6 +3,9 @@ package uz.turgunboyevjurabek.muslimapp
 import android.content.Context
 import android.content.ContextWrapper
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.CompositionLocalProvider
@@ -15,9 +18,11 @@ import androidx.compose.ui.platform.WindowInfo
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -27,6 +32,7 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.test.platform.app.InstrumentationRegistry
+import java.time.LocalTime
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -37,12 +43,16 @@ import uz.turgunboyevjurabek.muslimapp.feature.presentation.theme.AppFont
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.theme.AppFontWeight
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.theme.AppPalette
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.theme.AppThemeMode
-import uz.turgunboyevjurabek.muslimapp.feature.presentation.theme.HomePanorama
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.theme.HomeScheduleStyle
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.theme.HomeStyle
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.theme.PrayerAlignment
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.theme.MuslimAppTheme
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.state.PrayerInterval
+import uz.turgunboyevjurabek.muslimapp.feature.presentation.state.homePrayerDisplay
+import uz.turgunboyevjurabek.muslimapp.feature.domain.model.PrayerTimes
+import uz.turgunboyevjurabek.muslimapp.feature.domain.model.daily.Bugungi
+import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.FeaturedPrayerCard
+import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.PanoramaArtwork
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.PanoramaPrayer
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.screens.AppAppearanceScreen
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.screens.AppearanceSample
@@ -55,7 +65,9 @@ class AppAppearanceTest {
     @Test fun panoramaCountdownExpandsAndCollapsesInTheLivePreview() {
         compose.setContent { AppAppearanceScreen(AppAppearance(), "Qo‘qon", {}, {}) }
         choose(R.string.appearance_card).assertIsSelected()
+        compose.onNodeWithTag("prayer-artwork-Noon", useUnmergedTree = true).assertIsDisplayed()
         choose(R.string.appearance_panorama).performClick().assertIsSelected()
+        compose.onNodeWithTag("prayer-artwork-Noon", useUnmergedTree = true).performScrollTo().assertIsDisplayed()
 
         val timer = compose.onNodeWithTag("liquid-countdown").performScrollTo().assertIsDisplayed()
         val collapsedWidth = timer.fetchSemanticsNode().boundsInRoot.width
@@ -76,7 +88,6 @@ class AppAppearanceTest {
         compose.setContent { AppAppearanceScreen(initial, "Qo‘qon", { applied = it }, {}) }
 
         choose(R.string.appearance_panorama).performClick().assertIsSelected()
-        choose(R.string.appearance_night).performClick().assertIsSelected()
         choose(R.string.appearance_right).performClick().assertIsSelected()
         choose(R.string.appearance_soft_card).performClick().assertIsSelected()
         choose(R.string.appearance_emerald).performClick().assertIsSelected()
@@ -87,8 +98,11 @@ class AppAppearanceTest {
         assertEquals(null, applied)
         compose.onNodeWithTag("appearance-apply").performClick()
         assertEquals(
-            AppAppearance(AppThemeMode.Light, AppPalette.Emerald, HomeStyle.Panorama, HomePanorama.Night,
-                PrayerAlignment.End, HomeScheduleStyle.SoftCard, AppFont.Rubik, AppFontWeight.Bold),
+            AppAppearance(
+                mode = AppThemeMode.Light, palette = AppPalette.Emerald, home = HomeStyle.Panorama,
+                alignment = PrayerAlignment.End, schedule = HomeScheduleStyle.SoftCard,
+                font = AppFont.Rubik, weight = AppFontWeight.Bold,
+            ),
             applied,
         )
     }
@@ -99,7 +113,7 @@ class AppAppearanceTest {
             override fun getSharedPreferences(name: String, mode: Int) = app.getSharedPreferences(scope, mode)
         }
         val prefs = isolated.getSharedPreferences(scope, Context.MODE_PRIVATE)
-        prefs.edit().clear().putString("theme", "dark").commit()
+        prefs.edit().clear().putString("theme", "dark").putString("panorama", "Courtyard").commit()
         try {
             val previous = AppAppearance.load(isolated)
             assertEquals(AppAppearance(mode = AppThemeMode.Dark), previous)
@@ -107,7 +121,7 @@ class AppAppearanceTest {
             assertEquals(HomeScheduleStyle.SoftCard, previous.scheduleStyle(tablet = true))
 
             val chosen = previous.copy(
-                palette = AppPalette.Sunset, home = HomeStyle.Panorama, panorama = HomePanorama.Courtyard,
+                palette = AppPalette.Sunset, home = HomeStyle.Panorama,
                 alignment = PrayerAlignment.Center, schedule = HomeScheduleStyle.Open,
                 font = AppFont.Signal, weight = AppFontWeight.Black,
             )
@@ -198,6 +212,24 @@ class AppAppearanceTest {
         val position = sample.fetchSemanticsNode().boundsInRoot
         choose(R.string.appearance_font_weight).assertIsDisplayed()
         assertEquals(position, sample.assertIsDisplayed().fetchSemanticsNode().boundsInRoot)
+    }
+
+    @Test fun bothHomeViewsSwitchToTheSameArtworkAtThePrayerBoundary() {
+        val day = Bugungi(times = PrayerTimes("06:00", "07:15", "12:10", "15:09", "16:54", "18:14"))
+        val now = mutableStateOf(LocalTime.of(15, 8))
+        compose.setContent {
+            val display = day.homePrayerDisplay(now.value, currentDay = true)
+            MuslimAppTheme {
+                Column {
+                    FeaturedPrayerCard(display.featured, display.interval, display.nextName)
+                    PanoramaArtwork(display.featured.featuredPrayer, Modifier.fillMaxWidth().height(180.dp))
+                }
+            }
+        }
+        compose.onAllNodesWithTag("prayer-artwork-Noon", useUnmergedTree = true).assertCountEquals(2)
+        compose.runOnIdle { now.value = LocalTime.of(15, 9) }
+        compose.onAllNodesWithTag("prayer-artwork-Afternoon", useUnmergedTree = true).assertCountEquals(2)
+        compose.onAllNodesWithTag("prayer-artwork-Noon", useUnmergedTree = true).assertCountEquals(0)
     }
 
     private fun choose(label: Int) = compose.onNodeWithText(app.getString(label)).performScrollTo()

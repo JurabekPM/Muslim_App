@@ -1,7 +1,6 @@
 package uz.turgunboyevjurabek.muslimapp.feature.presentation.theme
 
 import android.content.Context
-import androidx.annotation.DrawableRes
 import androidx.annotation.FontRes
 import androidx.annotation.StringRes
 import androidx.compose.runtime.staticCompositionLocalOf
@@ -22,16 +21,6 @@ internal enum class AppPalette(@StringRes override val label: Int) : AppearanceC
 
 internal enum class HomeStyle(@StringRes override val label: Int) : AppearanceChoice {
     Card(R.string.appearance_card), Panorama(R.string.appearance_panorama),
-}
-
-internal enum class HomePanorama(
-    @StringRes override val label: Int,
-    @DrawableRes val image: Int,
-    @DrawableRes val thumbnail: Int,
-) : AppearanceChoice {
-    Dawn(R.string.appearance_dawn, R.drawable.appearance_panorama_dawn, R.drawable.appearance_panorama_dawn_thumb),
-    Courtyard(R.string.appearance_courtyard, R.drawable.appearance_panorama_courtyard, R.drawable.appearance_panorama_courtyard_thumb),
-    Night(R.string.appearance_night, R.drawable.appearance_panorama_night, R.drawable.appearance_panorama_night_thumb),
 }
 
 internal enum class PrayerAlignment(@StringRes override val label: Int, val horizontal: Alignment.Horizontal) : AppearanceChoice {
@@ -72,7 +61,6 @@ internal data class AppAppearance(
     val mode: AppThemeMode = AppThemeMode.System,
     val palette: AppPalette = AppPalette.Classic,
     val home: HomeStyle = HomeStyle.Card,
-    val panorama: HomePanorama = HomePanorama.Dawn,
     val alignment: PrayerAlignment = PrayerAlignment.Start,
     // Null preserves the original rule: tablets have a timetable card and phones have an open list.
     val schedule: HomeScheduleStyle? = null,
@@ -87,7 +75,6 @@ internal data class AppAppearance(
             putString(appearanceModeKey, mode.key)
             putString("palette", palette.name)
             putString("home", home.name)
-            putString("panorama", panorama.name)
             putString("prayer_alignment", alignment.name)
             putString("home_schedule", schedule?.name)
             putString("font", font.name)
@@ -102,7 +89,6 @@ internal data class AppAppearance(
                 mode = AppThemeMode.load(context),
                 palette = appearanceChoice(prefs.getString("palette", null), AppPalette.Classic),
                 home = appearanceChoice(prefs.getString("home", null), HomeStyle.Card),
-                panorama = appearanceChoice(prefs.getString("panorama", null), HomePanorama.Dawn),
                 alignment = appearanceChoice(prefs.getString("prayer_alignment", null), PrayerAlignment.Start),
                 schedule = HomeScheduleStyle.entries.firstOrNull { it.name == prefs.getString("home_schedule", null) },
                 font = appearanceChoice(prefs.getString("font", null), AppFont.Original),

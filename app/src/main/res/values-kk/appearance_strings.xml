@@ -6,10 +6,6 @@
     <string name="appearance_classic">Классикалық</string>
     <string name="appearance_card">Карточкалы</string>
     <string name="appearance_panorama">Кең көрініс</string>
-    <string name="appearance_landscape">Көрініс</string>
-    <string name="appearance_dawn">Таң</string>
-    <string name="appearance_courtyard">Аула</string>
-    <string name="appearance_night">Көк түн</string>
     <string name="appearance_alignment">Мәтін мен уақыт</string>
     <string name="appearance_left">Сол</string>
     <string name="appearance_center">Орта</string>

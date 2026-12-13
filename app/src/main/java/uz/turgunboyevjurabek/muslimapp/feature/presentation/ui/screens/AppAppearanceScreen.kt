@@ -2,7 +2,6 @@ package uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.screens
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -22,10 +21,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
@@ -45,14 +42,21 @@ import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.isWide
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.prayerName
 
 private val appearanceSaver = listSaver<AppAppearance, String>(
-    save = { value -> listOf(value.mode.name, value.palette.name, value.home.name, value.panorama.name,
+    save = { value -> listOf(value.mode.name, value.palette.name, value.home.name,
         value.alignment.name, value.schedule?.name.orEmpty(), value.font.name, value.weight.name) },
-    restore = { values -> AppAppearance(
-        AppThemeMode.valueOf(values[0]), AppPalette.valueOf(values[1]), HomeStyle.valueOf(values[2]),
-        HomePanorama.valueOf(values[3]), PrayerAlignment.valueOf(values[4]),
-        values[5].takeIf(String::isNotEmpty)?.let(HomeScheduleStyle::valueOf),
-        AppFont.valueOf(values[6]), AppFontWeight.valueOf(values[7]),
-    ) },
+    restore = { saved ->
+        // Older drafts stored the manually chosen panorama in slot 3.
+        val values = if (saved.size == 8) saved.take(3) + saved.drop(4) else saved
+        AppAppearance(
+            mode = AppThemeMode.valueOf(values[0]),
+            palette = AppPalette.valueOf(values[1]),
+            home = HomeStyle.valueOf(values[2]),
+            alignment = PrayerAlignment.valueOf(values[3]),
+            schedule = values[4].takeIf(String::isNotEmpty)?.let(HomeScheduleStyle::valueOf),
+            font = AppFont.valueOf(values[5]),
+            weight = AppFontWeight.valueOf(values[6]),
+        )
+    },
 )
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -132,17 +136,6 @@ private fun AppearanceOptions(draft: AppAppearance, dark: Boolean, tablet: Boole
         AppearanceSection(R.string.appearance_home_style) {
             AppearanceChoices(HomeStyle.entries, draft.home, 2, { onChange(draft.copy(home = it)) })
         }
-        if (draft.home == HomeStyle.Panorama) {
-            AppearanceSection(R.string.appearance_landscape) {
-                AppearanceChoices(HomePanorama.entries, draft.panorama, 3, { onChange(draft.copy(panorama = it)) }) { scene ->
-                    Image(
-                        painterResource(scene.thumbnail), null,
-                        Modifier.fillMaxWidth().height(38.dp).clip(RoundedCornerShape(8.dp)),
-                        contentScale = ContentScale.Crop,
-                    )
-                }
-            }
-        }
         AppearanceSection(R.string.appearance_alignment) {
             AppearanceChoices(PrayerAlignment.entries, draft.alignment, 3, { onChange(draft.copy(alignment = it)) })
         }
@@ -193,18 +186,19 @@ private fun AppearancePreview(
             listOf("Bomdod" to "06:06", "Quyosh" to "07:29", "Peshin" to "12:10",
                 "Asr" to "15:09", "Shom" to "16:54", "Xufton" to "18:14")
         }
+        val (name, time) = slots[2]
         Surface(shape = RoundedCornerShape(22.dp), color = colors.surfaceContainerLow) {
             Column(Modifier.fillMaxWidth()) {
                 Box {
                     if (appearance.home == HomeStyle.Panorama) {
-                        PanoramaArtwork(Modifier.matchParentSize(), backdrop = colors.surfaceContainerLow)
+                        PanoramaArtwork(name, Modifier.matchParentSize(), backdrop = colors.surfaceContainerLow)
                     }
                     Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         Text(stringResource(R.string.prayer_times), style = MaterialTheme.typography.titleSmall)
                         if (appearance.home == HomeStyle.Panorama) {
-                            PanoramaPrayer(prayerName("Peshin"), "12:10", region, interval, "Asr")
+                            PanoramaPrayer(prayerName(name), time, region, interval, "Asr")
                         } else {
-                            FeaturedPrayerCard(Bugungi(featuredPrayer = "Peshin", featuredTime = "12:10"), interval, "Asr")
+                            FeaturedPrayerCard(Bugungi(featuredPrayer = name, featuredTime = time), interval, "Asr")
                         }
                     }
                 }

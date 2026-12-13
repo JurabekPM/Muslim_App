@@ -1,13 +1,11 @@
 package uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components
 
-import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -18,7 +16,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.BiasAlignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
@@ -35,7 +32,6 @@ import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
@@ -52,7 +48,6 @@ import androidx.compose.ui.unit.dp
 import uz.turgunboyevjurabek.muslimapp.R
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.state.PrayerInterval
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.theme.LocalAppAppearance
-import uz.turgunboyevjurabek.muslimapp.feature.presentation.theme.LocalLightweightRendering
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.theme.PrayerAlignment
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.theme.prayerClockStyle
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.animation.AnimatedValueText
@@ -68,24 +63,18 @@ internal fun ColorScheme.countdownFill(): Pair<Color, Color> =
 
 @Composable
 internal fun PanoramaArtwork(
+    prayer: String?,
     modifier: Modifier = Modifier,
     backdrop: Color = MaterialTheme.colorScheme.background,
     shadeEnd: Boolean = false,
 ) {
     val appearance = LocalAppAppearance.current
-    val lightweight = LocalLightweightRendering.current
     val page = backdrop
     val reversed = appearance.alignment == PrayerAlignment.End
     Box(modifier.clipToBounds()) {
         val artwork = if (shadeEnd) Modifier.fillMaxWidth(.66f).fillMaxHeight().align(Alignment.CenterStart)
         else Modifier.matchParentSize()
-        Crossfade(appearance.panorama, artwork, label = "Panorama artwork") { panorama ->
-            Image(
-                painterResource(if (lightweight) panorama.thumbnail else panorama.image),
-                null, Modifier.fillMaxSize().graphicsLayer { scaleX = if (reversed) -1f else 1f },
-                alignment = BiasAlignment(0.73f, 0f), contentScale = ContentScale.Crop,
-            )
-        }
+        PrayerArtworkImage(prayer, artwork, mirrored = reversed)
         Box(Modifier.matchParentSize().drawWithCache {
             val artWidth = if (shadeEnd) size.width * .66f else size.width
             val scrim = if (appearance.alignment == PrayerAlignment.Center) {
