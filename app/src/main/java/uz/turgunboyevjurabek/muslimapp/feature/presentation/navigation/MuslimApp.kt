@@ -91,15 +91,19 @@ internal fun MuslimApp(
         AppThemeMode.Light -> false
         AppThemeMode.Dark -> true
     }
-    MuslimAppTheme(darkTheme = darkTheme, appearance = appearance) {
+    val navController = rememberNavController()
+    val entry by navController.currentBackStackEntryAsState()
+    MuslimAppTheme(
+        darkTheme = darkTheme,
+        appearance = appearance,
+        updateSystemBars = entry?.destination?.route != AppRoute.APPEARANCE,
+    ) {
         val lightweight = LocalLightweightRendering.current
         Surface(
             modifier = Modifier.fillMaxSize(),
             color = MaterialTheme.colorScheme.background
         ) {
-            val navController = rememberNavController()
             val chromeBackdrop = rememberHazeState()
-            val entry by navController.currentBackStackEntryAsState()
             var manualRegionChanged by remember { mutableStateOf(false) }
             val hasOwnBars = when (entry?.destination?.route) {
                 AppRoute.REGIONS, AppRoute.MOSQUES, AppRoute.REMINDERS, AppRoute.ALARM_STYLE, AppRoute.APPEARANCE -> true

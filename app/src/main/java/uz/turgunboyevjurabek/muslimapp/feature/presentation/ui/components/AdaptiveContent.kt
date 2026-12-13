@@ -48,6 +48,12 @@ internal fun isWideTabletWindow(): Boolean {
 }
 
 @Composable
+internal fun isCompactLandscapeWindow(): Boolean {
+    val window = windowSize()
+    return window.width >= 720.dp && window.height < CompactWindowHeight
+}
+
+@Composable
 internal fun schedulePageWidth(): Dp = when {
     isWideTabletWindow() -> MaxPageWidth
     isTabletWindow() -> TabletPortraitWidth
@@ -89,10 +95,10 @@ internal fun AdaptiveSchedulePage(
 internal fun AdaptivePanes(
     sideBySide: Boolean,
     stackedSpacing: Dp,
+    modifier: Modifier = Modifier,
     verticalAlignment: Alignment.Vertical = Alignment.Top,
     firstWeight: Float = 1f,
     secondWeight: Float = 1f,
-    modifier: Modifier = Modifier,
     first: @Composable () -> Unit,
     second: @Composable () -> Unit,
 ) {

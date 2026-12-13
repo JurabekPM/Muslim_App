@@ -24,10 +24,14 @@ internal enum class HomeStyle(@StringRes override val label: Int) : AppearanceCh
     Card(R.string.appearance_card), Panorama(R.string.appearance_panorama),
 }
 
-internal enum class HomePanorama(@StringRes override val label: Int, @DrawableRes val image: Int) : AppearanceChoice {
-    Dawn(R.string.appearance_dawn, R.drawable.appearance_panorama_dawn),
-    Courtyard(R.string.appearance_courtyard, R.drawable.appearance_panorama_courtyard),
-    Night(R.string.appearance_night, R.drawable.appearance_panorama_night),
+internal enum class HomePanorama(
+    @StringRes override val label: Int,
+    @DrawableRes val image: Int,
+    @DrawableRes val thumbnail: Int,
+) : AppearanceChoice {
+    Dawn(R.string.appearance_dawn, R.drawable.appearance_panorama_dawn, R.drawable.appearance_panorama_dawn_thumb),
+    Courtyard(R.string.appearance_courtyard, R.drawable.appearance_panorama_courtyard, R.drawable.appearance_panorama_courtyard_thumb),
+    Night(R.string.appearance_night, R.drawable.appearance_panorama_night, R.drawable.appearance_panorama_night_thumb),
 }
 
 internal enum class PrayerAlignment(@StringRes override val label: Int, val horizontal: Alignment.Horizontal) : AppearanceChoice {

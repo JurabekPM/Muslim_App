@@ -273,7 +273,7 @@ private fun WeekDateOption(
 }
 
 @Composable
-private fun WeekDayCard(day: BirhaftalikItem, expanded: Boolean, onClick: () -> Unit) {
+internal fun WeekDayCard(day: BirhaftalikItem, expanded: Boolean, onClick: () -> Unit) {
     val expandedColor = appearanceArtworkColors()?.first ?: ScheduleCardColor
     val interactionSource = remember { MutableInteractionSource() }
     val arrow by animateFloatAsState(if (expanded) 180f else 0f, label = "Week day arrow")

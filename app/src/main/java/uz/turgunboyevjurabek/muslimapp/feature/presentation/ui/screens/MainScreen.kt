@@ -19,7 +19,9 @@ import androidx.compose.ui.unit.dp
 import uz.turgunboyevjurabek.muslimapp.core.utils.Status
 import uz.turgunboyevjurabek.muslimapp.feature.domain.model.daily.Bugungi
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.AdaptiveSchedulePage
+import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.isCompactLandscapeWindow
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.isTabletWindow
+import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.isWideTabletWindow
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.PrayerTimesError
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.FeaturedPrayerCard
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.HomeShortcutCards
@@ -64,7 +66,10 @@ fun MainScreen(
     val tablet = isTabletWindow()
     val appearance = LocalAppAppearance.current
     val panorama = appearance.home == HomeStyle.Panorama
+    val compactLandscape = panorama && isCompactLandscapeWindow()
+    val widePanorama = panorama && (compactLandscape || isWideTabletWindow())
     val cardSchedule = appearance.scheduleStyle(tablet) == HomeScheduleStyle.SoftCard
+    val rowHeight = if (compactLandscape) 31.dp else 43.dp
 
     ScheduleRefresh(load, refresh, topPadding, bottomPadding) {
         AdaptiveSchedulePage(
@@ -75,11 +80,15 @@ fun MainScreen(
                     PanoramaArtwork(
                         Modifier.fillMaxWidth().height(topPadding + if (tablet) 270.dp else 205.dp)
                             .offset { IntOffset(0, -scroll.value) },
+                        shadeEnd = widePanorama,
                     )
                 }
             },
         ) { sideBySide ->
-            val shortcuts: @Composable () -> Unit = { HomeShortcutCards(onNearbyMosques, onQibla, horizontal = tablet) }
+            val split = sideBySide || compactLandscape
+            val shortcuts: @Composable () -> Unit = {
+                HomeShortcutCards(onNearbyMosques, onQibla, horizontal = tablet || compactLandscape)
+            }
             AnimatedContent(
                 targetState = load.result to load.snapshot?.period,
                 contentKey = { it.first.status },
@@ -88,14 +97,14 @@ fun MainScreen(
             ) { (current, period) ->
                 when (current.status) {
                     Status.LOADING -> HomeSchedulePanes(
-                        sideBySide,
+                        split,
                         shortcuts,
                         first = { MainCardShimmer() },
                         second = { TimeListCardShimmer() },
                     )
                     Status.ERROR -> Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
                         PrayerTimesError(messageText(current.message), refresh)
-                        if (sideBySide) shortcuts()
+                        if (split) shortcuts()
                     }
                     Status.SUCCESS -> current.data?.let { today ->
                         val currentDay = period == requestedPeriod
@@ -116,7 +125,7 @@ fun MainScreen(
                             now.toLocalTime(),
                         )
                         HomeSchedulePanes(
-                            sideBySide,
+                            split,
                             shortcuts,
                             first = {
                                 Column {
@@ -127,7 +136,14 @@ fun MainScreen(
                                             featured.featuredPrayer?.takeIf { it.isNotBlank() }?.let { prayerName(it) }
                                                 ?: androidx.compose.ui.res.stringResource(uz.turgunboyevjurabek.muslimapp.R.string.prayer_time),
                                             featured.featuredTime, place, interval, next,
-                                            modifier = Modifier.heightIn(min = if (tablet) 213.dp else 174.dp),
+                                            modifier = Modifier.heightIn(
+                                                min = when {
+                                                    tablet -> 213.dp
+                                                    compactLandscape -> 148.dp
+                                                    else -> 174.dp
+                                                },
+                                            ),
+                                            compact = compactLandscape,
                                         )
                                         today.date?.let {
                                             Text(scheduleDate(it), Modifier.padding(start = 6.dp),
@@ -151,19 +167,19 @@ fun MainScreen(
                                         shape = RoundedCornerShape(22.dp),
                                         color = MaterialTheme.colorScheme.surfaceContainerLow,
                                     ) {
-                                        Box(Modifier.padding(12.dp)) {
-                                            PrayerTimeline(slots, currentIndex)
+                                        Box(Modifier.padding(if (compactLandscape) 8.dp else 12.dp)) {
+                                            PrayerTimeline(slots, currentIndex, rowHeight = rowHeight)
                                         }
                                     }
                                 } else {
-                                    PrayerTimeline(slots, currentIndex)
+                                    PrayerTimeline(slots, currentIndex, rowHeight = rowHeight)
                                 }
                             },
                         )
-                    } ?: if (sideBySide) shortcuts() else Unit
+                    } ?: if (split) shortcuts() else Unit
                 }
             }
-            if (!sideBySide) shortcuts()
+            if (!split) shortcuts()
         }
     }
 }

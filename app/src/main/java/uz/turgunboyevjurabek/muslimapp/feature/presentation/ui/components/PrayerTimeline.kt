@@ -35,6 +35,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import uz.turgunboyevjurabek.muslimapp.R
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.animation.AnimatedValueText
@@ -66,6 +67,7 @@ internal fun PrayerTimeline(
     slots: List<Pair<String, String?>>,
     currentIndex: Int,
     verticalArrangement: Arrangement.Vertical = Arrangement.Top,
+    rowHeight: Dp = 43.dp,
 ) {
     val colors = MaterialTheme.colorScheme
     val appearance = LocalAppAppearance.current
@@ -133,7 +135,7 @@ internal fun PrayerTimeline(
                             .padding(horizontal = 9.dp),
                     ) {
                         Row(
-                            modifier = Modifier.fillMaxWidth().heightIn(min = 43.dp),
+                            modifier = Modifier.fillMaxWidth().heightIn(min = rowHeight),
                             horizontalArrangement = Arrangement.spacedBy(8.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {

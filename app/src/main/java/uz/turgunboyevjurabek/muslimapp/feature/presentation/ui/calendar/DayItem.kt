@@ -12,6 +12,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import uz.turgunboyevjurabek.muslimapp.R
+import uz.turgunboyevjurabek.muslimapp.feature.presentation.theme.appearanceFontWeight
 
 
 @Composable
@@ -20,7 +21,7 @@ fun DayItem(day: String, modifier: Modifier = Modifier) {
         Text(
             text = day,
             style = MaterialTheme.typography.bodyMedium,
-            fontWeight = FontWeight.Normal,
+            fontWeight = appearanceFontWeight(FontWeight.Normal),
             fontSize = 13.sp,
             modifier = Modifier
                 .align(Alignment.Center)

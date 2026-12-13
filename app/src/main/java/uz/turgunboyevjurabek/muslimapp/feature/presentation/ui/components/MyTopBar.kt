@@ -113,10 +113,19 @@ fun MyTopBar(
     }
 
     Box(modifier.fillMaxWidth().zIndex(1f), contentAlignment = Alignment.TopCenter) {
-        AppBarGlassBackground(
-            Modifier.matchParentSize().then(if (panorama) Modifier.graphicsLayer { alpha = .28f } else Modifier),
-            backdrop,
-        )
+        if (panorama) {
+            Box(Modifier.matchParentSize().drawWithCache {
+                val shade = Brush.verticalGradient(
+                    0f to colors.surface.copy(alpha = .94f),
+                    .46f to colors.surface.copy(alpha = .76f),
+                    .78f to colors.surface.copy(alpha = .32f),
+                    1f to Color.Transparent,
+                )
+                onDrawBehind { drawRect(shade) }
+            })
+        } else {
+            AppBarGlassBackground(Modifier.matchParentSize(), backdrop)
+        }
 
         Column(
             modifier = Modifier
