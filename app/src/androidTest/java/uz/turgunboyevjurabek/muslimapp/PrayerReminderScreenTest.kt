@@ -2,11 +2,16 @@ package uz.turgunboyevjurabek.muslimapp
 
 import android.content.Context
 import android.content.SharedPreferences
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.width
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotSelected
@@ -22,6 +27,8 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.dp
 import androidx.core.content.edit
 import androidx.test.platform.app.InstrumentationRegistry
 import org.junit.Assert.assertEquals
@@ -158,5 +165,42 @@ class PrayerReminderScreenTest {
         } finally {
             compose.runOnIdle { app.reminders.update(initial) }
         }
+    }
+
+    @Test fun switchingThemeUpdatesTheSceneryAndPreservesReminderSettings() {
+        val dark = mutableStateOf(false)
+        val initial = app.reminders.settings.value
+        compose.setContent {
+            MuslimAppTheme(darkTheme = dark.value) {
+                PrayerReminderScreen(app.reminders, onOpenStyle = {}) {}
+            }
+        }
+        compose.onNodeWithTag("reminder-hero-pearl").assertIsDisplayed()
+        compose.onNodeWithTag("reminder-hero-slate").assertDoesNotExist()
+        compose.runOnIdle { dark.value = true }
+        compose.onNodeWithTag("reminder-hero-slate").assertIsDisplayed()
+        compose.onNodeWithTag("reminder-hero-pearl").assertDoesNotExist()
+        compose.onAllNodes(isToggleable()).assertCountEquals(8)
+        compose.runOnIdle { assertEquals(initial, app.reminders.settings.value) }
+    }
+
+    @Test fun narrowPearlScreenKeepsTheControlsAtLargeTextSize() {
+        compose.setContent {
+            val density = LocalDensity.current
+            CompositionLocalProvider(LocalDensity provides Density(density.density, 1.6f)) {
+                MuslimAppTheme(darkTheme = false) {
+                    Box(Modifier.width(280.dp)) {
+                        PrayerReminderScreen(app.reminders, onOpenStyle = {}) {}
+                    }
+                }
+            }
+        }
+        compose.onNodeWithTag("reminder-hero-pearl").assertIsDisplayed()
+        compose.onAllNodes(isToggleable()).assertCountEquals(8)
+        for (label in listOf(R.string.reminder_sound, R.string.reminder_vibration)) {
+            compose.onNode(isToggleable() and hasText(app.getString(label))).performScrollTo().assertIsDisplayed()
+        }
+        compose.onNodeWithTag("alarm-style-row").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText(app.getString(R.string.alarm_delay)).performScrollTo().assertIsDisplayed()
     }
 }

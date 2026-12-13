@@ -1,6 +1,14 @@
 # Muslim App davom ettirish qaydi
 
-Oxirgi yangilanish 2026-12-12. Ushbu qayd foydalanuvchining suhbatdagi qarorlari va tekshirilgan kod holati asosida tuzildi. Keyingi ish tugagach qaydni yangilash uchun ildizdagi `AGENTS.md` ko‘rsatmalarini o‘qing.
+Oxirgi yangilanish 2026-12-13. Ushbu qayd foydalanuvchining suhbatdagi qarorlari va tekshirilgan kod holati asosida tuzildi. Keyingi ish tugagach qaydni yangilash uchun ildizdagi `AGENTS.md` ko‘rsatmalarini o‘qing.
+
+## Namoz eslatmalari ekranining mavzulari
+
+2026-12-13. Foydalanuvchi Menyu → Namoz eslatmalari uchun ochiq mavzuga [Marvarid](https://github.com/JurabekPM/Muslim_App/blob/d65d6c00e7d82b60ba92117458b350c3274f1767/docs/designs/namoz-eslatmalari/yangi-ranglar/01-marvarid.png), qorong‘i mavzuga [Tosh ko‘k](https://github.com/JurabekPM/Muslim_App/blob/d65d6c00e7d82b60ba92117458b350c3274f1767/docs/designs/namoz-eslatmalari/yangi-ranglar/03-tosh-kok.png)ni tanladi. Ekran ilovaning amaldagi mavzusiga mos o‘zgaradi. Keyingi namoz, uning vaqti va hudud manzara ustida ko‘rinadi. Besh vaqt shisha panelga joylangan va keyingi namoz ajralib turadi. Ovoz, tebranish, qulf uslubi va sinov tugmasi uning tagida. Katta shrift va tor ekranda ovoz hamda tebranish alohida qatorlarga o‘tadi. Yotiq planshetda ikki ustunli tartib ishlatiladi.
+
+Ekran uchun ImageGen’da tayyorlangan ikkita Samarqand me’morchiligidan ilhomlangan manzara qo‘shildi. Ovoz va tebranish, jadval, signal rangi hamda tizim ruxsatlari avvalgi sozlamalardan olinadi. Qulf uslubi qatorida foydalanuvchi tanlagan uslub va rang ko‘rsatiladi. Ilova bo‘ylab rang mavzulariga oid keyingi vazifa alohida ko‘rib chiqiladi.
+
+Debug va qurilma test APK’lari yig‘ildi, 82 ta unit test o‘tdi. Yakuniy APK Samsung SM-S916N (Android 17) qurilmasiga o‘rnatildi va ADB orqali 12 ta qurilma testi o‘tdi. Mavzu almashganda sozlamalarning saqlanishi, 280 dp kenglikda 1,6× shrift, besh namoz, ovoz, tebranish, qulf uslubi va sinov signali tekshirildi. Menyu orqali ikkala mavzu ochildi. Ekrandagi sinov tugmasidan sanoq ishga tushirilib, 8 soniya qolganida bekor qilindi. Sinov tugmasi qaytdi va signal xizmati yopildi. Emulyator ishlatilmadi.
 
 ## Faol signal oynasini qaytarish
 
