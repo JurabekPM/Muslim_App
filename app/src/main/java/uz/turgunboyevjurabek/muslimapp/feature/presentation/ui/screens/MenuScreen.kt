@@ -72,14 +72,12 @@ import uz.turgunboyevjurabek.muslimapp.feature.data.local.MosquePhotos
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.theme.AppThemeMode
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.pressScale
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.rememberPressScale
-import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.AdaptivePanes
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.isTabletWindow
-import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.isWideTabletWindow
 
 @Composable
 internal fun MenuScreen(
-    theme: AppThemeMode,
-    onThemeChange: (AppThemeMode) -> Unit,
+    appearanceName: String,
+    onAppearance: () -> Unit,
     language: AppLanguage,
     onLanguageChange: (AppLanguage) -> Unit,
     topPadding: Dp,
@@ -92,49 +90,13 @@ internal fun MenuScreen(
     var showPhotoLicenses by rememberSaveable { mutableStateOf(false) }
     var showPrivacy by rememberSaveable { mutableStateOf(false) }
     val tablet = isTabletWindow()
-    val tabletLandscape = isWideTabletWindow()
     val dialogModifier = if (tablet) Modifier.padding(24.dp).widthIn(max = 520.dp).fillMaxWidth() else Modifier
     val dialogProperties = DialogProperties(usePlatformDefaultWidth = !tablet)
-    val themeDust = rememberDustFeedback()
-    val checkPositions = remember { AppThemeMode.entries.associateWith { DustAnchor() } }
-
-    val themePanel: @Composable () -> Unit = {
-        Surface(
-            color = MaterialTheme.colorScheme.surfaceContainerLow,
-            shape = RoundedCornerShape(22.dp),
-        ) {
-            Column(
-                Modifier.fillMaxWidth().padding(12.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp),
-            ) {
-                Text(
-                    stringResource(R.string.theme),
-                    modifier = Modifier.padding(horizontal = 4.dp),
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.SemiBold,
-                )
-                Row(
-                    Modifier.fillMaxWidth().selectableGroup().drawDust(themeDust, tracksWindow = true),
-                    horizontalArrangement = Arrangement.spacedBy(7.dp),
-                ) {
-                    AppThemeMode.entries.forEach { mode ->
-                        ThemeOption(mode, theme == mode, Modifier.weight(1f), checkPositions.getValue(mode)) {
-                            if (mode != theme) {
-                                val from = checkPositions.getValue(theme).centerInWindow()
-                                val to = checkPositions.getValue(mode).centerInWindow()
-                                onThemeChange(mode)
-                                if (from != null && to != null) {
-                                    themeDust?.play(DustMotion.Transfer, from = from, to = to)
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        }
-    }
     val settings: @Composable () -> Unit = {
         Column(verticalArrangement = Arrangement.spacedBy(if (tablet) 0.dp else 10.dp)) {
+            MenuRow(title = stringResource(R.string.appearance_title), value = appearanceName, grouped = tablet,
+                drawable = R.drawable.ic_appearance_palette, onClick = onAppearance)
+            if (tablet) HorizontalDivider(Modifier.padding(horizontal = 14.dp))
             MenuRow(
                 title = stringResource(R.string.language), value = language.label, grouped = tablet,
                 onClick = { showLanguage = true },
@@ -158,21 +120,13 @@ internal fun MenuScreen(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState())
             .padding(start = 16.dp, end = 16.dp, top = topPadding + 12.dp, bottom = bottomPadding + 16.dp),
     ) {
-        AdaptivePanes(
-            tabletLandscape,
-            stackedSpacing = if (tablet) 16.dp else 10.dp,
-            firstWeight = 1.15f,
-            first = themePanel,
-            second = {
-                if (tablet) {
-                    Surface(shape = RoundedCornerShape(22.dp), color = MaterialTheme.colorScheme.surfaceContainerLow) {
-                        settings()
-                    }
-                } else {
-                    settings()
-                }
-            },
-        )
+        if (tablet) {
+            Surface(shape = RoundedCornerShape(22.dp), color = MaterialTheme.colorScheme.surfaceContainerLow) {
+                settings()
+            }
+        } else {
+            settings()
+        }
     }
 
     if (showLanguage) {
@@ -315,6 +269,27 @@ private fun MenuRow(
                 }
             }
             Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, Modifier.size(20.dp), tint = colors.onSurfaceVariant)
+        }
+    }
+}
+
+@Composable
+internal fun ThemeModeOptions(theme: AppThemeMode, onThemeChange: (AppThemeMode) -> Unit) {
+    val dust = rememberDustFeedback()
+    val marks = remember { AppThemeMode.entries.associateWith { DustAnchor() } }
+    Row(
+        Modifier.fillMaxWidth().selectableGroup().drawDust(dust, tracksWindow = true),
+        horizontalArrangement = Arrangement.spacedBy(7.dp),
+    ) {
+        AppThemeMode.entries.forEach { mode ->
+            ThemeOption(mode, theme == mode, Modifier.weight(1f), marks.getValue(mode)) {
+                if (mode != theme) {
+                    val from = marks.getValue(theme).centerInWindow()
+                    val to = marks.getValue(mode).centerInWindow()
+                    onThemeChange(mode)
+                    if (from != null && to != null) dust?.play(DustMotion.Transfer, from = from, to = to)
+                }
+            }
         }
     }
 }

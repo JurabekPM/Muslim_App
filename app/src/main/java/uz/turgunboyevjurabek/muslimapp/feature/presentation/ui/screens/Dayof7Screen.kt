@@ -61,6 +61,7 @@ import androidx.compose.ui.semantics.semantics
 import uz.turgunboyevjurabek.muslimapp.R
 import uz.turgunboyevjurabek.muslimapp.feature.domain.model.weekly.BirhaftalikItem
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.theme.ScheduleCardColor
+import uz.turgunboyevjurabek.muslimapp.feature.presentation.theme.appearanceArtworkColors
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.AdaptivePanes
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.AdaptiveSchedulePage
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.isTabletWindow
@@ -272,7 +273,8 @@ private fun WeekDateOption(
 }
 
 @Composable
-private fun WeekDayCard(day: BirhaftalikItem, expanded: Boolean, onClick: () -> Unit) {
+internal fun WeekDayCard(day: BirhaftalikItem, expanded: Boolean, onClick: () -> Unit) {
+    val expandedColor = appearanceArtworkColors()?.first ?: ScheduleCardColor
     val interactionSource = remember { MutableInteractionSource() }
     val arrow by animateFloatAsState(if (expanded) 180f else 0f, label = "Week day arrow")
     val colors = MaterialTheme.colorScheme
@@ -281,7 +283,7 @@ private fun WeekDayCard(day: BirhaftalikItem, expanded: Boolean, onClick: () -> 
     Surface(shape = RoundedCornerShape(18.dp), color = colors.surfaceContainerLow) {
         Column {
             Surface(
-                color = if (expanded) ScheduleCardColor else colors.surfaceContainerLow,
+                color = if (expanded) expandedColor else colors.surfaceContainerLow,
                 contentColor = if (expanded) Color.White else colors.onSurface,
             ) {
                 Row(

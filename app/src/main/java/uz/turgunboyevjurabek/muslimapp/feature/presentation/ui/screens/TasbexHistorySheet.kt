@@ -57,6 +57,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import uz.turgunboyevjurabek.muslimapp.feature.presentation.theme.appearanceFontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
@@ -163,7 +164,7 @@ internal fun TasbexHistorySheet(history: List<DhikrSession>, onDismiss: () -> Un
                                             .drawDust(if (focused) dateDust else null),
                                         color = if (focused) colors.tertiary else colors.onSurface,
                                         style = MaterialTheme.typography.titleSmall,
-                                        fontWeight = FontWeight.SemiBold,
+                                        fontWeight = appearanceFontWeight(FontWeight.SemiBold, 100),
                                     )
                                 }
                                 itemsIndexed(
@@ -226,7 +227,7 @@ private fun HistoryHeader(hasHistory: Boolean, onPickDate: () -> Unit) {
             text = stringResource(R.string.dhikr_history),
             modifier = Modifier.weight(1f).semantics { heading() },
             style = MaterialTheme.typography.titleLarge,
-            fontWeight = FontWeight.SemiBold,
+            fontWeight = appearanceFontWeight(FontWeight.SemiBold, 100),
         )
         if (hasHistory) {
             val interaction = remember { MutableInteractionSource() }
@@ -313,7 +314,7 @@ private fun HistoryEntry(time: String, count: String, first: Boolean, last: Bool
         Text(
             count,
             style = MaterialTheme.typography.titleMedium.copy(fontFeatureSettings = "tnum"),
-            fontWeight = FontWeight.SemiBold,
+            fontWeight = appearanceFontWeight(FontWeight.SemiBold, 100),
             textAlign = TextAlign.End,
         )
     }

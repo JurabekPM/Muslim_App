@@ -51,7 +51,6 @@ import uz.turgunboyevjurabek.muslimapp.feature.domain.model.MosqueBrowsePreferen
 import uz.turgunboyevjurabek.muslimapp.feature.domain.model.MosqueCoordinates
 import uz.turgunboyevjurabek.muslimapp.feature.domain.model.nearbyMosques
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.navigation.NearbyMosquesRoute
-import uz.turgunboyevjurabek.muslimapp.feature.presentation.theme.AppThemeMode
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.theme.MuslimAppTheme
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.screens.MenuScreen
 
@@ -89,7 +88,7 @@ class NearbyMosquesOfflineTest {
         val context = AppLanguage.Uzbek.localize(InstrumentationRegistry.getInstrumentation().targetContext)
         compose.setContent {
             MuslimAppTheme(darkTheme = false) {
-                MenuScreen(AppThemeMode.Light, {}, AppLanguage.Uzbek, {}, 0.dp, 0.dp)
+                MenuScreen(context.getString(R.string.appearance_classic), {}, AppLanguage.Uzbek, {}, 0.dp, 0.dp)
             }
         }
         compose.onNodeWithText(context.getString(R.string.about_app)).performClick()

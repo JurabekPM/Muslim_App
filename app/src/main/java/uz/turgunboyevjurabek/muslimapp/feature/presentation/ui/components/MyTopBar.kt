@@ -63,6 +63,7 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import uz.turgunboyevjurabek.muslimapp.feature.presentation.theme.appearanceFontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
@@ -81,6 +82,7 @@ import uz.turgunboyevjurabek.muslimapp.feature.domain.model.localizedBaseName
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.animation.screenFadeInMillis
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.animation.screenFadeOutMillis
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.theme.LocalLightweightRendering
+import uz.turgunboyevjurabek.muslimapp.feature.presentation.theme.LocalAppAppearance
 
 private val glassFadeOverlap = 32.dp
 private val glassFadeAboveEdge = 36.dp
@@ -97,6 +99,7 @@ fun MyTopBar(
     onBackClick: () -> Unit,
     regionConfirmed: Boolean = false,
     onRegionConfirmationShown: () -> Unit = {},
+    panorama: Boolean = false,
 ) {
     val onQiblaScreen = route == AppRoute.QIBLA
     val tablet = isTabletWindow()
@@ -110,7 +113,19 @@ fun MyTopBar(
     }
 
     Box(modifier.fillMaxWidth().zIndex(1f), contentAlignment = Alignment.TopCenter) {
-        AppBarGlassBackground(Modifier.matchParentSize(), backdrop)
+        if (panorama) {
+            Box(Modifier.matchParentSize().drawWithCache {
+                val shade = Brush.verticalGradient(
+                    0f to colors.surface.copy(alpha = .94f),
+                    .46f to colors.surface.copy(alpha = .76f),
+                    .78f to colors.surface.copy(alpha = .32f),
+                    1f to Color.Transparent,
+                )
+                onDrawBehind { drawRect(shade) }
+            })
+        } else {
+            AppBarGlassBackground(Modifier.matchParentSize(), backdrop)
+        }
 
         Column(
             modifier = Modifier
@@ -247,7 +262,7 @@ private fun AppBarTitle(title: String) {
         text = displayedTitle,
         modifier = Modifier.graphicsLayer { alpha = opacity.value },
         style = MaterialTheme.typography.titleLarge,
-        fontWeight = FontWeight.SemiBold,
+        fontWeight = LocalAppAppearance.current.weight.textWeight(FontWeight.SemiBold, 100),
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,
     )
@@ -394,7 +409,7 @@ private fun AppBarRegionButton(
                 text = regionName ?: label,
                 modifier = Modifier.weight(1f, fill = false),
                 style = MaterialTheme.typography.labelMedium,
-                fontWeight = FontWeight.SemiBold,
+                fontWeight = appearanceFontWeight(FontWeight.SemiBold, 100),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )

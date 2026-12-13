@@ -49,6 +49,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
+import uz.turgunboyevjurabek.muslimapp.feature.presentation.theme.appearanceFontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
@@ -96,7 +97,7 @@ internal fun MosqueOverlayHeader(title: String, onClose: () -> Unit) {
             title,
             Modifier.weight(1f),
             style = MaterialTheme.typography.titleLarge,
-            fontWeight = FontWeight.SemiBold,
+            fontWeight = appearanceFontWeight(FontWeight.SemiBold, 100),
         )
         MosqueCloseButton(onClose)
     }
@@ -169,7 +170,7 @@ internal fun MosqueDetailSheet(
             Row(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.Top) {
                 MosqueThumbnail(place.id, name, Modifier.size(104.dp), showPhotoCount = true, onOpen = { showPhotos = true })
                 Column(Modifier.weight(1f).padding(top = 7.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text(name, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
+                    Text(name, style = MaterialTheme.typography.titleLarge, fontWeight = appearanceFontWeight(FontWeight.SemiBold, 100))
                     if (subtitle.isNotEmpty()) {
                         Row(horizontalArrangement = Arrangement.spacedBy(5.dp), verticalAlignment = Alignment.CenterVertically) {
                             Icon(Icons.Filled.Place, null, Modifier.size(16.dp), tint = colors.onSurfaceVariant)
@@ -256,7 +257,7 @@ internal fun MosqueDirectionsDialog(onClose: () -> Unit) {
                 Text(
                     stringResource(R.string.mosque_directions_unavailable),
                     style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.SemiBold,
+                    fontWeight = appearanceFontWeight(FontWeight.SemiBold, 100),
                     textAlign = TextAlign.Center,
                 )
                 Text(

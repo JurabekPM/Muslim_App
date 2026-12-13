@@ -57,6 +57,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import uz.turgunboyevjurabek.muslimapp.feature.presentation.theme.appearanceFontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
@@ -252,7 +253,7 @@ private fun MosqueViewTabs(showMap: Boolean, enabled: Boolean, onChange: (Boolea
                         stringResource(if (map) R.string.mosque_map else R.string.mosque_list),
                         color = if (selected) colors.onSecondaryContainer else colors.onSurface,
                         style = MaterialTheme.typography.labelLarge,
-                        fontWeight = FontWeight.SemiBold,
+                        fontWeight = appearanceFontWeight(FontWeight.SemiBold, 100),
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )

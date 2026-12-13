@@ -48,6 +48,12 @@ internal fun isWideTabletWindow(): Boolean {
 }
 
 @Composable
+internal fun isCompactLandscapeWindow(): Boolean {
+    val window = windowSize()
+    return window.width >= 720.dp && window.height < CompactWindowHeight
+}
+
+@Composable
 internal fun schedulePageWidth(): Dp = when {
     isWideTabletWindow() -> MaxPageWidth
     isTabletWindow() -> TabletPortraitWidth
@@ -68,11 +74,13 @@ internal fun CenteredContent(maxWidth: Dp, content: @Composable () -> Unit) {
 internal fun AdaptiveSchedulePage(
     padding: PaddingValues,
     spacing: Dp,
+    underlay: @Composable (androidx.compose.foundation.ScrollState) -> Unit = {},
     content: @Composable ColumnScope.(sideBySide: Boolean) -> Unit,
 ) {
     val scrollState = rememberScrollState()
     val sideBySide = isWideTabletWindow()
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
+        underlay(scrollState)
         Column(
             modifier = Modifier.widthIn(max = schedulePageWidth())
                 .fillMaxSize().verticalScroll(scrollState).padding(padding),
@@ -87,10 +95,10 @@ internal fun AdaptiveSchedulePage(
 internal fun AdaptivePanes(
     sideBySide: Boolean,
     stackedSpacing: Dp,
+    modifier: Modifier = Modifier,
     verticalAlignment: Alignment.Vertical = Alignment.Top,
     firstWeight: Float = 1f,
     secondWeight: Float = 1f,
-    modifier: Modifier = Modifier,
     first: @Composable () -> Unit,
     second: @Composable () -> Unit,
 ) {

@@ -25,6 +25,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import uz.turgunboyevjurabek.muslimapp.R
+import uz.turgunboyevjurabek.muslimapp.feature.presentation.theme.appearanceFontWeight
 import java.time.YearMonth
 
 @Composable
@@ -55,7 +56,7 @@ fun Header(
             contentAlignment = Alignment.Center,
             fontSize = 15.sp,
             style = MaterialTheme.typography.bodyLarge,
-            fontWeight = FontWeight.ExtraBold,
+            fontWeight = appearanceFontWeight(FontWeight.ExtraBold, 120),
             modifier = Modifier
                 .padding(vertical = 10.dp)
                 .weight(1f)

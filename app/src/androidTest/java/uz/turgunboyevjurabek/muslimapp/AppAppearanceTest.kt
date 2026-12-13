@@ -1,0 +1,236 @@
+package uz.turgunboyevjurabek.muslimapp
+
+import android.content.Context
+import android.content.ContextWrapper
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.platform.WindowInfo
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.dp
+import androidx.test.platform.app.InstrumentationRegistry
+import java.time.LocalTime
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import uz.turgunboyevjurabek.muslimapp.feature.presentation.theme.AppAppearance
+import uz.turgunboyevjurabek.muslimapp.feature.presentation.theme.AppFont
+import uz.turgunboyevjurabek.muslimapp.feature.presentation.theme.AppFontWeight
+import uz.turgunboyevjurabek.muslimapp.feature.presentation.theme.AppPalette
+import uz.turgunboyevjurabek.muslimapp.feature.presentation.theme.AppThemeMode
+import uz.turgunboyevjurabek.muslimapp.feature.presentation.theme.HomeScheduleStyle
+import uz.turgunboyevjurabek.muslimapp.feature.presentation.theme.HomeStyle
+import uz.turgunboyevjurabek.muslimapp.feature.presentation.theme.PrayerAlignment
+import uz.turgunboyevjurabek.muslimapp.feature.presentation.theme.MuslimAppTheme
+import uz.turgunboyevjurabek.muslimapp.feature.presentation.state.PrayerInterval
+import uz.turgunboyevjurabek.muslimapp.feature.presentation.state.homePrayerDisplay
+import uz.turgunboyevjurabek.muslimapp.feature.domain.model.PrayerTimes
+import uz.turgunboyevjurabek.muslimapp.feature.domain.model.daily.Bugungi
+import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.FeaturedPrayerCard
+import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.PanoramaArtwork
+import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.PanoramaPrayer
+import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.screens.AppAppearanceScreen
+import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.screens.AppearanceSample
+
+class AppAppearanceTest {
+    @get:Rule val compose = createComposeRule()
+
+    private val app = InstrumentationRegistry.getInstrumentation().targetContext
+
+    @Test fun panoramaCountdownExpandsAndCollapsesInTheLivePreview() {
+        compose.setContent { AppAppearanceScreen(AppAppearance(), "Qo‘qon", {}, {}) }
+        choose(R.string.appearance_card).assertIsSelected()
+        compose.onNodeWithTag("prayer-artwork-Noon", useUnmergedTree = true).assertIsDisplayed()
+        choose(R.string.appearance_panorama).performClick().assertIsSelected()
+        compose.onNodeWithTag("prayer-artwork-Noon", useUnmergedTree = true).performScrollTo().assertIsDisplayed()
+
+        val timer = compose.onNodeWithTag("liquid-countdown").performScrollTo().assertIsDisplayed()
+        val collapsedWidth = timer.fetchSemanticsNode().boundsInRoot.width
+        assertFalse(timer.fetchSemanticsNode().config.contains(SemanticsProperties.StateDescription))
+
+        timer.performClick().assertIsDisplayed()
+        assertTrue(timer.fetchSemanticsNode().boundsInRoot.width > collapsedWidth)
+        assertTrue(timer.fetchSemanticsNode().config.contains(SemanticsProperties.StateDescription))
+
+        timer.performClick().assertIsDisplayed()
+        assertEquals(collapsedWidth, timer.fetchSemanticsNode().boundsInRoot.width)
+        assertFalse(timer.fetchSemanticsNode().config.contains(SemanticsProperties.StateDescription))
+    }
+
+    @Test fun draftKeepsAllChoicesAndApplyReturnsTheSelectedAppearance() {
+        val initial = AppAppearance(mode = AppThemeMode.Light)
+        var applied: AppAppearance? = null
+        compose.setContent { AppAppearanceScreen(initial, "Qo‘qon", { applied = it }, {}) }
+
+        choose(R.string.appearance_panorama).performClick().assertIsSelected()
+        choose(R.string.appearance_right).performClick().assertIsSelected()
+        choose(R.string.appearance_soft_card).performClick().assertIsSelected()
+        choose(R.string.appearance_emerald).performClick().assertIsSelected()
+        choose(R.string.appearance_font_family).performClick()
+        compose.onNodeWithText(app.getString(R.string.appearance_font_rubik)).performClick()
+        choose(R.string.appearance_font_weight).performClick()
+        compose.onNodeWithText(app.getString(R.string.appearance_bold_weight)).performClick()
+        assertEquals(null, applied)
+        compose.onNodeWithTag("appearance-apply").performClick()
+        assertEquals(
+            AppAppearance(
+                mode = AppThemeMode.Light, palette = AppPalette.Emerald, home = HomeStyle.Panorama,
+                alignment = PrayerAlignment.End, schedule = HomeScheduleStyle.SoftCard,
+                font = AppFont.Rubik, weight = AppFontWeight.Bold,
+            ),
+            applied,
+        )
+    }
+
+    @Test fun existingLightDarkPreferenceMigratesAndNewChoicesPersist() {
+        val scope = "app-appearance-instrumentation"
+        val isolated = object : ContextWrapper(app) {
+            override fun getSharedPreferences(name: String, mode: Int) = app.getSharedPreferences(scope, mode)
+        }
+        val prefs = isolated.getSharedPreferences(scope, Context.MODE_PRIVATE)
+        prefs.edit().clear().putString("theme", "dark").putString("panorama", "Courtyard").commit()
+        try {
+            val previous = AppAppearance.load(isolated)
+            assertEquals(AppAppearance(mode = AppThemeMode.Dark), previous)
+            assertEquals(HomeScheduleStyle.Open, previous.scheduleStyle(tablet = false))
+            assertEquals(HomeScheduleStyle.SoftCard, previous.scheduleStyle(tablet = true))
+
+            val chosen = previous.copy(
+                palette = AppPalette.Sunset, home = HomeStyle.Panorama,
+                alignment = PrayerAlignment.Center, schedule = HomeScheduleStyle.Open,
+                font = AppFont.Signal, weight = AppFontWeight.Black,
+            )
+            chosen.save(isolated)
+            assertEquals(chosen, AppAppearance.load(isolated))
+            prefs.edit().putString("home", "Sokin").putString("font", "RemovedFont").commit()
+            assertEquals(chosen.copy(home = HomeStyle.Card, font = AppFont.Original), AppAppearance.load(isolated))
+        } finally {
+            prefs.edit().clear().commit()
+        }
+    }
+
+    @Test fun draftPreviewCanSwitchBetweenScreensWithoutApplying() {
+        var applied: AppAppearance? = null
+        compose.setContent { AppAppearanceScreen(AppAppearance(), "Qo‘qon", { applied = it }, {}) }
+        for (screen in AppearanceSample.entries.filterNot { it == AppearanceSample.Home }) {
+            choose(R.string.appearance_preview).performClick()
+            compose.onNodeWithTag("appearance-option-${screen.label}").performScrollTo().performClick()
+            compose.onNodeWithTag("appearance-other-preview").assertIsDisplayed()
+        }
+        choose(R.string.appearance_preview).performClick()
+        compose.onNodeWithTag("appearance-option-${AppearanceSample.Home.label}").performClick()
+        compose.onNodeWithTag("appearance-other-preview").assertDoesNotExist()
+        assertEquals(null, applied)
+    }
+
+    @Test fun compactHomePreviewKeepsLayoutChoicesVisibleAndDisclosesTheSchedule() {
+        compose.setContent { AppAppearanceScreen(AppAppearance(), "Qo‘qon", {}, {}) }
+        compose.onNodeWithText(app.getString(R.string.appearance_card)).assertIsDisplayed()
+        val preview = compose.onNodeWithTag("appearance-schedule-preview")
+        val toggle = compose.onNodeWithTag("appearance-schedule-preview-toggle")
+        preview.assertDoesNotExist()
+        toggle.performClick()
+        preview.performScrollTo().assertIsDisplayed()
+        toggle.performScrollTo().performClick()
+        preview.assertDoesNotExist()
+    }
+
+    @Test fun largeCountdownFitsOnANarrowPhoneInEveryAlignmentAndTheme() {
+        val appearance = mutableStateOf(AppAppearance(
+            mode = AppThemeMode.Light,
+            home = HomeStyle.Panorama,
+            font = AppFont.NotoSerif,
+            weight = AppFontWeight.Black,
+        ))
+        compose.setContent {
+            val draft = appearance.value
+            val density = Density(LocalDensity.current.density, 1.8f)
+            CompositionLocalProvider(LocalDensity provides density) {
+                MuslimAppTheme(darkTheme = draft.mode == AppThemeMode.Dark, appearance = draft) {
+                    Box(Modifier.width(280.dp)) {
+                        PanoramaPrayer("Peshin", "12:10", "Qo‘qon shahri", PrayerInterval(.43f, 719), "Asr")
+                    }
+                }
+            }
+        }
+        val timer = compose.onNodeWithTag("liquid-countdown")
+        timer.performClick()
+        for (mode in listOf(AppThemeMode.Light, AppThemeMode.Dark)) {
+            for (alignment in PrayerAlignment.entries) {
+                compose.runOnIdle { appearance.value = appearance.value.copy(mode = mode, alignment = alignment) }
+                timer.assertIsDisplayed()
+                val layouts = mutableListOf<TextLayoutResult>()
+                compose.onNodeWithTag("liquid-countdown-value", useUnmergedTree = true)
+                    .assertIsDisplayed()
+                    .performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(layouts) }
+                assertFalse("$mode / $alignment clipped the countdown", layouts.single().hasVisualOverflow)
+            }
+        }
+        timer.performClick()
+    }
+
+    @Test fun wideSettingsScrollWithoutMovingThePreview() {
+        compose.setContent {
+            val window = LocalWindowInfo.current
+            val wideWindow = remember(window) {
+                object : WindowInfo by window {
+                    override val containerSize = IntSize(900, 620)
+                }
+            }
+            CompositionLocalProvider(LocalWindowInfo provides wideWindow, LocalDensity provides Density(1f)) {
+                Box(Modifier.size(900.dp, 620.dp)) {
+                    AppAppearanceScreen(AppAppearance(home = HomeStyle.Panorama), "Qo‘qon", {}, {})
+                }
+            }
+        }
+        val sample = compose.onNodeWithText(app.getString(R.string.appearance_preview)).assertIsDisplayed()
+        val position = sample.fetchSemanticsNode().boundsInRoot
+        choose(R.string.appearance_font_weight).assertIsDisplayed()
+        assertEquals(position, sample.assertIsDisplayed().fetchSemanticsNode().boundsInRoot)
+    }
+
+    @Test fun bothHomeViewsSwitchToTheSameArtworkAtThePrayerBoundary() {
+        val day = Bugungi(times = PrayerTimes("06:00", "07:15", "12:10", "15:09", "16:54", "18:14"))
+        val now = mutableStateOf(LocalTime.of(15, 8))
+        compose.setContent {
+            val display = day.homePrayerDisplay(now.value, currentDay = true)
+            MuslimAppTheme {
+                Column {
+                    FeaturedPrayerCard(display.featured, display.interval, display.nextName)
+                    PanoramaArtwork(display.featured.featuredPrayer, Modifier.fillMaxWidth().height(180.dp))
+                }
+            }
+        }
+        compose.onAllNodesWithTag("prayer-artwork-Noon", useUnmergedTree = true).assertCountEquals(2)
+        compose.runOnIdle { now.value = LocalTime.of(15, 9) }
+        compose.onAllNodesWithTag("prayer-artwork-Afternoon", useUnmergedTree = true).assertCountEquals(2)
+        compose.onAllNodesWithTag("prayer-artwork-Noon", useUnmergedTree = true).assertCountEquals(0)
+    }
+
+    private fun choose(label: Int) = compose.onNodeWithText(app.getString(label)).performScrollTo()
+}

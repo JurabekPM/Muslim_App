@@ -38,6 +38,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.font.FontWeight
+import uz.turgunboyevjurabek.muslimapp.feature.presentation.theme.appearanceFontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.Dp
 import uz.turgunboyevjurabek.muslimapp.R
@@ -233,7 +234,7 @@ private fun QiblaStatusCard(
                     color = colors.outline.copy(alpha = 0.42f),
                 )
                 Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Text(stringResource(current.title), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                    Text(stringResource(current.title), style = MaterialTheme.typography.titleMedium, fontWeight = appearanceFontWeight(FontWeight.SemiBold, 100))
                     if (current.loading) {
                         ShimmerPlaceholder(Modifier.width(88.dp).height(4.dp), cornerRadius = 2.dp)
                     }
@@ -272,7 +273,7 @@ private fun CompassCalibrationDialog(state: State<QiblaState>, onDismiss: () -> 
                 AnimatedValueText(
                     if (ready) stringResource(R.string.accuracy_ready) else stringResource(R.string.accuracy_still_low),
                     color = MaterialTheme.colorScheme.primary,
-                    fontWeight = FontWeight.SemiBold,
+                    fontWeight = appearanceFontWeight(FontWeight.SemiBold, 100),
                     modifier = Modifier.drawDust(dust),
                 )
             }

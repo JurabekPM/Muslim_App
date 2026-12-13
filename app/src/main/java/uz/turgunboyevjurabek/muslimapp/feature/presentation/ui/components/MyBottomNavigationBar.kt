@@ -47,6 +47,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
+import uz.turgunboyevjurabek.muslimapp.feature.presentation.theme.appearanceFontWeight
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import androidx.navigation.NavBackStackEntry
@@ -400,7 +401,7 @@ private fun DockTab(
             stringResource(item.title),
             color = tint,
             style = MaterialTheme.typography.labelMedium,
-            fontWeight = if (emphasized) FontWeight.SemiBold else FontWeight.Medium,
+            fontWeight = appearanceFontWeight(if (emphasized) FontWeight.SemiBold else FontWeight.Medium, if (emphasized) 100 else 0),
             textAlign = androidx.compose.ui.text.style.TextAlign.Center,
             maxLines = 2,
             overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,

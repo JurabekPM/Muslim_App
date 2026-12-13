@@ -31,6 +31,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontWeight
+import uz.turgunboyevjurabek.muslimapp.feature.presentation.theme.appearanceFontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -59,7 +60,7 @@ internal fun QiblaCompassDial(state: State<QiblaState>, facingQibla: Boolean, ma
         }
     }
     val textMeasurer = rememberTextMeasurer()
-    val labelStyle = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold)
+    val labelStyle = MaterialTheme.typography.labelMedium.copy(fontWeight = appearanceFontWeight(FontWeight.SemiBold, 100))
     val directions = listOf(R.string.north, R.string.east, R.string.south, R.string.west).map { stringResource(it) }
     val labels = remember(textMeasurer, labelStyle, directions) {
         directions.map { textMeasurer.measure(it, labelStyle) }

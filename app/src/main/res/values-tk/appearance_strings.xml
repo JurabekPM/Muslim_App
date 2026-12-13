@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="appearance_title">Temalar</string>
+    <string name="appearance_preview">Janly nusga</string>
+    <string name="appearance_home_style">Baş ekranyň görnüşi</string>
+    <string name="appearance_classic">Klassiki</string>
+    <string name="appearance_card">Kartly</string>
+    <string name="appearance_panorama">Giň görnüş</string>
+    <string name="appearance_alignment">Tekst we wagt</string>
+    <string name="appearance_left">Çep</string>
+    <string name="appearance_center">Orta</string>
+    <string name="appearance_right">Sag</string>
+    <string name="appearance_schedule">Şu günki tertip</string>
+    <string name="appearance_open">Açyk</string>
+    <string name="appearance_soft_card">Ýumşak kart</string>
+    <string name="appearance_pearl">Merjen</string>
+    <string name="appearance_slate">Daş gök</string>
+    <string name="appearance_sunset">Şapak</string>
+    <string name="appearance_emerald">Zümrüt</string>
+    <string name="appearance_honey">Bal</string>
+    <string name="appearance_mode">Ekran düzgüni</string>
+    <string name="appearance_typography">Şrift</string>
+    <string name="appearance_font_family">Şrift maşgalasy</string>
+    <string name="appearance_font_weight">Galyňlygy</string>
+    <string name="appearance_original_font">Asyl şrift</string>
+    <string name="appearance_alarm_font">Signal görnüşi</string>
+    <string name="appearance_auto_weight">Tema görä</string>
+    <string name="appearance_light_weight">Inçe</string>
+    <string name="appearance_regular_weight">Adaty</string>
+    <string name="appearance_medium_weight">Orta</string>
+    <string name="appearance_semibold_weight">Ýarym galyň</string>
+    <string name="appearance_bold_weight">Galyň</string>
+    <string name="appearance_extra_bold_weight">Örän galyň</string>
+    <string name="appearance_black_weight">Iň galyň</string>
+    <string name="appearance_restore">Asyl nusga dolanmak</string>
+    <string name="appearance_apply">Ulanmak</string>
+    <string name="appearance_show_remaining">Galan wagty görkezmek</string>
+    <string name="appearance_hide_remaining">Galan wagty gizlemek</string>
+</resources>

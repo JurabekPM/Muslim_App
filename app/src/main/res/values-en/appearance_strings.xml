@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="appearance_title">Themes</string>
+    <string name="appearance_preview">Live preview</string>
+    <string name="appearance_home_style">Home screen layout</string>
+    <string name="appearance_classic">Classic</string>
+    <string name="appearance_card">Card</string>
+    <string name="appearance_panorama">Panorama</string>
+    <string name="appearance_alignment">Text and time</string>
+    <string name="appearance_left">Left</string>
+    <string name="appearance_center">Center</string>
+    <string name="appearance_right">Right</string>
+    <string name="appearance_schedule">Today’s schedule</string>
+    <string name="appearance_open">Open</string>
+    <string name="appearance_soft_card">Soft card</string>
+    <string name="appearance_pearl">Pearl</string>
+    <string name="appearance_slate">Slate blue</string>
+    <string name="appearance_sunset">Sunset</string>
+    <string name="appearance_emerald">Emerald</string>
+    <string name="appearance_honey">Honey</string>
+    <string name="appearance_mode">Display mode</string>
+    <string name="appearance_typography">Typography</string>
+    <string name="appearance_font_family">Font family</string>
+    <string name="appearance_font_weight">Weight</string>
+    <string name="appearance_original_font">Original font</string>
+    <string name="appearance_alarm_font">Alarm style</string>
+    <string name="appearance_auto_weight">Theme default</string>
+    <string name="appearance_light_weight">Light</string>
+    <string name="appearance_regular_weight">Regular</string>
+    <string name="appearance_medium_weight">Medium</string>
+    <string name="appearance_semibold_weight">Semibold</string>
+    <string name="appearance_bold_weight">Bold</string>
+    <string name="appearance_extra_bold_weight">Extra bold</string>
+    <string name="appearance_black_weight">Black</string>
+    <string name="appearance_restore">Restore defaults</string>
+    <string name="appearance_apply">Apply</string>
+    <string name="appearance_show_remaining">Show remaining time</string>
+    <string name="appearance_hide_remaining">Hide remaining time</string>
+</resources>

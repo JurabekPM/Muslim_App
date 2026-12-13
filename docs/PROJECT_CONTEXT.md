@@ -2,6 +2,30 @@
 
 Oxirgi yangilanish 2026-12-13. Ushbu qayd foydalanuvchining suhbatdagi qarorlari va tekshirilgan kod holati asosida tuzildi. Keyingi ish tugagach qaydni yangilash uchun ildizdagi `AGENTS.md` ko‘rsatmalarini o‘qing.
 
+## Ilova mavzulari va asosiy ekran
+
+2026-12-13. Menyu → Mavzularda Klassik, Marvarid, Tosh ko‘k, Shafaq, Zumrad va Asal palitralari bor. Amaldagi dizayn «Klassik» tanlovida saqlanadi va u boshlang‘ich mavzu. Oq, qora va tizim rejimi alohida tanlanadi. Jonli namuna Asosiy, Tasbex, 7 kunlik, 30 kunlik, Menyu, Namoz eslatmalari, Qibla, Yaqin masjidlar, Hudud tanlash va Qulf ekrani uslubi ko‘rinishlarini almashtiradi. «Qo‘llash» o‘zgarishlarni saqlaydi, «Asliga qaytarish» boshlang‘ich tanlovni namunaga qaytaradi.
+
+Asosiy ekranda «Kartali» va «Keng manzara» bor. Kartali ko‘rinishda namoz kartasi va zarrachali indikator ishlatiladi. Ikkala ko‘rinish ham amaldagi namoz vaqti uchun Kartalidagi ayni rasmni ishlatadi. Qolgan vaqtni ko‘rsatadigan yumaloq shisha tugma bosilganda yoyiladi va qayta bosilganda yig‘iladi. Ichidagi rang o‘tgan vaqtni ko‘rsatadi. Namoz va soat matnini chapga, o‘rtaga yoki o‘ngga qo‘yish, bugungi jadvalni ochiq yoki yumshoq kartada ko‘rsatish mumkin. Jadval tanlanmaguncha telefon va planshetning avvalgi joylashuvi amal qiladi. [Klassik maket](designs/app-appearance/klassik.png) · [Keng manzara maketi](designs/app-appearance/keng-manzara.png)
+
+Asl shrift, Signal, Nunito, DM Sans, Outfit, Rubik, Inter va Noto Serif oflayn ishlaydi. Qalinlik avtomatik yoki 300–900 oralig‘ida tanlanadi. Yangi tanlovlar mavjud `appearance` sozlamalarida saqlanadi. Eski oq-qora rejim migratsiyasiz o‘qiladi. Hisoblash, jadval so‘rovlari va keshi, hudud, Tasbex va signallar amaldagi logikadan foydalanadi. Qulfdagi signal va ochiq telefon ustidagi signal kartasi o‘z sozlamalariga ega.
+
+Debug va qurilma test APK’lari yig‘ildi. 82 ta unit test o‘tdi. Release lint 0 ta xato va 8 ta ogohlantirish qayd etdi. Samsung SM-S916N’da ADB orqali 22 ta test o‘tdi. Bosh ekranda «Klassik»ning qora rejimi va «Zumrad» palitrasining oq rejimida Hovli hamda yumshoq jadval kartasi ko‘rildi. Shisha tugma yoyilib-yig‘ildi, ikki kadrda jilosi siljidi va ilova qayta ochilganda mavzu saqlandi. Sinovdan keyin telefonning avvalgi sozlamalari tiklandi. Jismoniy planshetda tekshirilmadi. Emulyator ishlatilmadi. [Samsung’dagi Keng manzara](designs/app-appearance/samsung-keng-manzara.png)
+
+### Mavzular va Keng manzaraning dizayn ko‘rigi
+
+Jonli namuna telefon ekranida ixchamlashdi. Namoz jadvali namunaning ichidan ochiladi. Keng oynada namuna va sozlamalar alohida aylantiriladi. 7 kunlik namunada kun kartalari, 30 kunlik namunada amaldagi kalendar ishlaydi. Oq va qora rejim orasida almashganda tizim satridagi belgilar ham moslashadi. [Samsung’dagi Mavzular](designs/app-appearance/samsung-mavzular-polish.png)
+
+Manzara va appbar soyasi uzluksiz o‘tadi. Rasmlar tiniqroq o‘lchamda paketlandi, tanlov kataklari va yengil render rejimi kichik nusxalardan foydalanadi. Shisha sanoq kengligi matnga mos hisoblanadi, qora mavzudagi to‘ldirish ranglari matn kontrastiga moslandi va jilo har kadrda yangi gradient yaratmasdan harakatlanadi. Yotiq telefonda Keng manzaraning namoz vaqti va jadvali yonma-yon chiqadi. Samsung ko‘rigida oltita jadval qatori pastki navigatsiya ustida to‘liq ko‘rindi. [Qora Keng manzara](designs/app-appearance/samsung-qora-manzara-polish.png) · [Samsung’dagi yotiq ekran](designs/app-appearance/samsung-yotiq-manzara-polish.png)
+
+Yakuniy APK bilan 83 ta unit test va Samsung SM-S916N’da ADB orqali 26 ta qurilma testi o‘tdi. Oltita palitraning oq va qora rejimidagi kontrast juftlari, 280 dp kenglikda 1,8× shrift, uchala matn joylashuvi va keng oynada mustaqil aylantirish tekshirildi. Telefonning asl mavzusi, aylanishi va ekran kutish vaqti tiklandi. Release lint 0 ta xato va 6 ta ogohlantirish qayd etdi. Keng oyna Samsung’da o‘lcham berilgan Compose testi orqali sinaldi. Jismoniy planshet va emulyator ishlatilmadi.
+
+### Kartali va Keng manzarada umumiy namoz rasmlari
+
+Ikkala ko‘rinishga bitta namoz displeyi holati va bitta rasm manbasi ulandi. Bomdod, Quyosh, Peshin, Asr, Shom va Xufton uchun Kartalidagi rasmlar ishlatiladi. Vaqt o‘zgarganda rasm mayin almashadi. Keng manzaradagi Tong, Hovli va Moviy tun tanlovi olib tashlandi. Saqlangan «Kartali» yoki «Keng manzara» tanlovi va qolgan mavzu sozlamalari ishlashda davom etadi. Jonli namunada ikkala ko‘rinish ayni Peshin rasmini ko‘rsatadi.
+
+85 ta unit test va Samsung SM-S916N’da ADB orqali 12 ta test o‘tdi. Sinov jadvalida Peshindan Asrga o‘tilganda ikkala rasm birga yangilandi. Haqiqiy bosh ekranda Peshin rasmi ikkala ko‘rinishda solishtirildi. Release lint 0 ta xato va 6 ta ogohlantirish qayd etdi. Sinovdan oldingi mavzu va ekran kutish vaqti tiklandi. Emulyator ishlatilmadi. [Kartali](designs/app-appearance/samsung-peshin-kartali.png) · [Keng manzara](designs/app-appearance/samsung-peshin-keng-manzara.png)
+
 ## Namoz eslatmalari ekranining mavzulari
 
 2026-12-13. Foydalanuvchi Menyu → Namoz eslatmalari uchun ochiq mavzuga [Marvarid](https://github.com/JurabekPM/Muslim_App/blob/d65d6c00e7d82b60ba92117458b350c3274f1767/docs/designs/namoz-eslatmalari/yangi-ranglar/01-marvarid.png), qorong‘i mavzuga [Tosh ko‘k](https://github.com/JurabekPM/Muslim_App/blob/d65d6c00e7d82b60ba92117458b350c3274f1767/docs/designs/namoz-eslatmalari/yangi-ranglar/03-tosh-kok.png)ni tanladi. Ekran ilovaning amaldagi mavzusiga mos o‘zgaradi. Keyingi namoz, uning vaqti va hudud manzara ustida ko‘rinadi. Besh vaqt shisha panelga joylangan va keyingi namoz ajralib turadi. Ovoz, tebranish, qulf uslubi va sinov tugmasi uning tagida. Katta shrift va tor ekranda ovoz hamda tebranish alohida qatorlarga o‘tadi. Yotiq planshetda ikki ustunli tartib ishlatiladi.

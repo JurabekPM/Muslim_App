@@ -32,13 +32,15 @@ import uz.turgunboyevjurabek.muslimapp.feature.presentation.state.ScheduleLoad
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.state.prayerZone
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.theme.ScheduleCardColor
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.theme.ScheduleCardContent
+import uz.turgunboyevjurabek.muslimapp.feature.presentation.theme.appearanceArtworkColors
 
 @Composable
 internal fun ScheduleRegion(region: String, dateRange: String = "", inline: Boolean = false) {
+    val artwork = appearanceArtworkColors()
     Surface(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(16.dp),
-        color = ScheduleCardColor,
+        color = artwork?.first ?: ScheduleCardColor,
         contentColor = Color.White,
     ) {
         if (inline && dateRange.isNotBlank()) {
@@ -48,12 +50,12 @@ internal fun ScheduleRegion(region: String, dateRange: String = "", inline: Bool
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 AnimatedValueText(region, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
-                AnimatedValueText(dateRange, style = MaterialTheme.typography.bodySmall, color = ScheduleCardContent)
+                AnimatedValueText(dateRange, style = MaterialTheme.typography.bodySmall, color = artwork?.second ?: ScheduleCardContent)
             }
         } else Column(Modifier.padding(horizontal = 16.dp, vertical = 10.dp)) {
             AnimatedValueText(region, style = MaterialTheme.typography.titleMedium)
             if (dateRange.isNotBlank()) {
-                AnimatedValueText(dateRange, style = MaterialTheme.typography.bodySmall, color = ScheduleCardContent)
+                AnimatedValueText(dateRange, style = MaterialTheme.typography.bodySmall, color = artwork?.second ?: ScheduleCardContent)
             }
         }
     }

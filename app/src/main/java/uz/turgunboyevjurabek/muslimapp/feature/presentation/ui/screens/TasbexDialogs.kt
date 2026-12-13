@@ -28,6 +28,7 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import uz.turgunboyevjurabek.muslimapp.feature.presentation.theme.appearanceFontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import uz.turgunboyevjurabek.muslimapp.R
@@ -64,7 +65,7 @@ internal fun TasbexResetDialog(count: Int, onDismiss: () -> Unit, onConfirm: () 
                 Text(
                     stringResource(R.string.reset_count),
                     style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.SemiBold,
+                    fontWeight = appearanceFontWeight(FontWeight.SemiBold, 100),
                 )
             }
         },
@@ -87,7 +88,7 @@ internal fun TasbexResetDialog(count: Int, onDismiss: () -> Unit, onConfirm: () 
                         numberFormat.format(count),
                         color = colors.onSurface,
                         style = MaterialTheme.typography.titleLarge.copy(fontFeatureSettings = "tnum"),
-                        fontWeight = FontWeight.SemiBold,
+                        fontWeight = appearanceFontWeight(FontWeight.SemiBold, 100),
                         textAlign = TextAlign.End,
                     )
                 }

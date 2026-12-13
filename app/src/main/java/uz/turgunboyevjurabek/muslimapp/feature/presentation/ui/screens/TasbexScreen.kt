@@ -67,6 +67,7 @@ import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.font.FontWeight
+import uz.turgunboyevjurabek.muslimapp.feature.presentation.theme.appearanceFontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpOffset
@@ -210,7 +211,7 @@ fun TasbexScreen(viewModel: CounterViewModel) {
                         else -> 64.dp
                     },
                     style = counterStyle.copy(
-                        fontWeight = FontWeight.SemiBold,
+                        fontWeight = appearanceFontWeight(FontWeight.SemiBold, 100),
                         fontFeatureSettings = "tnum",
                     ),
                 )
@@ -398,7 +399,7 @@ private fun CounterMessage(hasCount: Boolean, resetId: Long?, completedTarget: I
                 text = text,
                 modifier = if (complete) Modifier.semantics { liveRegion = LiveRegionMode.Polite } else Modifier,
                 style = MaterialTheme.typography.bodyMedium,
-                fontWeight = if (complete) FontWeight.SemiBold else FontWeight.Medium,
+                fontWeight = appearanceFontWeight(if (complete) FontWeight.SemiBold else FontWeight.Medium, if (complete) 100 else 0),
                 color = if (complete) colors.tertiary else colors.onSurfaceVariant,
                 textAlign = TextAlign.Center,
             )
@@ -407,7 +408,7 @@ private fun CounterMessage(hasCount: Boolean, resetId: Long?, completedTarget: I
 }
 
 @Composable
-private fun ShapeCount(
+internal fun ShapeCount(
     shapeSize: Dp,
     touchCenter: DpOffset,
     topPadding: Dp,

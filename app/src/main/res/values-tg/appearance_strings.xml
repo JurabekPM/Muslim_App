@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="appearance_title">Мавзӯъҳо</string>
+    <string name="appearance_preview">Пешнамоиш</string>
+    <string name="appearance_home_style">Намуди экрани асосӣ</string>
+    <string name="appearance_classic">Классикӣ</string>
+    <string name="appearance_card">Бо корт</string>
+    <string name="appearance_panorama">Манзараи васеъ</string>
+    <string name="appearance_alignment">Матн ва вақт</string>
+    <string name="appearance_left">Чап</string>
+    <string name="appearance_center">Миёна</string>
+    <string name="appearance_right">Рост</string>
+    <string name="appearance_schedule">Ҷадвали имрӯз</string>
+    <string name="appearance_open">Кушода</string>
+    <string name="appearance_soft_card">Корти нарм</string>
+    <string name="appearance_pearl">Марворид</string>
+    <string name="appearance_slate">Кабуди сангӣ</string>
+    <string name="appearance_sunset">Шафақ</string>
+    <string name="appearance_emerald">Зумуррад</string>
+    <string name="appearance_honey">Асал</string>
+    <string name="appearance_mode">Реҷаи экран</string>
+    <string name="appearance_typography">Ҳуруф</string>
+    <string name="appearance_font_family">Навъи ҳуруф</string>
+    <string name="appearance_font_weight">Ғафсӣ</string>
+    <string name="appearance_original_font">Ҳуруфи аслӣ</string>
+    <string name="appearance_alarm_font">Услуби огоҳӣ</string>
+    <string name="appearance_auto_weight">Мувофиқи мавзӯъ</string>
+    <string name="appearance_light_weight">Борик</string>
+    <string name="appearance_regular_weight">Муқаррарӣ</string>
+    <string name="appearance_medium_weight">Миёна</string>
+    <string name="appearance_semibold_weight">Нимғафс</string>
+    <string name="appearance_bold_weight">Ғафс</string>
+    <string name="appearance_extra_bold_weight">Хеле ғафс</string>
+    <string name="appearance_black_weight">Аз ҳама ғафс</string>
+    <string name="appearance_restore">Ба асл баргардондан</string>
+    <string name="appearance_apply">Татбиқ кардан</string>
+    <string name="appearance_show_remaining">Нишон додани вақти боқимонда</string>
+    <string name="appearance_hide_remaining">Пинҳон кардани вақти боқимонда</string>
+</resources>

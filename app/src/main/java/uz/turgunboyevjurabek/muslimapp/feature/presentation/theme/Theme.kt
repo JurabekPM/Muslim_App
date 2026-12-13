@@ -4,6 +4,7 @@ import android.app.Activity
 import android.graphics.Color as AndroidColor
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.LocalRippleConfiguration
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.CompositionLocalProvider
@@ -76,13 +77,23 @@ private val LightColorScheme = lightColorScheme(
     outlineVariant = Color(0xFFC9D1D1),
 )
 
+internal fun appearanceColorScheme(palette: AppPalette, dark: Boolean): ColorScheme {
+    val base = if (dark) DarkColorScheme else LightColorScheme
+    return palette.colors(dark)?.applyTo(base) ?: base
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MuslimAppTheme(darkTheme: Boolean = isSystemInDarkTheme(), content: @Composable () -> Unit) {
+internal fun MuslimAppTheme(
+    darkTheme: Boolean = isSystemInDarkTheme(),
+    appearance: AppAppearance = AppAppearance(),
+    updateSystemBars: Boolean = true,
+    content: @Composable () -> Unit,
+) {
     val context = LocalContext.current.applicationContext
     val lightweight = remember(context) { context.prefersLightweightRendering() }
     val view = LocalView.current
-    if (!view.isInEditMode) {
+    if (updateSystemBars && !view.isInEditMode) {
         SideEffect {
             val window = (view.context as? Activity)?.window ?: return@SideEffect
             window.statusBarColor = AndroidColor.TRANSPARENT
@@ -92,13 +103,16 @@ fun MuslimAppTheme(darkTheme: Boolean = isSystemInDarkTheme(), content: @Composa
             }
         }
     }
+    val colorScheme = remember(darkTheme, appearance.palette) { appearanceColorScheme(appearance.palette, darkTheme) }
+    val typography = remember(appearance.font, appearance.weight) { appearanceTypography(appearance.font, appearance.weight) }
     MaterialTheme(
-        colorScheme = if (darkTheme) DarkColorScheme else LightColorScheme,
-        typography = Typography,
+        colorScheme = colorScheme,
+        typography = typography,
         content = {
             CompositionLocalProvider(
                 LocalRippleConfiguration provides null,
                 LocalLightweightRendering provides lightweight,
+                LocalAppAppearance provides appearance,
                 content = content,
             )
         },

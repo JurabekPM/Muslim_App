@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="appearance_title">Тақырыптар</string>
+    <string name="appearance_preview">Жанды үлгі</string>
+    <string name="appearance_home_style">Басты экран көрінісі</string>
+    <string name="appearance_classic">Классикалық</string>
+    <string name="appearance_card">Карточкалы</string>
+    <string name="appearance_panorama">Кең көрініс</string>
+    <string name="appearance_alignment">Мәтін мен уақыт</string>
+    <string name="appearance_left">Сол</string>
+    <string name="appearance_center">Орта</string>
+    <string name="appearance_right">Оң</string>
+    <string name="appearance_schedule">Бүгінгі кесте</string>
+    <string name="appearance_open">Ашық</string>
+    <string name="appearance_soft_card">Жұмсақ карточка</string>
+    <string name="appearance_pearl">Інжу</string>
+    <string name="appearance_slate">Тас көк</string>
+    <string name="appearance_sunset">Шапақ</string>
+    <string name="appearance_emerald">Зүбәржат</string>
+    <string name="appearance_honey">Бал</string>
+    <string name="appearance_mode">Экран режимі</string>
+    <string name="appearance_typography">Қаріп</string>
+    <string name="appearance_font_family">Қаріп тобы</string>
+    <string name="appearance_font_weight">Қалыңдығы</string>
+    <string name="appearance_original_font">Бастапқы қаріп</string>
+    <string name="appearance_alarm_font">Дабыл мәнері</string>
+    <string name="appearance_auto_weight">Тақырыпқа сай</string>
+    <string name="appearance_light_weight">Жіңішке</string>
+    <string name="appearance_regular_weight">Қалыпты</string>
+    <string name="appearance_medium_weight">Орташа</string>
+    <string name="appearance_semibold_weight">Жартылай қалың</string>
+    <string name="appearance_bold_weight">Қалың</string>
+    <string name="appearance_extra_bold_weight">Өте қалың</string>
+    <string name="appearance_black_weight">Ең қалың</string>
+    <string name="appearance_restore">Бастапқыға қайтару</string>
+    <string name="appearance_apply">Қолдану</string>
+    <string name="appearance_show_remaining">Қалған уақытты көрсету</string>
+    <string name="appearance_hide_remaining">Қалған уақытты жасыру</string>
+</resources>
