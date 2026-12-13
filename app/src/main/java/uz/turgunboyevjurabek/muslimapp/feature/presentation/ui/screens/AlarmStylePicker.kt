@@ -47,15 +47,14 @@ internal fun alarmStyleSummary(wave: Boolean, color: WaveColor): String = string
 )
 
 @Composable
-internal fun AlarmStyleRow(wave: Boolean, color: WaveColor, onOpen: () -> Unit) {
-    val colors = MaterialTheme.colorScheme
+internal fun AlarmStyleRow(wave: Boolean, color: WaveColor, colors: ReminderSettingsColors, onOpen: () -> Unit) {
     val interaction = remember { MutableInteractionSource() }
     Row(Modifier.fillMaxWidth().testTag("alarm-style-row").pressScale(rememberPressScale(interaction))
-        .clip(RoundedCornerShape(20.dp)).background(colors.surfaceContainerLow)
+        .reminderPanel(colors, RoundedCornerShape(20.dp))
         .clickable(interaction, null, role = Role.Button, onClick = onOpen)
-        .padding(12.dp), verticalAlignment = Alignment.CenterVertically,
+        .padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        Box(Modifier.size(52.dp).clip(RoundedCornerShape(14.dp)).background(SunsetPlum)) {
+        Box(Modifier.size(44.dp).clip(RoundedCornerShape(12.dp)).background(SunsetPlum)) {
             Image(painterResource(if (wave) R.drawable.shom_sky else R.drawable.reminder_shom),
                 null, Modifier.matchParentSize(), contentScale = ContentScale.Crop, alpha = if (wave) 1f else .65f)
             if (wave) {
@@ -69,10 +68,10 @@ internal fun AlarmStyleRow(wave: Boolean, color: WaveColor, onOpen: () -> Unit) 
         }
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(stringResource(R.string.alarm_lock_style), style = MaterialTheme.typography.titleMedium)
-            Text(alarmStyleSummary(wave, color), color = colors.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
+            Text(alarmStyleSummary(wave, color), color = colors.secondary, style = MaterialTheme.typography.bodyMedium)
         }
         Icon(painterResource(R.drawable.ic_chevron_down), null, Modifier.size(20.dp).rotate(-90f),
-            tint = colors.onSurfaceVariant)
+            tint = colors.secondary)
     }
 }
 
