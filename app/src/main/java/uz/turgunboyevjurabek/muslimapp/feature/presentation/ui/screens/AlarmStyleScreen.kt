@@ -140,7 +140,7 @@ private fun StylePreview(wave: Boolean, color: WaveColor, status: ReminderStatus
 
 // The sample owns its countdown and gesture callbacks. It cannot reach the live alarm service.
 @Composable
-private fun AlarmSample(wave: Boolean, color: WaveColor, status: ReminderStatus?) {
+internal fun AlarmSample(wave: Boolean, color: WaveColor, status: ReminderStatus?) {
     var ended by remember { mutableStateOf(false) }
     if (ended) {
         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {

@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="appearance_title">Mavzular</string>
+    <string name="appearance_preview">Jonli namuna</string>
+    <string name="appearance_home_style">Asosiy ekran ko‘rinishi</string>
+    <string name="appearance_classic">Klassik</string>
+    <string name="appearance_card">Kartali</string>
+    <string name="appearance_panorama">Keng manzara</string>
+    <string name="appearance_landscape">Manzara</string>
+    <string name="appearance_dawn">Tong</string>
+    <string name="appearance_courtyard">Hovli</string>
+    <string name="appearance_night">Moviy tun</string>
+    <string name="appearance_alignment">Matn va soat</string>
+    <string name="appearance_left">Chap</string>
+    <string name="appearance_center">O‘rta</string>
+    <string name="appearance_right">O‘ng</string>
+    <string name="appearance_schedule">Bugungi jadval</string>
+    <string name="appearance_open">Ochiq</string>
+    <string name="appearance_soft_card">Yumshoq karta</string>
+    <string name="appearance_palette">Mavzu</string>
+    <string name="appearance_pearl">Marvarid</string>
+    <string name="appearance_slate">Tosh ko‘k</string>
+    <string name="appearance_sunset">Shafaq</string>
+    <string name="appearance_emerald">Zumrad</string>
+    <string name="appearance_honey">Asal</string>
+    <string name="appearance_mode">Ekran rejimi</string>
+    <string name="appearance_typography">Shrift</string>
+    <string name="appearance_font_family">Shrift oilasi</string>
+    <string name="appearance_font_weight">Qalinligi</string>
+    <string name="appearance_original_font">Asl shrift</string>
+    <string name="appearance_alarm_font">Signal uslubi</string>
+    <string name="appearance_auto_weight">Mavzuga mos</string>
+    <string name="appearance_light_weight">Ingichka</string>
+    <string name="appearance_regular_weight">Oddiy</string>
+    <string name="appearance_medium_weight">O‘rtacha</string>
+    <string name="appearance_semibold_weight">Yarim qalin</string>
+    <string name="appearance_bold_weight">Qalin</string>
+    <string name="appearance_extra_bold_weight">Juda qalin</string>
+    <string name="appearance_black_weight">Eng qalin</string>
+    <string name="appearance_restore">Asliga qaytarish</string>
+    <string name="appearance_apply">Qo‘llash</string>
+    <string name="appearance_show_remaining">Qolgan vaqtni ko‘rish</string>
+    <string name="appearance_hide_remaining">Qolgan vaqtni yashirish</string>
+    <string name="appearance_font_nunito" translatable="false">Nunito</string>
+    <string name="appearance_font_dm_sans" translatable="false">DM Sans</string>
+    <string name="appearance_font_outfit" translatable="false">Outfit</string>
+    <string name="appearance_font_rubik" translatable="false">Rubik</string>
+    <string name="appearance_font_inter" translatable="false">Inter</string>
+    <string name="appearance_font_noto_serif" translatable="false">Noto Serif</string>
+</resources>

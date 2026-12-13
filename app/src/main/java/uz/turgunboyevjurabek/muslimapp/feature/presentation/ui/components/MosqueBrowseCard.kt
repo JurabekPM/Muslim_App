@@ -35,6 +35,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
+import uz.turgunboyevjurabek.muslimapp.feature.presentation.theme.appearanceFontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import uz.turgunboyevjurabek.muslimapp.R
@@ -86,14 +87,14 @@ internal fun MosqueBrowseCard(
                             stringResource(R.string.mosque_nearest),
                             Modifier.padding(horizontal = 9.dp, vertical = 3.dp),
                             style = MaterialTheme.typography.labelMedium,
-                            fontWeight = FontWeight.Medium,
+                            fontWeight = appearanceFontWeight(FontWeight.Medium),
                         )
                     }
                 }
                 Text(
                     name,
                     style = if (featured) MaterialTheme.typography.titleMedium else MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.SemiBold,
+                    fontWeight = appearanceFontWeight(FontWeight.SemiBold, 100),
                     overflow = TextOverflow.Ellipsis,
                     maxLines = 2,
                 )
@@ -135,7 +136,7 @@ internal fun MosqueBrowseCard(
                             horizontalArrangement = Arrangement.spacedBy(7.dp),
                         ) {
                             Icon(painterResource(R.drawable.ic_mosque_route), null, Modifier.size(20.dp))
-                            Text(stringResource(R.string.mosque_directions), fontWeight = FontWeight.SemiBold)
+                            Text(stringResource(R.string.mosque_directions), fontWeight = appearanceFontWeight(FontWeight.SemiBold, 100))
                         }
                     }
                 }

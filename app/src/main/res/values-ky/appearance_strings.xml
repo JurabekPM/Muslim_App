@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="appearance_title">Темалар</string>
+    <string name="appearance_preview">Жандуу үлгү</string>
+    <string name="appearance_home_style">Башкы экран көрүнүшү</string>
+    <string name="appearance_classic">Классикалык</string>
+    <string name="appearance_card">Карталуу</string>
+    <string name="appearance_panorama">Кең көрүнүш</string>
+    <string name="appearance_landscape">Көрүнүш</string>
+    <string name="appearance_dawn">Таң</string>
+    <string name="appearance_courtyard">Короо</string>
+    <string name="appearance_night">Көк түн</string>
+    <string name="appearance_alignment">Текст жана убакыт</string>
+    <string name="appearance_left">Сол</string>
+    <string name="appearance_center">Орто</string>
+    <string name="appearance_right">Оң</string>
+    <string name="appearance_schedule">Бүгүнкү жадыбал</string>
+    <string name="appearance_open">Ачык</string>
+    <string name="appearance_soft_card">Жумшак карта</string>
+    <string name="appearance_palette">Түс темасы</string>
+    <string name="appearance_pearl">Бермет</string>
+    <string name="appearance_slate">Таш көк</string>
+    <string name="appearance_sunset">Шапак</string>
+    <string name="appearance_emerald">Зымырыт</string>
+    <string name="appearance_honey">Бал</string>
+    <string name="appearance_mode">Экран режими</string>
+    <string name="appearance_typography">Арип</string>
+    <string name="appearance_font_family">Арип түрү</string>
+    <string name="appearance_font_weight">Калыңдыгы</string>
+    <string name="appearance_original_font">Баштапкы арип</string>
+    <string name="appearance_alarm_font">Сигнал стили</string>
+    <string name="appearance_auto_weight">Темага жараша</string>
+    <string name="appearance_light_weight">Ичке</string>
+    <string name="appearance_regular_weight">Кадимки</string>
+    <string name="appearance_medium_weight">Орточо</string>
+    <string name="appearance_semibold_weight">Жарым калың</string>
+    <string name="appearance_bold_weight">Калың</string>
+    <string name="appearance_extra_bold_weight">Өтө калың</string>
+    <string name="appearance_black_weight">Эң калың</string>
+    <string name="appearance_restore">Баштапкыга кайтаруу</string>
+    <string name="appearance_apply">Колдонуу</string>
+    <string name="appearance_show_remaining">Калган убакытты көрсөтүү</string>
+    <string name="appearance_hide_remaining">Калган убакытты жашыруу</string>
+</resources>

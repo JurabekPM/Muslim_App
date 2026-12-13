@@ -37,12 +37,16 @@ internal fun prayerName(name: String): String = when (name.lowercase(java.util.L
 
 @Composable
 internal fun PrayerInterval.remainingCaption(nextName: String): String {
+    return stringResource(R.string.until_prayer, prayerName(nextName), remainingTime())
+}
+
+@Composable
+internal fun PrayerInterval.remainingTime(): String {
     val hours = minutesLeft / 60
     val minutes = minutesLeft % 60
-    val remaining = when {
+    return when {
         hours == 0L -> stringResource(R.string.remaining_minutes, minutes)
         minutes == 0L -> stringResource(R.string.remaining_hours, hours)
         else -> stringResource(R.string.remaining_hours_minutes, hours, minutes)
     }
-    return stringResource(R.string.until_prayer, prayerName(nextName), remaining)
 }

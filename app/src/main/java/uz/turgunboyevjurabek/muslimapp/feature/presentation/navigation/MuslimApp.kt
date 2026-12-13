@@ -26,6 +26,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
@@ -39,11 +40,14 @@ import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.screens.Dayof7Scr
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.screens.MainScreen
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.screens.TasbexScreen
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.screens.MenuScreen
+import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.screens.AppAppearanceScreen
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.screens.AlarmStyleScreen
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.screens.PrayerReminderScreen
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.screens.reminderSubtitle
 import uz.turgunboyevjurabek.muslimapp.feature.data.reminder.PrayerReminders
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.theme.AppThemeMode
+import uz.turgunboyevjurabek.muslimapp.feature.presentation.theme.AppAppearance
+import uz.turgunboyevjurabek.muslimapp.feature.presentation.theme.HomeStyle
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.state.preferences.CounterViewModel
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.state.preferences.MosqueBrowseViewModel
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.state.PrayerScheduleViewModel
@@ -62,6 +66,7 @@ import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.MaxLis
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.menuPageWidth
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.isTabletWindow
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.schedulePageWidth
+import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.displayName
 
 @Composable
 internal fun MuslimApp(
@@ -80,13 +85,13 @@ internal fun MuslimApp(
     onLanguageChange: (AppLanguage) -> Unit,
 ) {
     val context = LocalContext.current
-    var theme by remember(context) { mutableStateOf(AppThemeMode.load(context)) }
-    val darkTheme = when (theme) {
+    var appearance by remember(context) { mutableStateOf(AppAppearance.load(context)) }
+    val darkTheme = when (appearance.mode) {
         AppThemeMode.System -> isSystemInDarkTheme()
         AppThemeMode.Light -> false
         AppThemeMode.Dark -> true
     }
-    MuslimAppTheme(darkTheme = darkTheme) {
+    MuslimAppTheme(darkTheme = darkTheme, appearance = appearance) {
         val lightweight = LocalLightweightRendering.current
         Surface(
             modifier = Modifier.fillMaxSize(),
@@ -97,7 +102,7 @@ internal fun MuslimApp(
             val entry by navController.currentBackStackEntryAsState()
             var manualRegionChanged by remember { mutableStateOf(false) }
             val hasOwnBars = when (entry?.destination?.route) {
-                AppRoute.REGIONS, AppRoute.MOSQUES, AppRoute.REMINDERS, AppRoute.ALARM_STYLE -> true
+                AppRoute.REGIONS, AppRoute.MOSQUES, AppRoute.REMINDERS, AppRoute.ALARM_STYLE, AppRoute.APPEARANCE -> true
                 else -> false
             }
 
@@ -117,6 +122,7 @@ internal fun MuslimApp(
                             backdrop = chromeBackdrop,
                             connection = connection,
                             refreshing = refreshing?.value == true,
+                            panorama = route == AppRoute.HOME && appearance.home == HomeStyle.Panorama,
                             regionConfirmed = manualRegionChanged,
                             onRegionConfirmationShown = { manualRegionChanged = false },
                             onRegionClick = {
@@ -234,17 +240,31 @@ internal fun MuslimApp(
                                 MenuScreen(
                                     reminderSummary = reminderSubtitle(reminderSettings, reminderStatus),
                                     onReminders = { navController.navigate(AppRoute.REMINDERS) { launchSingleTop = true } },
-                                    theme = theme,
-                                    onThemeChange = {
-                                        if (theme != it) {
-                                            it.save(context)
-                                            theme = it
-                                        }
-                                    },
+                                    appearanceName = stringResource(appearance.palette.label),
+                                    onAppearance = { navController.navigate(AppRoute.APPEARANCE) { launchSingleTop = true } },
                                     language = language,
                                     onLanguageChange = onLanguageChange,
                                     topPadding = topPadding,
                                     bottomPadding = dockPadding,
+                                )
+                            }
+                        }
+                        composable(AppRoute.APPEARANCE) {
+                            val selection by regionViewModel.selection.collectAsStateWithLifecycle()
+                            val reminderSettings by reminders.settings.collectAsStateWithLifecycle()
+                            val reminderStatus by reminders.status.collectAsStateWithLifecycle()
+                            CenteredContent(menuPageWidth()) {
+                                AppAppearanceScreen(
+                                    initial = appearance,
+                                    region = selection?.region?.displayName(),
+                                    reminderSettings = reminderSettings,
+                                    reminderStatus = reminderStatus,
+                                    onApply = { chosen ->
+                                        chosen.save(context)
+                                        appearance = chosen
+                                        navController.popBackStack()
+                                    },
+                                    onBack = { navController.popBackStack() },
                                 )
                             }
                         }

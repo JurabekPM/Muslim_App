@@ -78,11 +78,16 @@ private val LightColorScheme = lightColorScheme(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MuslimAppTheme(darkTheme: Boolean = isSystemInDarkTheme(), content: @Composable () -> Unit) {
+internal fun MuslimAppTheme(
+    darkTheme: Boolean = isSystemInDarkTheme(),
+    appearance: AppAppearance = AppAppearance(),
+    updateSystemBars: Boolean = true,
+    content: @Composable () -> Unit,
+) {
     val context = LocalContext.current.applicationContext
     val lightweight = remember(context) { context.prefersLightweightRendering() }
     val view = LocalView.current
-    if (!view.isInEditMode) {
+    if (updateSystemBars && !view.isInEditMode) {
         SideEffect {
             val window = (view.context as? Activity)?.window ?: return@SideEffect
             window.statusBarColor = AndroidColor.TRANSPARENT
@@ -92,13 +97,19 @@ fun MuslimAppTheme(darkTheme: Boolean = isSystemInDarkTheme(), content: @Composa
             }
         }
     }
+    val colorScheme = remember(darkTheme, appearance.palette) {
+        val base = if (darkTheme) DarkColorScheme else LightColorScheme
+        appearance.palette.colors(darkTheme)?.applyTo(base) ?: base
+    }
+    val typography = remember(appearance.font, appearance.weight) { appearanceTypography(appearance.font, appearance.weight) }
     MaterialTheme(
-        colorScheme = if (darkTheme) DarkColorScheme else LightColorScheme,
-        typography = Typography,
+        colorScheme = colorScheme,
+        typography = typography,
         content = {
             CompositionLocalProvider(
                 LocalRippleConfiguration provides null,
                 LocalLightweightRendering provides lightweight,
+                LocalAppAppearance provides appearance,
                 content = content,
             )
         },

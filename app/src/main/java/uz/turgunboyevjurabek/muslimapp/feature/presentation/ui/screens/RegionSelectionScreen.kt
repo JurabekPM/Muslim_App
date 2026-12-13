@@ -72,6 +72,7 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import uz.turgunboyevjurabek.muslimapp.feature.presentation.theme.appearanceFontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -219,7 +220,7 @@ internal fun RegionSelectionScreen(
                 stringResource(R.string.regions),
                 modifier = Modifier.weight(1f),
                 style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.SemiBold,
+                fontWeight = appearanceFontWeight(FontWeight.SemiBold, 100),
             )
         }
 
@@ -293,7 +294,7 @@ internal fun RegionSelectionScreen(
                         modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 12.dp),
                         color = colors.onSurfaceVariant,
                         style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.SemiBold,
+                        fontWeight = appearanceFontWeight(FontWeight.SemiBold, 100),
                     )
                 }
             }
@@ -344,7 +345,7 @@ private fun SelectedRegion(region: Regions, showGpsBadge: Boolean, selectionAnch
             Text(
                 region.displayName(),
                 style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.SemiBold,
+                fontWeight = appearanceFontWeight(FontWeight.SemiBold, 100),
             )
             AnimatedVisibility(
                 visible = showGpsBadge,
@@ -398,7 +399,7 @@ private fun RegionRow(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Icon(painterResource(R.drawable.ic_qibla_location), null, Modifier.size(18.dp), tint = colors.onSurfaceVariant)
-            Text(label, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
+            Text(label, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium, fontWeight = appearanceFontWeight(FontWeight.Medium))
             if (opensGroup) {
                 Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, Modifier.size(20.dp), tint = colors.onSurfaceVariant)
             } else if (selected) {
@@ -493,7 +494,7 @@ private fun CurrentLocationButton(
                 text = if (finding) stringResource(R.string.finding_location) else stringResource(R.string.use_location),
                 modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
                 style = MaterialTheme.typography.labelLarge,
-                fontWeight = FontWeight.SemiBold,
+                fontWeight = appearanceFontWeight(FontWeight.SemiBold, 100),
             )
         }
     }

@@ -12,6 +12,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import uz.turgunboyevjurabek.muslimapp.core.utils.Status
@@ -23,6 +25,10 @@ import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.Featur
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.HomeShortcutCards
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.PrayerTimeline
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.PrayerLocationDate
+import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.PanoramaArtwork
+import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.PanoramaPrayer
+import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.prayerName
+import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.scheduleDate
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.rememberPrayerTimes
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.rememberPrayerClock
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.ScheduleRefresh
@@ -31,6 +37,9 @@ import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.savedL
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.state.PrayerScheduleViewModel
 import uz.turgunboyevjurabek.muslimapp.feature.domain.repository.ScheduleDay
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.state.prayerInterval
+import uz.turgunboyevjurabek.muslimapp.feature.presentation.theme.HomeScheduleStyle
+import uz.turgunboyevjurabek.muslimapp.feature.presentation.theme.HomeStyle
+import uz.turgunboyevjurabek.muslimapp.feature.presentation.theme.LocalAppAppearance
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.shimmers.MainCardShimmer
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.shimmers.TimeListCardShimmer
 
@@ -53,11 +62,22 @@ fun MainScreen(
     val savedLabel = load.savedLabel(connection, requestedPeriod)
     val refresh: () -> Unit = { key?.let { schedule.daily.load(it, force = true) } }
     val tablet = isTabletWindow()
+    val appearance = LocalAppAppearance.current
+    val panorama = appearance.home == HomeStyle.Panorama
+    val cardSchedule = appearance.scheduleStyle(tablet) == HomeScheduleStyle.SoftCard
 
     ScheduleRefresh(load, refresh, topPadding, bottomPadding) {
         AdaptiveSchedulePage(
             padding = PaddingValues(start = 16.dp, end = 16.dp, top = topPadding + 12.dp, bottom = 12.dp + bottomPadding),
             spacing = 16.dp,
+            underlay = { scroll ->
+                if (panorama && load.result.status == Status.SUCCESS) {
+                    PanoramaArtwork(
+                        Modifier.fillMaxWidth().height(topPadding + if (tablet) 270.dp else 205.dp)
+                            .offset { IntOffset(0, -scroll.value) },
+                    )
+                }
+            },
         ) { sideBySide ->
             val shortcuts: @Composable () -> Unit = { HomeShortcutCards(onNearbyMosques, onQibla, horizontal = tablet) }
             AnimatedContent(
@@ -100,17 +120,33 @@ fun MainScreen(
                             shortcuts,
                             first = {
                                 Column {
-                                    FeaturedPrayerCard(
-                                        featured, interval, slots.getOrNull(nextIndex)?.first,
-                                        modifier = if (tablet) Modifier.heightIn(min = 210.dp) else Modifier,
-                                    )
-                                    Spacer(Modifier.height(12.dp))
-                                    PrayerLocationDate(region?.displayName() ?: today.region, today.date)
+                                    val place = region?.displayName() ?: today.region
+                                    val next = slots.getOrNull(nextIndex)?.first
+                                    if (panorama) {
+                                        PanoramaPrayer(
+                                            featured.featuredPrayer?.takeIf { it.isNotBlank() }?.let { prayerName(it) }
+                                                ?: androidx.compose.ui.res.stringResource(uz.turgunboyevjurabek.muslimapp.R.string.prayer_time),
+                                            featured.featuredTime, place, interval, next,
+                                            modifier = Modifier.heightIn(min = if (tablet) 213.dp else 174.dp),
+                                        )
+                                        today.date?.let {
+                                            Text(scheduleDate(it), Modifier.padding(start = 6.dp),
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                style = MaterialTheme.typography.bodyMedium)
+                                        }
+                                    } else {
+                                        FeaturedPrayerCard(
+                                            featured, interval, next,
+                                            modifier = if (tablet) Modifier.heightIn(min = 210.dp) else Modifier,
+                                        )
+                                        Spacer(Modifier.height(12.dp))
+                                        PrayerLocationDate(place, today.date)
+                                    }
                                     SavedScheduleLabel(savedLabel)
                                 }
                             },
                             second = {
-                                if (tablet) {
+                                if (cardSchedule) {
                                     Surface(
                                         shape = RoundedCornerShape(22.dp),
                                         color = MaterialTheme.colorScheme.surfaceContainerLow,

@@ -36,6 +36,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
+import uz.turgunboyevjurabek.muslimapp.feature.presentation.theme.appearanceFontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
@@ -168,7 +169,7 @@ internal fun PrayerReminderScreen(reminders: PrayerReminders, onOpenStyle: () ->
                 }, second = {
                     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(9.dp)) {
                         Text(stringResource(R.string.reminder_signal), Modifier.padding(horizontal = 6.dp),
-                            style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                            style = MaterialTheme.typography.titleMedium, fontWeight = appearanceFontWeight(FontWeight.Bold, 100))
                         SignalOptions(s, colors, { reminders.update(s.copy(sound = it)) },
                             { reminders.update(s.copy(vibration = it)) })
                         AlarmStyleRow(s.useShom, s.waveColor, colors, onOpenStyle)
@@ -220,10 +221,10 @@ private fun ReminderSwitch(
         .heightIn(min = rowHeight).padding(horizontal = 13.dp, vertical = 2.dp), verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         Icon(painterResource(icon), null, Modifier.size(21.dp), tint = colors.text)
-        Text(label, Modifier.weight(1f), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+        Text(label, Modifier.weight(1f), style = MaterialTheme.typography.titleSmall, fontWeight = appearanceFontWeight(FontWeight.Bold, 100))
         time?.let {
             Text(it, style = MaterialTheme.typography.titleSmall.copy(fontFeatureSettings = "tnum"),
-                fontWeight = FontWeight.Bold, maxLines = 1)
+                fontWeight = appearanceFontWeight(FontWeight.Bold, 100), maxLines = 1)
         }
         ReminderThumb(checked, colors)
     }
@@ -315,12 +316,12 @@ private fun ReminderTestButton(active: Boolean, seconds: Int, colors: ReminderSe
             Spacer(Modifier.width(10.dp))
             Column(Modifier.weight(1f)) {
                 Text(stringResource(R.string.alarm_test), style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold)
+                    fontWeight = appearanceFontWeight(FontWeight.Bold, 100))
                 Text(stringResource(R.string.alarm_delay), style = MaterialTheme.typography.bodySmall)
             }
         } else {
             Text(stringResource(R.string.alarm_cancel_countdown, seconds),
-                style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                style = MaterialTheme.typography.titleMedium, fontWeight = appearanceFontWeight(FontWeight.Bold, 100))
         }
     }
 }

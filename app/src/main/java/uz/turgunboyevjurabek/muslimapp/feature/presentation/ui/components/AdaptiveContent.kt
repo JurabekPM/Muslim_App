@@ -68,11 +68,13 @@ internal fun CenteredContent(maxWidth: Dp, content: @Composable () -> Unit) {
 internal fun AdaptiveSchedulePage(
     padding: PaddingValues,
     spacing: Dp,
+    underlay: @Composable (androidx.compose.foundation.ScrollState) -> Unit = {},
     content: @Composable ColumnScope.(sideBySide: Boolean) -> Unit,
 ) {
     val scrollState = rememberScrollState()
     val sideBySide = isWideTabletWindow()
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
+        underlay(scrollState)
         Column(
             modifier = Modifier.widthIn(max = schedulePageWidth())
                 .fillMaxSize().verticalScroll(scrollState).padding(padding),

@@ -41,6 +41,7 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
+import uz.turgunboyevjurabek.muslimapp.feature.presentation.theme.appearanceFontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -104,7 +105,7 @@ private fun MosqueAreaButton(
                     label,
                     Modifier.weight(1f),
                     style = MaterialTheme.typography.labelLarge,
-                    fontWeight = FontWeight.SemiBold,
+                    fontWeight = appearanceFontWeight(FontWeight.SemiBold, 100),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
@@ -163,7 +164,7 @@ private fun MosqueSortButton(byName: Boolean, canSortByDistance: Boolean, onChan
                 DropdownMenuItem(
                     text = {
                         Column {
-                            Text(label, fontWeight = if (active) FontWeight.SemiBold else FontWeight.Normal)
+                            Text(label, fontWeight = appearanceFontWeight(if (active) FontWeight.SemiBold else FontWeight.Normal, if (active) 100 else 0))
                             if (!enabled) {
                                 Text(
                                     stringResource(R.string.mosque_sort_location_needed),

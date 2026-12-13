@@ -41,8 +41,13 @@ import uz.turgunboyevjurabek.muslimapp.feature.data.reminder.label
 import uz.turgunboyevjurabek.muslimapp.feature.domain.model.ReminderSettings
 import uz.turgunboyevjurabek.muslimapp.feature.domain.model.localizedBaseName
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.appLocale
+import uz.turgunboyevjurabek.muslimapp.feature.presentation.theme.AppPalette
+import uz.turgunboyevjurabek.muslimapp.feature.presentation.theme.AppFont
+import uz.turgunboyevjurabek.muslimapp.feature.presentation.theme.AppFontWeight
+import uz.turgunboyevjurabek.muslimapp.feature.presentation.theme.LocalAppAppearance
+import uz.turgunboyevjurabek.muslimapp.feature.presentation.theme.prayerClockStyle
 
-internal class ReminderSettingsColors(
+internal data class ReminderSettingsColors(
     val tag: String,
     @param:DrawableRes val landscape: Int,
     val backdrop: Color,
@@ -81,8 +86,18 @@ private val Slate = ReminderSettingsColors(
 )
 
 @Composable
-internal fun reminderSettingsColors() =
-    if (MaterialTheme.colorScheme.surface.luminance() < .5f) Slate else Pearl
+internal fun reminderSettingsColors(): ReminderSettingsColors {
+    val colors = MaterialTheme.colorScheme
+    val dark = colors.surface.luminance() < .5f
+    val base = if (dark) Slate else Pearl
+    if (LocalAppAppearance.current.palette == AppPalette.Classic) return base
+    return base.copy(
+        backdrop = colors.background, sheetTop = colors.surfaceContainerLow, text = colors.onSurface,
+        secondary = colors.onSurfaceVariant, time = colors.onSurface, tint = colors.surfaceContainerHighest,
+        rim = colors.outlineVariant, highlight = colors.tertiary, selected = colors.secondaryContainer,
+        track = colors.tertiary, actionTop = colors.primary, actionBottom = colors.primary, onAction = colors.onPrimary,
+    )
+}
 
 internal fun Modifier.reminderPanel(colors: ReminderSettingsColors, shape: RoundedCornerShape) =
     clip(shape)
@@ -129,6 +144,16 @@ internal fun ReminderScenery(
     onBack: () -> Unit,
 ) {
     val next = status?.takeIf { settings.enabled && it.allowed }?.next
+    val appearance = LocalAppAppearance.current
+    val heroFont = HeroFont.takeIf { appearance.font == AppFont.Original }
+    val heroWeight = appearance.weight.textWeight(FontWeight.ExtraBold, 120)
+    val timeStyle = MaterialTheme.typography.displaySmall
+    val originalTime = appearance.font == AppFont.Original && appearance.weight == AppFontWeight.Automatic
+    val clock = if (originalTime) {
+        timeStyle.copy(fontFamily = TimeFont, fontWeight = FontWeight(610), fontFeatureSettings = "tnum")
+    } else {
+        appearance.prayerClockStyle(timeStyle)
+    }
     val base = colors.backdrop
     val readableSky = if (colors === Slate) Color(0xFF1C3948) else Color(0xFFF3E9DA)
     val leftShade = remember(readableSky, colors) {
@@ -153,8 +178,8 @@ internal fun ReminderScenery(
                     Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.back), tint = colors.text)
                 }
                 Text(stringResource(R.string.reminder_title), Modifier.semantics { heading() },
-                    style = MaterialTheme.typography.headlineSmall, fontFamily = HeroFont,
-                    fontWeight = FontWeight.ExtraBold)
+                    style = MaterialTheme.typography.headlineSmall, fontFamily = heroFont,
+                    fontWeight = heroWeight)
             }
             Column(Modifier.fillMaxWidth(.70f).heightIn(min = 161.dp)
                 .padding(start = 22.dp, end = 8.dp, top = 7.dp, bottom = 22.dp),
@@ -165,14 +190,12 @@ internal fun ReminderScenery(
                     if (reminder != null) {
                         Column {
                             Text(stringResource(reminder.prayer.label), fontSize = 27.sp, lineHeight = 32.sp,
-                                fontFamily = HeroFont, fontWeight = FontWeight.ExtraBold)
-                            Text(reminder.time, color = colors.time, fontFamily = TimeFont,
-                                fontWeight = FontWeight(610), fontSize = 48.sp, lineHeight = 52.sp,
-                                style = MaterialTheme.typography.displaySmall.copy(fontFeatureSettings = "tnum"))
+                                fontFamily = heroFont, fontWeight = heroWeight)
+                            Text(reminder.time, color = colors.time, fontSize = 48.sp, lineHeight = 52.sp, style = clock)
                         }
                     } else {
                         Text(reminderSubtitle(settings, status), style = MaterialTheme.typography.titleLarge,
-                            fontFamily = HeroFont, fontWeight = FontWeight.ExtraBold)
+                            fontFamily = heroFont, fontWeight = heroWeight)
                     }
                 }
                 status?.let {
@@ -180,7 +203,8 @@ internal fun ReminderScenery(
                         horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         Icon(painterResource(R.drawable.ic_qibla_location), null, Modifier.size(17.dp), tint = colors.time)
                         Text(it.region.localizedBaseName(appLocale()), color = colors.text,
-                            style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
+                            style = MaterialTheme.typography.bodyMedium,
+                            fontWeight = appearance.weight.textWeight(FontWeight.Medium))
                     }
                 }
             }

@@ -13,7 +13,6 @@ import androidx.test.platform.app.InstrumentationRegistry
 import org.junit.Rule
 import org.junit.Test
 import uz.turgunboyevjurabek.muslimapp.core.utils.AppLanguage
-import uz.turgunboyevjurabek.muslimapp.feature.presentation.theme.AppThemeMode
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.theme.MuslimAppTheme
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.screens.MenuScreen
 
@@ -30,8 +29,8 @@ class PrivacyPolicyTest {
         compose.setContent {
             MuslimAppTheme {
                 MenuScreen(
-                    theme = AppThemeMode.System,
-                    onThemeChange = {},
+                    appearanceName = context.getString(R.string.appearance_classic),
+                    onAppearance = {},
                     language = AppLanguage.Uzbek,
                     onLanguageChange = {},
                     topPadding = 0.dp,

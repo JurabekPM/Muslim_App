@@ -9,6 +9,7 @@ internal object AppRoute {
     const val QIBLA = "QiblaScreen"
     const val REGIONS = "RegionSelectionScreen"
     const val MENU = "MenuScreen"
+    const val APPEARANCE = "AppAppearance"
     const val REMINDERS = "PrayerReminders"
     const val ALARM_STYLE = "AlarmStyle"
     const val MOSQUES = "NearbyMosques"

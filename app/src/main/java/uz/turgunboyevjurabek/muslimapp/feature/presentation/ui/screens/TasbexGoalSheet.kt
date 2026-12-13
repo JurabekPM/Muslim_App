@@ -47,6 +47,7 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
+import uz.turgunboyevjurabek.muslimapp.feature.presentation.theme.appearanceFontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -116,7 +117,7 @@ internal fun TasbexGoalSheet(target: Int?, onDismiss: () -> Unit, onSelect: (Int
                 stringResource(R.string.tasbih_count_mode),
                 modifier = Modifier.padding(bottom = 8.dp),
                 style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.SemiBold,
+                fontWeight = appearanceFontWeight(FontWeight.SemiBold, 100),
             )
             Column(Modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 goalPresets.forEach { value ->

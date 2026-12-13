@@ -1,5 +1,8 @@
 package uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components
 
+import uz.turgunboyevjurabek.muslimapp.feature.presentation.theme.AppPalette
+import uz.turgunboyevjurabek.muslimapp.feature.presentation.theme.LocalAppAppearance
+
 import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -65,6 +68,12 @@ internal fun PrayerTimeline(
     verticalArrangement: Arrangement.Vertical = Arrangement.Top,
 ) {
     val colors = MaterialTheme.colorScheme
+    val appearance = LocalAppAppearance.current
+    val currentBackground = if (appearance.palette == AppPalette.Classic) {
+        colors.secondaryContainer.copy(alpha = 0.24f)
+    } else {
+        colors.secondaryContainer
+    }
     val scheduleDescription = stringResource(R.string.prayer_schedule)
     val markers = remember { mutableStateMapOf<Int, Float>() }
     val dust = rememberDustFeedback()
@@ -107,6 +116,9 @@ internal fun PrayerTimeline(
         slots.forEachIndexed { index, (name, time) ->
             key(name) {
                 val current = index == currentIndex
+                val weight = appearance.weight.textWeight(
+                    if (current) FontWeight.Bold else FontWeight.SemiBold, if (current) 100 else 0,
+                )
                 Box(
                     Modifier.fillMaxWidth().onPlaced { coordinates ->
                         markers[index] = coordinates.positionInParent().y + coordinates.size.height / 2f
@@ -115,7 +127,7 @@ internal fun PrayerTimeline(
                     Column(
                         Modifier.fillMaxWidth()
                             .background(
-                                if (current) colors.secondaryContainer.copy(alpha = 0.24f) else Color.Transparent,
+                                if (current) currentBackground else Color.Transparent,
                                 RoundedCornerShape(14.dp),
                             )
                             .padding(horizontal = 9.dp),
@@ -129,12 +141,12 @@ internal fun PrayerTimeline(
                                 prayerName(name),
                                 modifier = Modifier.weight(1f),
                                 style = MaterialTheme.typography.bodyLarge,
-                                fontWeight = if (current) FontWeight.Bold else FontWeight.SemiBold,
+                                fontWeight = weight,
                             )
                             AnimatedValueText(
                                 time ?: "—",
                                 style = MaterialTheme.typography.titleMedium,
-                                fontWeight = if (current) FontWeight.Bold else FontWeight.SemiBold,
+                                fontWeight = weight,
                             )
                         }
                     }

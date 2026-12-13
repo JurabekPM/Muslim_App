@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="appearance_title">Мавзулар</string>
+    <string name="appearance_preview">Жонли намуна</string>
+    <string name="appearance_home_style">Асосий экран кўриниши</string>
+    <string name="appearance_classic">Классик</string>
+    <string name="appearance_card">Картали</string>
+    <string name="appearance_panorama">Кенг манзара</string>
+    <string name="appearance_landscape">Манзара</string>
+    <string name="appearance_dawn">Тонг</string>
+    <string name="appearance_courtyard">Ҳовли</string>
+    <string name="appearance_night">Мовий тун</string>
+    <string name="appearance_alignment">Матн ва соат</string>
+    <string name="appearance_left">Чап</string>
+    <string name="appearance_center">Ўрта</string>
+    <string name="appearance_right">Ўнг</string>
+    <string name="appearance_schedule">Бугунги жадвал</string>
+    <string name="appearance_open">Очиқ</string>
+    <string name="appearance_soft_card">Юмшоқ карта</string>
+    <string name="appearance_palette">Мавзу</string>
+    <string name="appearance_pearl">Марварид</string>
+    <string name="appearance_slate">Тош кўк</string>
+    <string name="appearance_sunset">Шафақ</string>
+    <string name="appearance_emerald">Зумрад</string>
+    <string name="appearance_honey">Асал</string>
+    <string name="appearance_mode">Экран режими</string>
+    <string name="appearance_typography">Шрифт</string>
+    <string name="appearance_font_family">Шрифт оиласи</string>
+    <string name="appearance_font_weight">Қалинлиги</string>
+    <string name="appearance_original_font">Асл шрифт</string>
+    <string name="appearance_alarm_font">Сигнал услуби</string>
+    <string name="appearance_auto_weight">Мавзуга мос</string>
+    <string name="appearance_light_weight">Ингичка</string>
+    <string name="appearance_regular_weight">Оддий</string>
+    <string name="appearance_medium_weight">Ўртача</string>
+    <string name="appearance_semibold_weight">Ярим қалин</string>
+    <string name="appearance_bold_weight">Қалин</string>
+    <string name="appearance_extra_bold_weight">Жуда қалин</string>
+    <string name="appearance_black_weight">Энг қалин</string>
+    <string name="appearance_restore">Аслига қайтариш</string>
+    <string name="appearance_apply">Қўллаш</string>
+    <string name="appearance_show_remaining">Қолган вақтни кўриш</string>
+    <string name="appearance_hide_remaining">Қолган вақтни яшириш</string>
+</resources>
