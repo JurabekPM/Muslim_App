@@ -41,6 +41,7 @@ import uz.turgunboyevjurabek.muslimapp.feature.data.reminder.label
 import uz.turgunboyevjurabek.muslimapp.feature.domain.model.ReminderSettings
 import uz.turgunboyevjurabek.muslimapp.feature.domain.model.localizedBaseName
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.appLocale
+import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.isWideTabletWindow
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.theme.AppPalette
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.theme.AppFont
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.theme.AppFontWeight
@@ -170,6 +171,12 @@ internal fun ReminderScenery(
             alignment = BiasAlignment(1f, -.05f), contentScale = ContentScale.Crop)
         Spacer(Modifier.matchParentSize().background(leftShade))
         Spacer(Modifier.matchParentSize().background(verticalShade))
+        if (isWideTabletWindow()) {
+            val edgeShade = remember(base) {
+                Brush.horizontalGradient(0f to base, .055f to Color.Transparent, .92f to Color.Transparent, 1f to base)
+            }
+            Spacer(Modifier.matchParentSize().background(edgeShade))
+        }
         Column(Modifier.fillMaxWidth().windowInsetsPadding(WindowInsets.safeDrawing.only(
             WindowInsetsSides.Top + WindowInsetsSides.Horizontal))) {
             Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 3.dp),

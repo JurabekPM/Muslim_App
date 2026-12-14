@@ -74,6 +74,9 @@ class NearbyMosqueTest {
 
         val renamed = search.search("Masjidul Latif").single { it.id == "way/1164547240" }
         assertTrue(renamed in search.search("Muhammad Said xo‘ja"))
+
+        val nearEntrance = nearbyMosques(MosqueCoordinates(40.5578638, 70.9509001), regionalMosques)
+        assertEquals(listOf(renamed.id), nearEntrance.filter { it.distanceMeters < 30 }.map { it.place.id })
     }
 
     @Test

@@ -222,11 +222,9 @@ internal fun MuslimApp(
                             )
                         }
                         composable(AppRoute.REMINDERS) {
-                            CenteredContent(schedulePageWidth()) {
-                                PrayerReminderScreen(reminders, onOpenStyle = {
-                                    navController.navigate(AppRoute.ALARM_STYLE) { launchSingleTop = true }
-                                }) { navController.popBackStack() }
-                            }
+                            PrayerReminderScreen(reminders, onOpenStyle = {
+                                navController.navigate(AppRoute.ALARM_STYLE) { launchSingleTop = true }
+                            }) { navController.popBackStack() }
                         }
                         composable(AppRoute.ALARM_STYLE) {
                             CenteredContent(schedulePageWidth()) {

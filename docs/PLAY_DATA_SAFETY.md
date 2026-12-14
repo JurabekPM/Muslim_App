@@ -24,3 +24,9 @@ Android relizi `uz.turgunboyevjurabek.muslimapp`, targetSdk 36. Quyidagi javobla
 - Menyuda maxfiylik matni sakkiz tilda ochiladi. Play Console’dagi Privacy policy maydoni uchun tasdiqlangan siyosatning ommaviy HTTPS manzili va maxfiylik bo‘yicha aloqa usuli kerak. Siyosat loyihasi [PRIVACY_POLICY.md](PRIVACY_POLICY.md) faylida.
 
 [Google Play Data safety yo‘riqnomasi](https://support.google.com/googleplay/android-developer/answer/10787469) · [Google Play User Data siyosati](https://support.google.com/googleplay/android-developer/answer/10144311)
+
+## Console’da yakunlanadigan bandlar
+
+- Rasmiy talablar 2026-yil 14-dekabrda qayta ko‘rildi. Telefon relizi `targetSdk 36` bilan joriy target API talabiga mos. Play Console’ga [maxfiylik siyosatining](PRIVACY_POLICY.md) ommaviy HTTPS havolasi kiritiladi. [Target API](https://developer.android.com/google/play/requirements/target-sdk) · [Maxfiylik siyosati talablari](https://support.google.com/googleplay/android-developer/answer/18977446)
+- Upload kaliti bilan imzolangan AAB va Play App Signing loyiha egasining Play Console hisobidan yakunlanadi. 2023-yil 13-noyabrdan keyin ochilgan shaxsiy hisobga qo‘yilgan talab tatbiq etilsa, kamida 12 ishtirokchi yopiq testda uzluksiz 14 kun ro‘yxatda turadi. [Ilovani imzolash](https://developer.android.com/studio/publish/app-signing) · [Yopiq test talablari](https://support.google.com/googleplay/android-developer/answer/14151465)
+- `USE_FULL_SCREEN_INTENT` deklaratsiyasida namoz eslatmasi foydalanuvchi tanlovidan keyin ishlashi va Android 14 hamda undan yangi versiyalarda ilova tizim ruxsati holatini ko‘rsatishi tushuntiriladi. Demonstratsiyada «Menyu → Namoz eslatmalari»dan ruxsat, sinov signali, qulf oynasi va «To‘xtatish» ko‘rsatiladi. Avtomatik ruxsat bahosini Play Console’dagi ko‘rib chiqish belgilaydi. [To‘liq ekran ruxsati talablari](https://support.google.com/googleplay/android-developer/answer/13392821)

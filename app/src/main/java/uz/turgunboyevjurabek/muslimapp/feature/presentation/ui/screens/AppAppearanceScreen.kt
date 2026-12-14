@@ -33,6 +33,7 @@ import uz.turgunboyevjurabek.muslimapp.feature.domain.model.ReminderSettings
 import uz.turgunboyevjurabek.muslimapp.feature.domain.model.daily.Bugungi
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.state.PrayerInterval
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.theme.*
+import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.AdaptivePanes
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.FeaturedPrayerCard
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.PanoramaArtwork
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.PanoramaPrayer
@@ -70,6 +71,8 @@ internal fun AppAppearanceScreen(
     reminderStatus: ReminderStatus? = null,
 ) {
     var draft by rememberSaveable(initial, stateSaver = appearanceSaver) { mutableStateOf(initial) }
+    var sample by rememberSaveable { mutableStateOf(AppearanceSample.Home) }
+    var showSchedule by rememberSaveable { mutableStateOf(false) }
     val dark = when (draft.mode) {
         AppThemeMode.System -> androidx.compose.foundation.isSystemInDarkTheme()
         AppThemeMode.Light -> false
@@ -90,10 +93,14 @@ internal fun AppAppearanceScreen(
                     windowInsets = WindowInsets(0, 0, 0, 0),
                 )
                 val preview: @Composable () -> Unit = {
-                    AppearancePreview(draft, region, tablet, reminderSettings, reminderStatus)
+                    AppearancePreview(
+                        draft, region, tablet, reminderSettings, reminderStatus,
+                        screen = sample, onScreenSelected = { sample = it },
+                        showSchedule = showSchedule, onToggleSchedule = { showSchedule = !showSchedule },
+                    )
                 }
                 val options: @Composable () -> Unit = {
-                    AppearanceOptions(draft, dark, tablet) { draft = it }
+                    AppearanceOptions(draft, dark, tablet, wide) { draft = it }
                 }
                 if (wide) {
                     Row(
@@ -131,7 +138,7 @@ internal fun AppAppearanceScreen(
 }
 
 @Composable
-private fun AppearanceOptions(draft: AppAppearance, dark: Boolean, tablet: Boolean, onChange: (AppAppearance) -> Unit) {
+private fun AppearanceOptions(draft: AppAppearance, dark: Boolean, tablet: Boolean, wide: Boolean, onChange: (AppAppearance) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(15.dp)) {
         AppearanceSection(R.string.appearance_home_style) {
             AppearanceChoices(HomeStyle.entries, draft.home, 2, { onChange(draft.copy(home = it)) })
@@ -158,8 +165,20 @@ private fun AppearanceOptions(draft: AppAppearance, dark: Boolean, tablet: Boole
             ThemeModeOptions(draft.mode) { onChange(draft.copy(mode = it)) }
         }
         AppearanceSection(R.string.appearance_typography) {
-            AppearanceDropdown(R.string.appearance_font_family, AppFont.entries, draft.font) { onChange(draft.copy(font = it)) }
-            AppearanceDropdown(R.string.appearance_font_weight, AppFontWeight.entries, draft.weight) { onChange(draft.copy(weight = it)) }
+            AdaptivePanes(
+                sideBySide = wide && LocalDensity.current.fontScale < 1.4f,
+                stackedSpacing = 7.dp,
+                first = {
+                    AppearanceDropdown(R.string.appearance_font_family, AppFont.entries, draft.font) {
+                        onChange(draft.copy(font = it))
+                    }
+                },
+                second = {
+                    AppearanceDropdown(R.string.appearance_font_weight, AppFontWeight.entries, draft.weight) {
+                        onChange(draft.copy(weight = it))
+                    }
+                },
+            )
         }
     }
 }
@@ -171,11 +190,13 @@ private fun AppearancePreview(
     tablet: Boolean,
     reminderSettings: ReminderSettings,
     reminderStatus: ReminderStatus?,
+    screen: AppearanceSample,
+    onScreenSelected: (AppearanceSample) -> Unit,
+    showSchedule: Boolean,
+    onToggleSchedule: () -> Unit,
 ) {
-    var screen by rememberSaveable { mutableStateOf(AppearanceSample.Home) }
-    var showSchedule by rememberSaveable { mutableStateOf(false) }
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        AppearanceDropdown(R.string.appearance_preview, AppearanceSample.entries, screen) { screen = it }
+        AppearanceDropdown(R.string.appearance_preview, AppearanceSample.entries, screen, onScreenSelected)
         if (screen != AppearanceSample.Home) {
             OtherAppearanceSample(screen, region, reminderSettings, reminderStatus)
             return@Column
@@ -203,7 +224,7 @@ private fun AppearancePreview(
                     }
                 }
                 TextButton(
-                    { showSchedule = !showSchedule },
+                    onToggleSchedule,
                     Modifier.fillMaxWidth().padding(horizontal = 8.dp).testTag("appearance-schedule-preview-toggle"),
                 ) {
                     Text(

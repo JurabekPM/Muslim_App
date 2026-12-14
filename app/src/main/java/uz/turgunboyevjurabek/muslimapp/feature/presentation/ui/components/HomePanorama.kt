@@ -69,6 +69,7 @@ internal fun PanoramaArtwork(
     shadeEnd: Boolean = false,
 ) {
     val appearance = LocalAppAppearance.current
+    val tablet = isTabletWindow()
     val page = backdrop
     val reversed = appearance.alignment == PrayerAlignment.End
     Box(modifier.clipToBounds()) {
@@ -79,25 +80,31 @@ internal fun PanoramaArtwork(
             val artWidth = if (shadeEnd) size.width * .66f else size.width
             val scrim = if (appearance.alignment == PrayerAlignment.Center) {
                 Brush.radialGradient(
-                    listOf(page.copy(alpha = .95f), page.copy(alpha = .70f), Color.Transparent),
+                    listOf(page.copy(alpha = .95f), page.copy(alpha = if (tablet) .60f else .70f), Color.Transparent),
                     center = Offset(artWidth / 2f, size.height * .57f),
                     radius = artWidth * .62f,
                 )
             } else {
                 Brush.horizontalGradient(
-                    0f to page.copy(alpha = .94f), .28f to page.copy(alpha = .82f),
-                    .53f to page.copy(alpha = .49f), .91f to Color.Transparent,
+                    0f to page.copy(alpha = .94f),
+                    .28f to page.copy(alpha = if (tablet) .78f else .82f),
+                    .53f to page.copy(alpha = if (tablet) .32f else .49f),
+                    (if (tablet) .79f else .91f) to Color.Transparent,
                     startX = if (reversed) artWidth else 0f, endX = if (reversed) 0f else artWidth,
                 )
             }
             val fade = Brush.verticalGradient(
-                0f to page.copy(alpha = .87f), .26f to Color.Transparent,
-                .61f to Color.Transparent, .96f to page,
+                0f to page.copy(alpha = if (tablet) .76f else .87f),
+                (if (tablet) .20f else .26f) to Color.Transparent,
+                (if (tablet) .74f else .61f) to Color.Transparent,
+                (if (tablet) .99f else .96f) to page,
             )
             val endShade = if (shadeEnd) {
                 val rtl = layoutDirection == LayoutDirection.Rtl
                 Brush.horizontalGradient(
-                    .43f to Color.Transparent, .57f to page.copy(alpha = .87f), .66f to page,
+                    (if (tablet) .53f else .43f) to Color.Transparent,
+                    (if (tablet) .62f else .57f) to page.copy(alpha = if (tablet) .67f else .87f),
+                    .66f to page,
                     startX = if (rtl) size.width else 0f,
                     endX = if (rtl) 0f else size.width,
                 )

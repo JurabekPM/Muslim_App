@@ -1,5 +1,11 @@
 # Masjidlar katalogi qamrovi
 
+## 2026-12-14 qo‘shimcha tekshiruvi
+
+- Qo‘qondagi Masjidul Latif binosining ichida nomsiz ikkinchi xarita nuqtasi bor edi. Katalogda bino yozuvi, uning ID’si va avvalgi «Muhammad Said xo‘ja» qidiruv nomi saqlandi. Takroriy nuqta chiqarildi. Katalogda 2 295 ta yozuv bor. [Bino](https://www.openstreetmap.org/way/1164547240) · [Takroriy nuqta](https://www.openstreetmap.org/node/10235190362) · [Masjid ochilishi](https://muslim.uz/uz/e/post/47959-mas-uliyat-va-natijadorlik-diniy-sohada-asosiy-mezon)
+- Boybulning Samarqand katalogidagi nuqtasi OSM’dagi eski nuqtadan 3,2 km uzoqda. Yangi nuqta atrofida masjid binosi xaritada belgilanmagan. Yo‘l ko‘rsatish uchun yangi koordinata yetarli darajada tasdiqlanmadi. [Samarqand katalogi](https://sam.uz/masjidlar/boybul-urgut) · [OSM yozuvi](https://www.openstreetmap.org/node/7139516226)
+- Toshloqdagi Yakkatut bo‘yicha Marvarid ko‘chasidagi xarita nomzodi topildi. Arxivdagi manzil bilan bog‘lash uchun bino darajasida tasdiq kerak. Erali eshon bobo, Umar ibn Xattob va Al-Farg‘oniy ochilgani tasdiqlangan yozuvlar bo‘lib, aniq bino koordinatalari ochiq manbalarda tasdiqlanmadi. [Yakkatut xarita nomzodi](https://yandex.com/maps/org/yakkatut_jome_mosque/210447321253/) · [Farg‘ona vakilligi](https://alhidoya.uz/dolzarb/istiqlol-shukronasi/) · [Erali eshon bobo ochilishi](https://www.muslim.uz/uz/e/post/47991-bog-otda-erali-eshon-bobo-masjidi-yangi-binosi-ochildi-fotolavha)
+
 ## Yakuniy respublika solishtiruvi
 
 2026-yil 4-dekabrdagi solishtiruvda 14 hudud qamrab olindi. [Masjid.uz arxivi](https://masjid.uz/component/content) 13 hudud va 175 ta tuman yoki shahar guruhidan 1 822 ta yozuv berdi. Toshkent viloyati bo‘yicha [Idoraning 2020-yilgi ro‘yxatidagi](https://old.muslim.uz/pdf_2029/MASJIDLAR%20ROYXATI.pdf) 5 guruhdan 44 ta yozuv ishlatildi. 2 291 ta avvalgi katalog nuqtasi [OpenStreetMap’ning 2026-yil 3-dekabrdagi nusxasi](https://download.geofabrik.de/asia/uzbekistan.html) bilan tekshirildi.
