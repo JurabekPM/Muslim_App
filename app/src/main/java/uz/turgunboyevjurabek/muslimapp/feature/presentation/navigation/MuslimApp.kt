@@ -222,11 +222,9 @@ internal fun MuslimApp(
                             )
                         }
                         composable(AppRoute.REMINDERS) {
-                            CenteredContent(schedulePageWidth()) {
-                                PrayerReminderScreen(reminders, onOpenStyle = {
-                                    navController.navigate(AppRoute.ALARM_STYLE) { launchSingleTop = true }
-                                }) { navController.popBackStack() }
-                            }
+                            PrayerReminderScreen(reminders, onOpenStyle = {
+                                navController.navigate(AppRoute.ALARM_STYLE) { launchSingleTop = true }
+                            }) { navController.popBackStack() }
                         }
                         composable(AppRoute.ALARM_STYLE) {
                             CenteredContent(schedulePageWidth()) {
@@ -257,20 +255,18 @@ internal fun MuslimApp(
                             val selection by regionViewModel.selection.collectAsStateWithLifecycle()
                             val reminderSettings by reminders.settings.collectAsStateWithLifecycle()
                             val reminderStatus by reminders.status.collectAsStateWithLifecycle()
-                            CenteredContent(menuPageWidth()) {
-                                AppAppearanceScreen(
-                                    initial = appearance,
-                                    region = selection?.region?.displayName(),
-                                    reminderSettings = reminderSettings,
-                                    reminderStatus = reminderStatus,
-                                    onApply = { chosen ->
-                                        chosen.save(context)
-                                        appearance = chosen
-                                        navController.popBackStack()
-                                    },
-                                    onBack = { navController.popBackStack() },
-                                )
-                            }
+                            AppAppearanceScreen(
+                                initial = appearance,
+                                region = selection?.region?.displayName(),
+                                reminderSettings = reminderSettings,
+                                reminderStatus = reminderStatus,
+                                onApply = { chosen ->
+                                    chosen.save(context)
+                                    appearance = chosen
+                                    navController.popBackStack()
+                                },
+                                onBack = { navController.popBackStack() },
+                            )
                         }
                         composable(AppRoute.MOSQUES) {
                             val connection by scheduleViewModel.connection.collectAsStateWithLifecycle()

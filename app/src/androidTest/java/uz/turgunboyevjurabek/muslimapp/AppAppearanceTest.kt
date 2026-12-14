@@ -214,6 +214,35 @@ class AppAppearanceTest {
         assertEquals(position, sample.assertIsDisplayed().fetchSemanticsNode().boundsInRoot)
     }
 
+    @Test fun changingTabletOrientationKeepsTheSelectedPreviewAndExpandedSchedule() {
+        val size = mutableStateOf(IntSize(900, 620))
+        compose.setContent {
+            val window = LocalWindowInfo.current
+            val windowSize = size.value
+            val tabletWindow = remember(window, windowSize) {
+                object : WindowInfo by window {
+                    override val containerSize = windowSize
+                }
+            }
+            CompositionLocalProvider(LocalWindowInfo provides tabletWindow, LocalDensity provides Density(1f)) {
+                Box(Modifier.size(windowSize.width.dp, windowSize.height.dp)) {
+                    AppAppearanceScreen(AppAppearance(), "Qo‘qon", {}, {})
+                }
+            }
+        }
+
+        compose.onNodeWithTag("appearance-schedule-preview-toggle").performScrollTo().performClick()
+        choose(R.string.appearance_preview).performClick()
+        compose.onNodeWithTag("appearance-option-${AppearanceSample.Qibla.label}").performScrollTo().performClick()
+        compose.onNodeWithTag("appearance-other-preview").assertIsDisplayed()
+
+        compose.runOnIdle { size.value = IntSize(620, 900) }
+        compose.onNodeWithTag("appearance-other-preview").assertIsDisplayed()
+        choose(R.string.appearance_preview).performClick()
+        compose.onNodeWithTag("appearance-option-${AppearanceSample.Home.label}").performClick()
+        compose.onNodeWithTag("appearance-schedule-preview").performScrollTo().assertIsDisplayed()
+    }
+
     @Test fun bothHomeViewsSwitchToTheSameArtworkAtThePrayerBoundary() {
         val day = Bugungi(times = PrayerTimes("06:00", "07:15", "12:10", "15:09", "16:54", "18:14"))
         val now = mutableStateOf(LocalTime.of(15, 8))

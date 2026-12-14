@@ -68,7 +68,7 @@ function Test-InFootprint([double]$Latitude, [double]$Longitude, $Geometry) {
 $mosqueSource = Read-Overpass $MosquesJson 'nwr["amenity"="place_of_worship"]["religion"="muslim"](area.uz);out center;'
 $citySource = Read-Overpass $CitiesJson 'node["place"~"^(city|town)$"]["name"](area.uz);out;'
 $localitySource = Read-Overpass $LocalitiesJson 'node["place"~"^(city|town|village|hamlet|suburb|quarter|neighbourhood)$"]["name"](area.uz);out;'
-$buildingSource = Read-Overpass $BuildingsJson 'way["building"="mosque"]["name"](area.uz);out geom;'
+$buildingSource = Read-Overpass $BuildingsJson '(way["building"="mosque"]["name"](area.uz);way["building"]["building"!="mosque"]["amenity"="place_of_worship"]["religion"="muslim"]["name"](area.uz););out geom;'
 $boundarySource = Read-Overpass $RegionsJson 'rel["ISO3166-2"~"^UZ-"]["boundary"="administrative"];out geom;'
 $verifiedNames = Get-Content -Raw (Join-Path $PSScriptRoot 'mosque-name-sources.json') | ConvertFrom-Json -AsHashtable
 

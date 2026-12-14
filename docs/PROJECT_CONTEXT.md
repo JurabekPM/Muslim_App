@@ -1,6 +1,21 @@
 # Muslim App davom ettirish qaydi
 
-Oxirgi yangilanish 2026-12-13. Ushbu qayd foydalanuvchining suhbatdagi qarorlari va tekshirilgan kod holati asosida tuzildi. Keyingi ish tugagach qaydni yangilash uchun ildizdagi `AGENTS.md` ko‘rsatmalarini o‘qing.
+Oxirgi yangilanish 2026-12-14. Ushbu qayd foydalanuvchining suhbatdagi qarorlari va tekshirilgan kod holati asosida tuzildi. Keyingi ish tugagach qaydni yangilash uchun ildizdagi `AGENTS.md` ko‘rsatmalarini o‘qing.
+
+## 14-dekabr yakuniy tekshiruvlari
+
+- Samsung SM-S916N’da «Bezovta qilmang» rejimining to‘liq jim holatida sinov signali ishga tushdi. Android signal ovozini bostirdi, vibrator tarixi impulslarni `ignored_app_ops` deb qayd etdi. Eslatma 60,079 soniyada yopildi, telefon rejimi avvalgi holatiga qaytarildi.
+- Samsung qayta yuklandi. 15:09 da Android hali birinchi qulf ochilishini kutayotgan edi. Qulf ochilgach `AlarmManager` namoz eslatmasi uchun 16:54 dagi Shomni qayta rejalagani tasdiqlandi. Haqiqiy namoz signalining chalinishi bu sessiyada tasdiqlanmadi.
+- Qo‘qondagi Masjidul Latif uchun bino ichidagi nomsiz OSM nuqtasi takroriy ekani tasdiqlandi. Katalogdagi bino yozuvi va muqobil qidiruv nomi ishlatiladi. APK va AAB ichida 2 295 ta yozuv tasdiqlandi. Boybul, Yakkatut va boshqa nomzodlarning dalillari [qamrov qaydida](MOSQUE_COVERAGE.md).
+- Debug APK va qurilma test APK’si yig‘ildi, 85 ta unit test o‘tdi va release lint 0 ta xato, 6 ta ogohlantirish qayd etdi. Foydalanuvchi Play Market bo‘yicha ishlarni keyinga qoldirdi.
+- Faqat maketlar va qayddan iborat [PR #60](https://github.com/JurabekPM/Muslim_App/pull/60) yopildi. Tanlangan Marvarid va Tosh ko‘k ko‘rinishlari [PR #61](https://github.com/JurabekPM/Muslim_App/pull/61) orqali ilovada bor.
+
+### Planshet foni va Mavzular
+
+- Planshetdagi Keng manzara uchun oltita sahna ImageGen’dagi asl rasmlar asosida keng formatda qayta ishlanib, eni 1 942–2 061 px bo‘lgan rasmlar sifatida `drawable-sw600dp-nodpi`ga joylandi. So‘rov har bir namozga tegishli osmon rangi, yoritish va masjid shaklini saqlash, manzarani yonlarga kengaytirish va gumbaz hamda minoralarning konturini tiniqlashtirishni belgiladi. Planshetda Kartali va Keng manzara bitta rasm resursidan foydalanadi. Keng manzarada asosiy bino ustidagi shaffof qatlam yengillashdi.
+- «Mavzular»da yo‘nalish o‘zgarganda tanlangan jonli namuna va ochilgan jadval eslab qolinadi. Jonli namuna rangi planshetning butun foniga qo‘llanadi. Yotiq planshetda shrift oilasi va qalinligi bitta qatorda ko‘rinadi. Katta shrift o‘lchamlarida ular ustma-ust joylashadi.
+- Namoz eslatmalarida sahifa foni planshetning butun enini qoplaydi. Yotiq joylashuvda rasmning ikki cheti fon rangiga mayin o‘tadi, boshqaruvlar markazdagi amaldagi o‘lchamda turadi.
+- Lenovo TB373FU’da Kartali va Keng manzaraning sakkizta kombinatsiyasi ko‘rildi. Tasbex, 7 kunlik, 30 kunlik, Qibla, Yaqin masjidlar, hudud tanlash, Menyu, Namoz eslatmalari va qulf uslubi ekranlari oq va qora rejimda, tik va yotiq yo‘nalishda ochildi. Asrning yuqori aniqlikdagi rasmi tik va yotiq holatda haqiqiy bosh ekranda ko‘rildi. Yakuniy APK’da oltita ADB testi, jumladan jonli namuna yo‘nalish almashganda saqlanishi, ikkala bosh ekran rasm almashishi, qolgan vaqt tugmasi, eslatma mavzusi va oflayn masjid qidiruvi o‘tdi. Planshet sozlamalari tiklandi. Emulyator ishlatilmadi.
 
 ## Ilova mavzulari va asosiy ekran
 
