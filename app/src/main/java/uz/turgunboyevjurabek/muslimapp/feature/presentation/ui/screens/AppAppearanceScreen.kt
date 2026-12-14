@@ -34,12 +34,14 @@ import uz.turgunboyevjurabek.muslimapp.feature.domain.model.daily.Bugungi
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.state.PrayerInterval
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.theme.*
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.AdaptivePanes
+import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.CenteredContent
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.FeaturedPrayerCard
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.PanoramaArtwork
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.PanoramaPrayer
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.PrayerTimeline
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.isTabletWindow
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.isWideTabletWindow
+import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.menuPageWidth
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.prayerName
 
 private val appearanceSaver = listSaver<AppAppearance, String>(
@@ -82,54 +84,56 @@ internal fun AppAppearanceScreen(
     val wide = isWideTabletWindow()
     MuslimAppTheme(darkTheme = dark, appearance = draft) {
         Surface(Modifier.fillMaxSize().testTag("appearance-screen")) {
-            Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
-                TopAppBar(
-                    title = { Text(stringResource(R.string.appearance_title)) },
-                    navigationIcon = {
-                        IconButton(onClick = onBack) {
-                            Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.back))
-                        }
-                    },
-                    windowInsets = WindowInsets(0, 0, 0, 0),
-                )
-                val preview: @Composable () -> Unit = {
-                    AppearancePreview(
-                        draft, region, tablet, reminderSettings, reminderStatus,
-                        screen = sample, onScreenSelected = { sample = it },
-                        showSchedule = showSchedule, onToggleSchedule = { showSchedule = !showSchedule },
+            CenteredContent(menuPageWidth()) {
+                Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
+                    TopAppBar(
+                        title = { Text(stringResource(R.string.appearance_title)) },
+                        navigationIcon = {
+                            IconButton(onClick = onBack) {
+                                Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.back))
+                            }
+                        },
+                        windowInsets = WindowInsets(0, 0, 0, 0),
                     )
-                }
-                val options: @Composable () -> Unit = {
-                    AppearanceOptions(draft, dark, tablet, wide) { draft = it }
-                }
-                if (wide) {
-                    Row(
-                        Modifier.weight(1f).padding(horizontal = 20.dp),
-                        horizontalArrangement = Arrangement.spacedBy(24.dp),
-                    ) {
-                        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(vertical = 8.dp)) {
-                            preview()
+                    val preview: @Composable () -> Unit = {
+                        AppearancePreview(
+                            draft, region, tablet, reminderSettings, reminderStatus,
+                            screen = sample, onScreenSelected = { sample = it },
+                            showSchedule = showSchedule, onToggleSchedule = { showSchedule = !showSchedule },
+                        )
+                    }
+                    val options: @Composable () -> Unit = {
+                        AppearanceOptions(draft, dark, tablet, wide) { draft = it }
+                    }
+                    if (wide) {
+                        Row(
+                            Modifier.weight(1f).padding(horizontal = 20.dp),
+                            horizontalArrangement = Arrangement.spacedBy(24.dp),
+                        ) {
+                            Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(vertical = 8.dp)) {
+                                preview()
+                            }
+                            Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(vertical = 8.dp)) {
+                                options()
+                            }
                         }
-                        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(vertical = 8.dp)) {
+                    } else {
+                        Column(
+                            Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState())
+                                .padding(horizontal = 16.dp, vertical = 8.dp),
+                            verticalArrangement = Arrangement.spacedBy(16.dp),
+                        ) {
+                            preview()
                             options()
                         }
                     }
-                } else {
-                    Column(
-                        Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState())
-                            .padding(horizontal = 16.dp, vertical = 8.dp),
-                        verticalArrangement = Arrangement.spacedBy(16.dp),
-                    ) {
-                        preview()
-                        options()
-                    }
-                }
-                Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    TextButton({ draft = AppAppearance() }, Modifier.weight(1f)) {
-                        Text(stringResource(R.string.appearance_restore), textAlign = TextAlign.Center)
-                    }
-                    Button({ onApply(draft) }, Modifier.weight(1f).testTag("appearance-apply")) {
-                        Text(stringResource(R.string.appearance_apply), textAlign = TextAlign.Center)
+                    Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        TextButton({ draft = AppAppearance() }, Modifier.weight(1f)) {
+                            Text(stringResource(R.string.appearance_restore), textAlign = TextAlign.Center)
+                        }
+                        Button({ onApply(draft) }, Modifier.weight(1f).testTag("appearance-apply")) {
+                            Text(stringResource(R.string.appearance_apply), textAlign = TextAlign.Center)
+                        }
                     }
                 }
             }

@@ -40,5 +40,4 @@ Har bosqich alohida branch va PR’da bajariladi. PR’da o‘zgarish, tekshiruv
 - [x] Release APK va AAB yig‘ildi. Samsung’da AppBar/BottomNav insets, mavjud joylashuv ruxsatlari va asosiy ekranlar sinovdan o‘tdi.
 - [x] Maxfiylik siyosati va Data safety uchun loyihalar tayyorlandi. Menyuda maxfiylik matni sakkiz tilda ochiladi.
 - [x] Android 16 x86_64 emulyatorda 16 KB sahifada release APK ishga tushdi. APK va AAB joylashuvi tekshirildi.
-- [x] 2026-12-14 holatida konsol deklaratsiyalari qayta tekshirildi va maxfiylik matni yangilandi. Loyihaning ochiq GitHub sahifasi orqali siyosatga HTTPS kirish tasdiqlandi.
-- [ ] Play Store’ga yuborishdan oldin ishlab chiquvchi hisobini yakunlash, tashqi ma’lumot oqimini tasdiqlash, Data safety va signal deklaratsiyasini kiritish, upload kaliti bilan AAB’ni imzolash, Play App Signing va hisobga tegishli sinovni tugatish. [Console bandlari](PLAY_DATA_SAFETY.md#consoleda-yakunlanadigan-bandlar)
+- [ ] Play Store’ga yuborishdan oldin maxfiylik siyosati uchun faol URL, xizmatlarning ma’lumot oqimi, Data safety javoblari, Play App Signing va hisobga tegishli sinov talablarini yakunlash.
