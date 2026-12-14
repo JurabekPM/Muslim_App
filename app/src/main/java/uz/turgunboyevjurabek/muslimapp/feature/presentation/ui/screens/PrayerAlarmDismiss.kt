@@ -69,11 +69,10 @@ internal fun AlarmDismissControls(
     val armed = remember(deadline) { mutableStateOf(false) }
     val onFinish by rememberUpdatedState(finish)
     val scope = rememberCoroutineScope()
-    fun dismiss(swipe: Boolean) {
+    fun dismiss() {
         if (committed) return
         committed = true
         stop() // Silence the alarm immediately. Only the window waits for the glass to leave.
-        if (!swipe) return onFinish()
         scope.launch {
             animate(0f, 1f, animationSpec = tween(480, easing = CubicBezierEasing(.33f, .04f, .41f, 1f))) { p, _ ->
                 flight.floatValue = p
@@ -81,7 +80,7 @@ internal fun AlarmDismissControls(
             onFinish()
         }
     }
-    val release = rememberUpdatedState { dismiss(swipe = true) }
+    val release = rememberUpdatedState { dismiss() }
     Column(
         modifier.fillMaxWidth().alarmSwipe(lift, armed, release, committed, screenHeight)
             .padding(bottom = if (compact) 4.dp else 8.dp),
@@ -90,8 +89,9 @@ internal fun AlarmDismissControls(
         Row(
             Modifier.graphicsLayer {
                 val pull = lift.floatValue.coerceIn(0f, 1f)
-                alpha = 1f - smooth(pull * 1.25f)
-                translationY = -size.height * .6f * pull
+                val releaseProgress = flight.floatValue
+                alpha = (1f - smooth(pull * 1.25f)) * (1f - smooth(releaseProgress * 1.7f))
+                translationY = -size.height * .6f * pull - screenHeight.toPx() * releaseProgress
             }.background(colors.ink.copy(.81f), CircleShape)
                 .border(1.dp, colors.highlight.copy(.28f), CircleShape)
                 .padding(horizontal = 14.dp, vertical = if (compact) 4.dp else 7.dp),
@@ -101,9 +101,9 @@ internal fun AlarmDismissControls(
             AlarmWave(phase, color = colors.highlight)
             AlarmCountdown(deadline, color = Color.White, textStyle = MaterialTheme.typography.titleMedium)
         }
-        SwipeArrows(phase, lift, compact, colors)
+        SwipeArrows(phase, lift, flight, screenHeight, compact, colors)
         GlassStopButton(phase, lift, flight, screenHeight, compact, colors) {
-            dismiss(swipe = false)
+            dismiss()
         }
         // Both labels determine the height, even when only one wraps at a large font scale.
         Box(
@@ -195,11 +195,14 @@ private fun Modifier.alarmSwipe(
 }
 
 @Composable
-private fun SwipeArrows(phase: State<Float>, lift: State<Float>, compact: Boolean, colors: AlarmColors) {
+private fun SwipeArrows(
+    phase: State<Float>, lift: State<Float>, flight: State<Float>, screenHeight: Dp,
+    compact: Boolean, colors: AlarmColors,
+) {
     Canvas(Modifier.size(32.dp, if (compact) 26.dp else 39.dp).graphicsLayer {
         val pulse = drift(phase.value * 4f)
-        alpha = (.74f + .26f * pulse) * (1f - lift.value).coerceIn(0f, 1f)
-        translationY = -2.dp.toPx() * pulse
+        alpha = (.74f + .26f * pulse) * (1f - lift.value).coerceIn(0f, 1f) * (1f - smooth(flight.value * 1.7f))
+        translationY = -2.dp.toPx() * pulse - screenHeight.toPx() * flight.value
     }) {
         val half = 5.5.dp.toPx()
         for (i in 0..1) {

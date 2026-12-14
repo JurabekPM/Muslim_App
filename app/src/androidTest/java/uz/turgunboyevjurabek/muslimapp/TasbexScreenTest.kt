@@ -33,6 +33,7 @@ import androidx.compose.ui.test.hasScrollToIndexAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToIndex
@@ -63,6 +64,9 @@ import uz.turgunboyevjurabek.muslimapp.feature.domain.model.DhikrSession
 import uz.turgunboyevjurabek.muslimapp.feature.domain.model.TasbihFeedbackOption
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.theme.MuslimAppTheme
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.animation.AnimatedCounter
+import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.animation.PrayerPrism
+import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.animation.PrayerPrismPulse
+import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.animation.prayerMotionEnabled
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.screens.TasbexHistorySheet
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.screens.TasbexScreen
 import java.io.File
@@ -309,6 +313,7 @@ class TasbexScreenTest {
         val viewModels = ViewModelStore().apply { put("tasbih", viewModel) }
         val darkTheme = mutableStateOf(false)
         fun label(id: Int) = compose.onNodeWithText(context.getString(id))
+        val pulseOrigin = mutableStateOf<Offset?>(null)
 
         try {
             runBlocking {
@@ -318,7 +323,15 @@ class TasbexScreenTest {
             compose.setContent {
                 MuslimAppTheme(darkTheme = darkTheme.value) {
                     Surface {
-                        Box(Modifier.fillMaxSize().padding(vertical = 48.dp)) { TasbexScreen(viewModel) }
+                        Box(Modifier.fillMaxSize()) {
+                            Box(Modifier.padding(vertical = 48.dp)) {
+                                TasbexScreen(viewModel) { pulseOrigin.value = it }
+                            }
+                            pulseOrigin.value?.let { origin ->
+                                PrayerPrismPulse(PrayerPrism.Tasbex, 0xFFFFB54F.toInt(), Modifier.matchParentSize(),
+                                    origin) { pulseOrigin.value = null }
+                            }
+                        }
                     }
                 }
             }
@@ -356,12 +369,16 @@ class TasbexScreenTest {
             compose.waitUntil(5_000) { viewModel.state.value?.count == 33 }
             compose.mainClock.advanceTimeBy(400)
             message.assertIsDisplayed()
+            val pulse = compose.onNodeWithTag("prayer_prism_tasbex")
+            if (context.prayerMotionEnabled()) pulse.assertIsDisplayed() else pulse.assertDoesNotExist()
             compose.mainClock.advanceTimeBy(2_400)
             message.assertDoesNotExist()
+            pulse.assertDoesNotExist()
             counter.performTouchInput { click() }
             compose.waitUntil(5_000) { viewModel.state.value?.count == 34 }
             compose.mainClock.advanceTimeBy(400)
             message.assertDoesNotExist()
+            pulse.assertDoesNotExist()
         } finally {
             compose.mainClock.autoAdvance = true
             compose.runOnIdle { viewModels.clear() }

@@ -1,21 +1,33 @@
 package uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.screens
 
+import android.annotation.SuppressLint
 import android.content.Context
 import android.content.res.Configuration
+import android.graphics.Canvas
 import android.graphics.PixelFormat
 import android.hardware.display.DisplayManager
 import android.os.Build
+import android.os.Handler
+import android.os.Looper
+import android.os.SystemClock
 import android.provider.Settings
 import android.view.ContextThemeWrapper
 import android.view.Display
 import android.view.Gravity
+import android.view.View
 import android.view.WindowManager
 import androidx.annotation.RequiresApi
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.slideInVertically
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
@@ -28,31 +40,54 @@ import uz.turgunboyevjurabek.muslimapp.R
 import uz.turgunboyevjurabek.muslimapp.core.utils.AppLanguage
 import uz.turgunboyevjurabek.muslimapp.feature.domain.model.WaveColor
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.theme.MuslimAppTheme
+import uz.turgunboyevjurabek.muslimapp.feature.presentation.theme.prefersLightweightRendering
+import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.animation.PrayerPrism
+import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.animation.PrayerPrismPainter
+import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.animation.prayerMotionEnabled
 
-/** One non-focusable window per ring. The foreground app keeps its input and navigation. */
+/** The compact card owns touch only within its window. The arrival layer is visual only. */
 internal class PrayerAlarmOverlay private constructor(context: Context) : SavedStateRegistryOwner {
     override val lifecycle = LifecycleRegistry(this)
     private val state = SavedStateRegistryController.create(this)
     override val savedStateRegistry get() = state.savedStateRegistry
     private val manager = context.getSystemService(WindowManager::class.java)
     private val view = ComposeView(context)
+    private val handler = Handler(Looper.getMainLooper())
+    private val cardVisible = mutableStateOf(true)
+    private var intro: View? = null
+    private val reveal = Runnable {
+        cardVisible.value = true
+        view.visibility = View.VISIBLE
+    }
+    private val endIntro = Runnable { closeIntro() }
 
-    val isShowing get() = view.isAttachedToWindow && view.isShown
+    val isShowing get() = view.isAttachedToWindow && (view.isShown || intro != null)
 
     @RequiresApi(26)
-    private fun attach(title: String, time: String, region: String, deadline: Long, color: WaveColor, stop: () -> Unit) {
+    private fun attach(
+        title: String, time: String, region: String, deadline: Long, color: WaveColor,
+        animateArrival: Boolean, stop: () -> Unit,
+    ) {
         state.performAttach()
         state.performRestore(null)
         lifecycle.currentState = Lifecycle.State.RESUMED
         view.setViewTreeLifecycleOwner(this)
         view.setViewTreeSavedStateRegistryOwner(this)
+        val playIntro = animateArrival && view.context.prayerMotionEnabled() &&
+            deadline - SystemClock.elapsedRealtime() > PrayerPrism.Arrival.durationMillis && attachIntro(color)
+        cardVisible.value = !playIntro
+        if (playIntro) view.visibility = View.INVISIBLE
         view.setContent {
             MuslimAppTheme(darkTheme = true) {
-                Box(
-                    Modifier.widthIn(max = 520.dp).fillMaxWidth()
-                        .padding(start = 7.dp, end = 7.dp, top = 8.dp, bottom = 32.dp)
-                ) {
-                    AlarmCard(title, time, region, deadline, color, stop)
+                Box(Modifier.widthIn(max = 520.dp).fillMaxWidth()) {
+                    AnimatedVisibility(
+                        visible = cardVisible.value,
+                        enter = fadeIn(tween(235)) + slideInVertically(tween(235)) { -it / 7 },
+                    ) {
+                        Box(Modifier.padding(start = 7.dp, end = 7.dp, top = 8.dp, bottom = 32.dp)) {
+                            AlarmCard(title, time, region, deadline, color, stop)
+                        }
+                    }
                 }
             }
         }
@@ -73,24 +108,71 @@ internal class PrayerAlarmOverlay private constructor(context: Context) : SavedS
             setTitle("Muslim App • Prayer alarm")
         }
         manager.addView(view, params)
+        if (playIntro) {
+            // The compact card arrives during the wave, with its own touchable bounds.
+            handler.postDelayed(reveal, 145L)
+            handler.postDelayed(endIntro, PrayerPrism.Arrival.durationMillis.toLong())
+        }
+    }
+
+    @RequiresApi(26)
+    private fun attachIntro(color: WaveColor): Boolean {
+        val layer = ArrivalPrismView(view.context, color)
+        val params = WindowManager.LayoutParams(
+            WindowManager.LayoutParams.MATCH_PARENT,
+            WindowManager.LayoutParams.MATCH_PARENT,
+            WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
+            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
+                WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE or
+                WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or
+                WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED,
+            PixelFormat.TRANSLUCENT,
+        ).apply {
+            // Below Android's default touch-obscuring threshold for an untrusted overlay.
+            alpha = .75f
+            setTitle("Muslim App • Prayer arrival")
+        }
+        return try {
+            manager.addView(layer, params)
+            intro = layer
+            true
+        } catch (_: WindowManager.BadTokenException) {
+            false
+        } catch (_: WindowManager.InvalidDisplayException) {
+            false
+        } catch (_: SecurityException) {
+            false
+        }
     }
 
     fun close() {
-        if (view.parent != null) {
+        handler.removeCallbacks(reveal)
+        handler.removeCallbacks(endIntro)
+        closeIntro()
+        remove(view)
+        view.disposeComposition()
+        lifecycle.currentState = Lifecycle.State.DESTROYED
+    }
+
+    private fun closeIntro() {
+        intro?.let(::remove)
+        intro = null
+    }
+
+    private fun remove(layer: View) {
+        if (layer.parent != null) {
             try {
-                manager.removeViewImmediate(view)
+                manager.removeViewImmediate(layer)
             } catch (_: IllegalArgumentException) {
                 // Permission or the display was removed while the alarm was active.
             }
         }
-        view.disposeComposition()
-        lifecycle.currentState = Lifecycle.State.DESTROYED
     }
 
     companion object {
         fun show(
             context: Context, title: String, time: String, region: String, deadline: Long,
-            color: WaveColor, stop: () -> Unit,
+            color: WaveColor, animateArrival: Boolean, stop: () -> Unit,
         ): PrayerAlarmOverlay? {
             if (Build.VERSION.SDK_INT < 26 || !Settings.canDrawOverlays(context)) return null
             val display = context.getSystemService(DisplayManager::class.java)
@@ -105,7 +187,7 @@ internal class PrayerAlarmOverlay private constructor(context: Context) : SavedS
                     applyOverrideConfiguration(Configuration().apply { setLocale(AppLanguage.load(context).locale) })
                 }
                 window = PrayerAlarmOverlay(local)
-                window.attach(title, time, region, deadline, color, stop)
+                window.attach(title, time, region, deadline, color, animateArrival, stop)
                 return window
             } catch (_: WindowManager.BadTokenException) {
                 // An overlay grant can disappear between canDrawOverlays and addView.
@@ -117,5 +199,23 @@ internal class PrayerAlarmOverlay private constructor(context: Context) : SavedS
             window?.close()
             return null
         }
+    }
+}
+
+@SuppressLint("ViewConstructor") // Created for the selected signal color, never inflated from XML.
+private class ArrivalPrismView(context: Context, color: WaveColor) : View(context) {
+    private val startedAt = SystemClock.uptimeMillis()
+    private val painter = PrayerPrismPainter(
+        PrayerPrism.Arrival, color.colors.highlight.toArgb(), context.prefersLightweightRendering(),
+    )
+
+    init {
+        importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
+    }
+
+    override fun onDraw(canvas: Canvas) {
+        val progress = (SystemClock.uptimeMillis() - startedAt).toFloat() / PrayerPrism.Arrival.durationMillis
+        painter.draw(canvas, width.toFloat(), height.toFloat(), progress)
+        if (progress < 1f) postInvalidateOnAnimation()
     }
 }

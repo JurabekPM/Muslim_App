@@ -50,6 +50,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.dropShadow
 import androidx.compose.ui.draw.shadow
@@ -102,7 +104,7 @@ import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.shape.MorphPolygo
 private enum class TasbexDialog { History, Reset, Goal, Feedback }
 
 @Composable
-fun TasbexScreen(viewModel: CounterViewModel) {
+fun TasbexScreen(viewModel: CounterViewModel, onGoalReached: (Offset) -> Unit = {}) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val counter = state
     if (counter == null) {
@@ -117,6 +119,7 @@ fun TasbexScreen(viewModel: CounterViewModel) {
 
     var dialog by rememberSaveable { mutableStateOf<TasbexDialog?>(null) }
     var completedTarget by remember { mutableStateOf<Int?>(null) }
+    var countOrigin by remember { mutableStateOf(Offset.Unspecified) }
     val resetId = counter.history.firstOrNull()?.finishedAtMillis
     val historyDust = rememberDustFeedback()
     val buttonDust = rememberDustFeedback()
@@ -242,12 +245,17 @@ fun TasbexScreen(viewModel: CounterViewModel) {
                     bottomPadding = bottomPadding,
                     fraction = counter.target?.let { counter.count.coerceAtMost(it).toFloat() / it },
                     dust = buttonDust,
+                    modifier = Modifier.onGloballyPositioned { coordinates ->
+                        countOrigin = coordinates.positionInRoot() +
+                            Offset(coordinates.size.width / 2f, coordinates.size.height / 2f)
+                    },
                     onClick = {
                         recordTap()
                         viewModel.incrementCounter { reachedTarget ->
                             if (reachedTarget != null) {
                                 completedTarget = reachedTarget
                                 completionDust?.play(DustMotion.Gather)
+                                onGoalReached(countOrigin)
                             }
                             feedbackPlayer.play(feedback, completed = reachedTarget != null)
                         }
@@ -415,6 +423,7 @@ internal fun ShapeCount(
     bottomPadding: Dp,
     fraction: Float?,
     dust: DustFeedback?,
+    modifier: Modifier = Modifier,
     onClick: () -> Unit,
 ) {
     val morph = remember {
@@ -498,7 +507,7 @@ internal fun ShapeCount(
         contentAlignment = Alignment.Center,
     ) {
         Box(
-            modifier = Modifier
+            modifier = modifier
                 .size(shapeSize)
                 .drawDust(dust)
                 .pressScale(pressScale)

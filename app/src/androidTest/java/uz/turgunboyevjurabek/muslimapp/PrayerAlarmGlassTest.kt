@@ -9,6 +9,7 @@ import android.os.PowerManager
 import android.os.SystemClock
 import android.provider.Settings
 import android.view.WindowManager
+import android.view.View
 import android.view.inspector.WindowInspector
 import androidx.test.core.app.ActivityScenario
 import androidx.test.filters.SdkSuppress
@@ -27,6 +28,7 @@ import uz.turgunboyevjurabek.muslimapp.feature.data.reminder.PrayerAlarmService
 import uz.turgunboyevjurabek.muslimapp.feature.data.reminder.ReminderNotifications
 import uz.turgunboyevjurabek.muslimapp.feature.domain.model.Regions
 import uz.turgunboyevjurabek.muslimapp.feature.domain.model.ReminderSettings
+import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.animation.prayerMotionEnabled
 
 /** Opt in with -e glassAlarm true. Tap Stop over Home or another app within 50 seconds. */
 @SdkSuppress(minSdkVersion = 29)
@@ -45,6 +47,80 @@ class PrayerAlarmGlassTest {
         var count = 0
         instrumentation.runOnMainSync { count = glassViews().size }
         return count
+    }
+
+    private fun arrivalWindow(): View? = WindowInspector.getGlobalWindowViews().singleOrNull { view ->
+        val params = view.layoutParams as? WindowManager.LayoutParams
+        params?.title?.toString() == "Muslim App • Prayer arrival"
+    }
+
+    @Test fun arrivalKeepsOneCardAndReleasesTheFullScreenLayer() = runBlocking {
+        val app = instrumentation.targetContext.applicationContext as MyApplication
+        val manager = app.getSystemService(NotificationManager::class.java)
+        val notifications = ReminderNotifications(app)
+        val settings = ReminderSettings(sound = false, vibration = false)
+        fun ring() = manager.activeNotifications.singleOrNull { it.id == ReminderNotifications.RING_ID }
+        fun ringToken() = ring()?.notification?.extras?.getString(ReminderNotifications.EXTRA_TOKEN)
+        assumeTrue(app.getSystemService(PowerManager::class.java).isInteractive &&
+            !app.getSystemService(KeyguardManager::class.java).isKeyguardLocked)
+        assumeTrue(Settings.canDrawOverlays(app) && notifications.available(settings) && app.prayerMotionEnabled())
+        assumeTrue(ring() == null && PrayerAlarmService.deadline.value == null)
+        ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+            val surface = InstrumentationRegistry.getArguments().getString("prismSurface")
+            var token: String? = null
+            try {
+                if (surface == "home" || surface == "settings") {
+                    scenario.onActivity { app.reminders.preview() }
+                    withTimeout(5_000) { while (PrayerAlarmService.deadline.value == null) delay(30) }
+                    val command = if (surface == "home") "input keyevent KEYCODE_HOME"
+                        else "am start -a android.settings.SETTINGS"
+                    instrumentation.uiAutomation.executeShellCommand(command).close()
+                } else {
+                    val signal = checkNotNull(notifications.prepare(settings, Regions.resolve(null), null))
+                    token = checkNotNull(signal.data?.lastPathSegment)
+                    scenario.onActivity { it.startService(signal) }
+                }
+                var cardArrived = false
+                var pulseAlone = false
+                var pulseReachedScreen = false
+                withTimeout(15_000) {
+                    while (!cardArrived) {
+                        instrumentation.runOnMainSync {
+                            val layer = arrivalWindow()
+                            if (layer != null) {
+                                val params = layer.layoutParams as WindowManager.LayoutParams
+                                val activeToken = ringToken()
+                                if (token == null) token = activeToken
+                                pulseAlone = pulseAlone || glassViews().isEmpty()
+                                pulseReachedScreen = pulseReachedScreen || layer.height > layer.resources.displayMetrics.heightPixels * .85f
+                                cardArrived = glassViews().size == 1 && token != null && activeToken == token
+                                assertEquals(WindowManager.LayoutParams.MATCH_PARENT, params.height)
+                                assertTrue(params.flags and WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE != 0)
+                            }
+                        }
+                        if (!cardArrived) delay(16)
+                    }
+                }
+                assertTrue("The full-screen pulse leads into the compact card", pulseAlone)
+                assertTrue("The pulse must cover the display, beyond the card's touch bounds", pulseReachedScreen)
+                withTimeout(3_000) {
+                    var gone = false
+                    while (!gone) {
+                        instrumentation.runOnMainSync { gone = arrivalWindow() == null }
+                        if (!gone) delay(30)
+                    }
+                }
+                assertEquals(1, glassWindows())
+                assertEquals(token, ringToken())
+                ring()?.notification?.actions?.single()?.actionIntent?.send()
+                withTimeout(3_000) { while (ring() != null || glassWindows() != 0) delay(30) }
+            } finally {
+                instrumentation.runOnMainSync {
+                    PrayerAlarmService.cancelPreview()
+                    (token ?: ringToken())?.let { PrayerAlarmService.stopIfCurrent(it) }
+                }
+            }
+        }
     }
 
     @Test fun notificationTapRestoresMissingGlassWithoutRestartingTheAlarm() = runBlocking {

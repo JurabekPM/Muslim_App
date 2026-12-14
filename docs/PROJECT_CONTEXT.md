@@ -2,6 +2,16 @@
 
 Oxirgi yangilanish 2026-12-14. Ushbu qayd foydalanuvchining suhbatdagi qarorlari va tekshirilgan kod holati asosida tuzildi. Keyingi ish tugagach qaydni yangilash uchun ildizdagi `AGENTS.md` ko‘rsatmalarini o‘qing.
 
+## Tasbix va signalning rangli shisha effekti
+
+2026-12-14. Foydalanuvchi maketdan uch holatni tanladi. Maxsus sanoq maqsadiga yetganda rangli aks Tasbix tugmasidan ilovaning butun oynasiga yoyiladi. Qulfda signal darhol o‘chadi, «Klassik» tugmasi va «To‘lqinli» paneli rangli aks bilan birga yuqoriga chiqadi. Ochiq telefonda signal ilk kirganda aks bosh ekran yoki boshqa ilova ustiga chiziladi. Ixcham karta aks harakatlanayotgan paytda tepada ochiladi. Bildirishnomadan qayta ochish aksni takrorlamaydi.
+
+Uch holat umumiy chizish kodidan foydalanadi. Yengil rejimda qirralar gradient bilan chiziladi. Android’da animatsiya o‘chiq bo‘lsa, aks chizilmaydi. Tashqi qatlam mavjud overlay ruxsatidan foydalanadi, fokus yoki teginishni olmaydi va bir martalik chizish tugagach darhol olib tashlanadi. Signal taymeri va ijrosi alohida davom etadi.
+
+Samsung SM-S916N’da oltita ADB sinovi o‘tdi. Tasbix effekti faqat maqsadga yetganda paydo bo‘lib so‘ndi. Klassik va To‘lqinli ekranlarda bekor qilingan surishda signal davom etdi, tasdiqlangan surishda darhol to‘xtadi. Bosh ekran va Android Sozlamalari ustida aks va karta birga ko‘rindi, signal qayta ochilganda aks takrorlanmadi. Sinov signali ishlatildi. Emulyator ishlatilmadi.
+
+Yakuniy debug va qurilma test APK’lari yig‘ildi, 85 ta unit test o‘tdi. Release lint 0 ta xato va avvalgi 6 ta ogohlantirish qayd etdi. Yakuniy debug APK Samsung’ga o‘rnatildi, Tasbix va signal oynasi yana sinovdan o‘tdi va ilova sovuq ishga tushdi.
+
 ## 14-dekabr yakuniy tekshiruvlari
 
 - Samsung SM-S916N’da «Bezovta qilmang» rejimining to‘liq jim holatida sinov signali ishga tushdi. Android signal ovozini bostirdi, vibrator tarixi impulslarni `ignored_app_ops` deb qayd etdi. Eslatma 60,079 soniyada yopildi, telefon rejimi avvalgi holatiga qaytarildi.
