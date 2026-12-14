@@ -141,7 +141,7 @@ internal class PrayerAlarmService : Service() {
                     this, local.alarmCardTitle(signal),
                     signal.getStringExtra(ReminderNotifications.EXTRA_TIME).orEmpty(),
                     signal.getStringExtra(ReminderNotifications.EXTRA_REGION).orEmpty(),
-                    signal.alarmDeadline, signal.alarmColor,
+                    signal.alarmDeadline, signal.alarmColor, animateArrival = postedSurface == AlarmSurface.None,
                 ) { stopIfCurrent(current) }
                 // A tap with no overlay access opens the small dialog. Do not fire another
                 // full-screen notification in response to that same tap.

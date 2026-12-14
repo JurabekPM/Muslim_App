@@ -16,9 +16,11 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
 import uz.turgunboyevjurabek.muslimapp.R
@@ -29,6 +31,9 @@ import uz.turgunboyevjurabek.muslimapp.feature.data.reminder.alarmColor
 import uz.turgunboyevjurabek.muslimapp.feature.data.reminder.alarmCardTitle
 import uz.turgunboyevjurabek.muslimapp.feature.data.reminder.alarmDeadline
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.theme.MuslimAppTheme
+import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.animation.PrayerPrism
+import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.animation.PrayerPrismPulse
+import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.animation.prayerMotionEnabled
 
 internal class PrayerAlarmActivity : ComponentActivity() {
     private var alarmIntent by mutableStateOf<Intent?>(null)
@@ -93,6 +98,7 @@ internal class PrayerAlarmActivity : ComponentActivity() {
             val shom = current.getBooleanExtra(ReminderNotifications.EXTRA_USE_SHOM, false)
             key(token) {
                 var active by remember { mutableStateOf(true) }
+                var dismissing by remember { mutableStateOf(false) }
                 fun finishCurrent() {
                     if (alarmIntent === current && !isFinishing) finishAndRemoveTask()
                 }
@@ -101,6 +107,14 @@ internal class PrayerAlarmActivity : ComponentActivity() {
                         active = false
                         ReminderNotifications.stop(this@PrayerAlarmActivity, token)
                     }
+                }
+                fun stopFromLock() {
+                    if (!active) return
+                    dismissing = prayerMotionEnabled()
+                    stopCurrent()
+                }
+                fun finishFace() {
+                    if (!dismissing) finishCurrent()
                 }
                 LaunchedEffect(Unit) {
                     while (active) {
@@ -130,12 +144,20 @@ internal class PrayerAlarmActivity : ComponentActivity() {
                                 finishCurrent()
                             }
                         }
-                    } else if (shom) {
-                        ShomAlarmFace(title, time, region, deadline, active, ::stopCurrent, ::finishCurrent,
-                            palette = color.palette)
                     } else {
-                        BackHandler { stopCurrent(); finishCurrent() }
-                        AlarmFace(title, time, region, deadline, color, finish = ::finishCurrent, stop = ::stopCurrent)
+                        Box(Modifier.fillMaxSize()) {
+                            if (shom) {
+                                ShomAlarmFace(title, time, region, deadline, active, ::stopFromLock, ::finishFace,
+                                    palette = color.palette)
+                            } else {
+                                BackHandler { stopCurrent(); finishFace() }
+                                AlarmFace(title, time, region, deadline, color, finish = ::finishFace, stop = ::stopFromLock)
+                            }
+                            if (dismissing) {
+                                PrayerPrismPulse(PrayerPrism.Dismiss, color.colors.highlight.toArgb(),
+                                    Modifier.matchParentSize(), onFinished = ::finishCurrent)
+                            }
+                        }
                     }
                 }
             }

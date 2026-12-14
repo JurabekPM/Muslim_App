@@ -20,11 +20,13 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.key
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.navigation.compose.NavHost
@@ -35,6 +37,8 @@ import dev.chrisbanes.haze.hazeSource
 import dev.chrisbanes.haze.rememberHazeState
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.animation.screenFadeInMillis
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.animation.screenFadeOutMillis
+import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.animation.PrayerPrism
+import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.animation.PrayerPrismPulse
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.screens.DayOf30Screen
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.screens.Dayof7Screen
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.screens.MainScreen
@@ -105,6 +109,7 @@ internal fun MuslimApp(
         ) {
             val chromeBackdrop = rememberHazeState()
             var manualRegionChanged by remember { mutableStateOf(false) }
+            var tasbexPulse by remember(entry) { mutableStateOf<Pair<Long, Offset>?>(null) }
             val hasOwnBars = when (entry?.destination?.route) {
                 AppRoute.REGIONS, AppRoute.MOSQUES, AppRoute.REMINDERS, AppRoute.ALARM_STYLE, AppRoute.APPEARANCE -> true
                 else -> false
@@ -200,6 +205,9 @@ internal fun MuslimApp(
                             Box(Modifier.padding(top = topPadding, bottom = dockPadding)) {
                                 TasbexScreen(
                                     viewModel = counterViewModel,
+                                    onGoalReached = { origin ->
+                                        tasbexPulse = System.nanoTime() to origin
+                                    },
                                 )
                             }
                         }
@@ -295,6 +303,13 @@ internal fun MuslimApp(
                                 topPadding = topPadding,
                             )
                         }
+                    }
+                }
+            }
+            tasbexPulse?.let { (event, origin) ->
+                key(event) {
+                    PrayerPrismPulse(PrayerPrism.Tasbex, 0xFFFFB54F.toInt(), Modifier.fillMaxSize(), origin) {
+                        tasbexPulse = null
                     }
                 }
             }
