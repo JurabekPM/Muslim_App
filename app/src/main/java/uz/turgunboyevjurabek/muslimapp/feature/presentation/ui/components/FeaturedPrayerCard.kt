@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.State
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -51,6 +52,7 @@ import uz.turgunboyevjurabek.muslimapp.feature.presentation.theme.PrayerAlignmen
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.theme.appearanceArtworkColors
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.theme.prayerClockStyle
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.animation.AnimatedValueText
+import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.animation.prayerPrismAccent
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.animation.rememberSunsetProgressPhase
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.animation.sunsetProgressColors
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.animation.sunsetProgressLight
@@ -74,6 +76,7 @@ internal fun FeaturedPrayerCard(
     interval: PrayerInterval?,
     nextName: String?,
     modifier: Modifier = Modifier,
+    progressPrism: State<Float>? = null,
 ) {
     val appearance = LocalAppAppearance.current
     val alignment = appearance.alignment
@@ -160,7 +163,10 @@ internal fun FeaturedPrayerCard(
             }
         }
         if (interval != null && nextName != null) {
-            PrayerCardProgress(interval, Modifier.align(Alignment.BottomCenter), paletteArtwork?.second)
+            val progressModifier = Modifier.align(Alignment.BottomCenter).prayerPrismAccent(
+                progressPrism, timeColor, "prayer_prism_prayer_progress",
+            )
+            PrayerCardProgress(interval, progressModifier, paletteArtwork?.second)
         }
     }
 }

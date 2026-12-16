@@ -27,6 +27,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.runtime.State
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.ui.Modifier
@@ -94,8 +95,8 @@ internal class PrayerAlarmOverlay private constructor(context: Context) : SavedS
                     AnimatedVisibility(
                         visible = cardVisible.value,
                         enter = fadeIn(tween(360), initialAlpha = .72f) +
-                            slideInVertically(spring(dampingRatio = .82f, stiffness = 170f)) { -it / 7 } +
-                            scaleIn(spring(dampingRatio = .72f, stiffness = 155f), initialScale = .92f,
+                            slideInVertically(spring(dampingRatio = .82f, stiffness = 170f)) { -it / 6 } +
+                            scaleIn(spring(dampingRatio = .71f, stiffness = 155f), initialScale = .90f,
                                 transformOrigin = TransformOrigin(.5f, 0f)),
                     ) {
                         Box(Modifier.padding(start = 7.dp, end = 7.dp, top = 8.dp, bottom = 32.dp)) {
@@ -124,7 +125,7 @@ internal class PrayerAlarmOverlay private constructor(context: Context) : SavedS
         manager.addView(view, params)
         if (playIntro) {
             // The compact card arrives during the wave, with its own touchable bounds.
-            handler.postDelayed(reveal, 140L)
+            handler.postDelayed(reveal, 160L)
             handler.postDelayed(endIntro, PrayerPrism.Arrival.durationMillis.toLong())
         }
     }
@@ -157,6 +158,7 @@ internal class PrayerAlarmOverlay private constructor(context: Context) : SavedS
         return try {
             manager.addView(layer, params)
             intro = layer
+            foregroundArrival.value = arrivalProgress
             true
         } catch (_: WindowManager.BadTokenException) {
             false
@@ -172,8 +174,8 @@ internal class PrayerAlarmOverlay private constructor(context: Context) : SavedS
         val layer = intro ?: return
         val params = layer.layoutParams as? WindowManager.LayoutParams ?: return
         if (params.flags and WindowManager.LayoutParams.FLAG_BLUR_BEHIND == 0) return
-        val envelope = prismEase((phase - .07f) / .26f) * (1f - prismEase((phase - .44f) / .52f))
-        val radius = (5.5f * layer.resources.displayMetrics.density * envelope).roundToInt()
+        val envelope = prismEase((phase - .10f) / .27f) * (1f - prismEase((phase - .48f) / .45f))
+        val radius = (7f * layer.resources.displayMetrics.density * envelope).roundToInt()
         if (params.blurBehindRadius == radius) return
         params.setBlurBehindRadius(radius)
         // Window layout changes run after this draw, and only when the whole-pixel radius changes.
@@ -201,6 +203,7 @@ internal class PrayerAlarmOverlay private constructor(context: Context) : SavedS
         intro?.let(::remove)
         intro = null
         arrivalProgress.floatValue = 1f
+        if (foregroundArrival.value === arrivalProgress) foregroundArrival.value = null
     }
 
     private fun remove(layer: View) {
@@ -214,6 +217,9 @@ internal class PrayerAlarmOverlay private constructor(context: Context) : SavedS
     }
 
     companion object {
+        private val foregroundArrival = mutableStateOf<State<Float>?>(null)
+        val foregroundWave: State<State<Float>?> = foregroundArrival
+
         fun show(
             context: Context, title: String, time: String, region: String, deadline: Long,
             color: WaveColor, animateArrival: Boolean, stop: () -> Unit,

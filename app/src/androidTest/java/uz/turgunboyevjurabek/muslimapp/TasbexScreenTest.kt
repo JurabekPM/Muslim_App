@@ -1,6 +1,7 @@
 package uz.turgunboyevjurabek.muslimapp
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxSize
@@ -94,6 +95,36 @@ import kotlin.math.abs
 class TasbexScreenTest {
     @get:Rule
     val compose = createComposeRule()
+
+    @Test
+    @SdkSuppress(minSdkVersion = 33)
+    fun openAlarmWaveTravelsAcrossTheScreenInTheSelectedColor() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        assumeFalse(context.prefersLightweightRendering())
+        val phase = mutableFloatStateOf(.16f)
+        val tint = mutableIntStateOf(0xFF40CABA.toInt())
+        compose.setContent {
+            Box(Modifier.fillMaxSize().background(Color(0xFF17222A)).testTag("arrival_wave_sample")) {
+                PrayerPrismPulse(PrayerPrism.Arrival, tint.intValue, phase, Modifier.matchParentSize())
+            }
+        }
+        val scene = compose.onNodeWithTag("arrival_wave_sample")
+        val early = scene.captureToImage().toPixelMap()
+        compose.runOnIdle { phase.floatValue = .62f }
+        val jade = scene.captureToImage().toPixelMap()
+        for (horizontal in listOf(.16f, .50f, .84f)) {
+            val x = (jade.width * horizontal).toInt()
+            val y = ((jade.height * .38f).toInt()..(jade.height * .65f).toInt())
+                .maxBy { jade[x, it].green }
+            assertTrue("The wave reaches x=$horizontal", jade[x, y].green > early[x, y].green + .07f)
+            assertTrue("Jade remains the dominant tint", jade[x, y].green > jade[x, y].red + .05f)
+        }
+        compose.runOnIdle { tint.intValue = 0xFFF4AA48.toInt() }
+        val amber = scene.captureToImage().toPixelMap()
+        val x = amber.width / 2
+        val y = ((amber.height * .38f).toInt()..(amber.height * .65f).toInt()).maxBy { amber[x, it].red }
+        assertTrue("The wave follows the selected alarm palette", amber[x, y].red > jade[x, y].red + .08f)
+    }
 
     @Test
     @SdkSuppress(minSdkVersion = 33)

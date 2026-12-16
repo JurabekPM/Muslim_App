@@ -66,7 +66,7 @@ internal fun AlarmCard(
         val narrow = cardWidth < 330.dp
         val largeText = LocalDensity.current.fontScale > 1.25f
         val shape = RoundedCornerShape(if (narrow) 26.dp else 31.dp)
-        Box(Modifier.fillMaxWidth().prayerGlassRebound(arrivalProgress, .07f, .95f)
+        Box(Modifier.fillMaxWidth().prayerGlassRebound(arrivalProgress, .10f, 1.12f)
             .cardLight(phase, colors).clip(shape).border(1.dp, rim, shape)) {
             Spacer(Modifier.matchParentSize()
                 .prayerPrismRefraction(PrayerPrism.Arrival, arrivalProgress, cardRim = true)
@@ -80,8 +80,8 @@ internal fun AlarmCard(
                 horizontalArrangement = Arrangement.spacedBy(if (narrow) 8.dp else 12.dp),
             ) {
                 if (cardWidth >= 282.dp) CardBell(phase, if (narrow) 43.dp else 52.dp, colors,
-                    Modifier.prayerGlassRebound(arrivalProgress, .14f, 1.18f))
-                Column(Modifier.weight(1f).prayerGlassRebound(arrivalProgress, .19f, .74f),
+                    Modifier.prayerGlassRebound(arrivalProgress, .16f, 1.24f))
+                Column(Modifier.weight(1f).prayerGlassRebound(arrivalProgress, .22f, .78f),
                     verticalArrangement = Arrangement.spacedBy(3.dp)) {
                     BasicText(title, style = TextStyle(color = Color.White, fontWeight = FontWeight.ExtraBold,
                         letterSpacing = (-.5f).sp), maxLines = if (largeText) 2 else 1,

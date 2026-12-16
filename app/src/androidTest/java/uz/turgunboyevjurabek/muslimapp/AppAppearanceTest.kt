@@ -33,6 +33,7 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.test.platform.app.InstrumentationRegistry
 import java.time.LocalTime
+import java.time.LocalDate
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -50,12 +51,17 @@ import uz.turgunboyevjurabek.muslimapp.feature.presentation.theme.MuslimAppTheme
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.state.PrayerInterval
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.state.homePrayerDisplay
 import uz.turgunboyevjurabek.muslimapp.feature.domain.model.PrayerTimes
+import uz.turgunboyevjurabek.muslimapp.feature.domain.model.Regions
 import uz.turgunboyevjurabek.muslimapp.feature.domain.model.daily.Bugungi
+import uz.turgunboyevjurabek.muslimapp.feature.domain.repository.ScheduleDay
+import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.animation.prayerMotionEnabled
+import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.ConfirmRegionSchedule
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.FeaturedPrayerCard
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.PanoramaArtwork
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.PanoramaPrayer
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.screens.AppAppearanceScreen
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.screens.AppearanceSample
+import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.screens.rememberHomePrayerPrism
 
 class AppAppearanceTest {
     @get:Rule val compose = createComposeRule()
@@ -259,6 +265,53 @@ class AppAppearanceTest {
         compose.runOnIdle { now.value = LocalTime.of(15, 9) }
         compose.onAllNodesWithTag("prayer-artwork-Afternoon", useUnmergedTree = true).assertCountEquals(2)
         compose.onAllNodesWithTag("prayer-artwork-Noon", useUnmergedTree = true).assertCountEquals(0)
+    }
+
+    @Test fun homePrismWaitsForANewPrayerAndStopsAfterOnePass() {
+        val day = Bugungi(times = PrayerTimes("06:00", "07:15", "12:10", "15:09", "16:54", "18:14"))
+        val date = LocalDate.of(2026, 12, 16)
+        val schedule = ScheduleDay(Regions.resolve(null), date)
+        val now = mutableStateOf(LocalTime.of(7, 14))
+        compose.mainClock.autoAdvance = false
+        compose.setContent {
+            val display = day.homePrayerDisplay(now.value, currentDay = true)
+            MuslimAppTheme {
+                val prism = rememberHomePrayerPrism(schedule, display)
+                FeaturedPrayerCard(display.featured, display.interval, display.nextName, progressPrism = prism)
+            }
+        }
+        val glow = compose.onNodeWithTag("prayer_prism_prayer_progress", useUnmergedTree = true)
+        glow.assertDoesNotExist()
+        compose.runOnIdle { now.value = LocalTime.of(7, 15) }
+        compose.mainClock.advanceTimeBy(60)
+        glow.assertDoesNotExist()
+
+        compose.runOnIdle { now.value = LocalTime.of(12, 10) }
+        compose.mainClock.advanceTimeBy(180)
+        if (app.prayerMotionEnabled()) glow.assertExists()
+        compose.mainClock.advanceTimeBy(800)
+        glow.assertDoesNotExist()
+        compose.runOnIdle { now.value = LocalTime.of(12, 11) }
+        compose.mainClock.advanceTimeBy(60)
+        glow.assertDoesNotExist()
+    }
+
+    @Test fun regionConfirmationWaitsForTheRequestedRegionsSchedule() {
+        val region = mutableStateOf("old")
+        val period = mutableStateOf<String?>(null)
+        val calls = mutableListOf<String>()
+        compose.setContent {
+            ConfirmRegionSchedule("new", region.value, period.value, "2026-12-16", calls::add)
+        }
+        compose.runOnIdle { period.value = "2026-12-16" }
+        compose.runOnIdle { assertTrue(calls.isEmpty()) }
+        compose.runOnIdle {
+            region.value = "new"
+            period.value = "2026-12-15"
+        }
+        compose.runOnIdle { assertTrue(calls.isEmpty()) }
+        compose.runOnIdle { period.value = "2026-12-16" }
+        compose.runOnIdle { assertEquals(listOf("new"), calls) }
     }
 
     private fun choose(label: Int) = compose.onNodeWithText(app.getString(label)).performScrollTo()

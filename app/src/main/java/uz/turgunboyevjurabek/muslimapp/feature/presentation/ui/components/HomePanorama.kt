@@ -51,6 +51,7 @@ import uz.turgunboyevjurabek.muslimapp.feature.presentation.theme.LocalAppAppear
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.theme.PrayerAlignment
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.theme.prayerClockStyle
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.animation.AnimatedValueText
+import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.animation.prayerPrismAccent
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.animation.rememberSunsetProgressPhase
 import kotlin.math.sin
 
@@ -127,6 +128,7 @@ internal fun PanoramaPrayer(
     nextName: String?,
     modifier: Modifier = Modifier,
     compact: Boolean = false,
+    progressPrism: State<Float>? = null,
 ) {
     val appearance = LocalAppAppearance.current
     val scheme = MaterialTheme.colorScheme
@@ -148,13 +150,13 @@ internal fun PanoramaPrayer(
         }
         if (interval != null && nextName != null) {
             Spacer(Modifier.height(6.dp))
-            LiquidCountdown(interval, nextName)
+            LiquidCountdown(interval, nextName, progressPrism)
         }
     }
 }
 
 @Composable
-private fun LiquidCountdown(interval: PrayerInterval, nextName: String) {
+private fun LiquidCountdown(interval: PrayerInterval, nextName: String, progressPrism: State<Float>?) {
     val alignment = LocalAppAppearance.current.alignment
     val colors = MaterialTheme.colorScheme
     val darkGlass = colors.surface.luminance() < .30f
@@ -202,6 +204,7 @@ private fun LiquidCountdown(interval: PrayerInterval, nextName: String) {
                 .graphicsLayer { scaleY = 1f - ((expansion.value - 1f).coerceAtLeast(0f) * .4f) }
                 .shadow(4.dp, CircleShape)
                 .clip(CircleShape)
+                .prayerPrismAccent(progressPrism, accent, "prayer_prism_prayer_progress")
                 .drawWithCache {
                     val base = Brush.verticalGradient(
                         0f to lerp(colors.surfaceContainerHigh, Color.White, if (darkGlass) .09f else .24f).copy(alpha = .88f),

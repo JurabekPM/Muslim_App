@@ -20,8 +20,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.key
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -39,8 +41,10 @@ import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.animation.screenF
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.animation.PrayerPrism
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.animation.PrayerPrismPulse
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.animation.PrismSource
+import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.animation.prayerPrismAccent
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.animation.prayerPrismRefraction
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.animation.rememberPrayerPrismProgress
+import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.animation.rememberPrismAccent
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.screens.DayOf30Screen
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.screens.Dayof7Screen
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.screens.MainScreen
@@ -49,6 +53,7 @@ import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.screens.MenuScree
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.screens.AppAppearanceScreen
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.screens.AlarmStyleScreen
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.screens.PrayerReminderScreen
+import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.screens.PrayerAlarmOverlay
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.screens.reminderSubtitle
 import uz.turgunboyevjurabek.muslimapp.feature.data.reminder.PrayerReminders
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.theme.AppThemeMode
@@ -111,6 +116,27 @@ internal fun MuslimApp(
         ) {
             val chromeBackdrop = rememberHazeState()
             var manualRegionChanged by remember { mutableStateOf(false) }
+            val selection by regionViewModel.selection.collectAsStateWithLifecycle()
+            val regionSlug = selection?.region?.slug
+            var displayedRegion by remember { mutableStateOf<String?>(null) }
+            var pendingRegion by remember { mutableStateOf<String?>(null) }
+            var regionAccent by remember { mutableIntStateOf(0) }
+            var themeAccent by remember { mutableIntStateOf(0) }
+            LaunchedEffect(regionSlug) {
+                if (regionSlug != null) {
+                    if (displayedRegion != null && displayedRegion != regionSlug) pendingRegion = regionSlug
+                    displayedRegion = regionSlug
+                }
+            }
+            val confirmRegion: (String) -> Unit = { slug ->
+                if (pendingRegion == slug) {
+                    pendingRegion = null
+                    regionAccent++
+                }
+            }
+            val regionProgress = rememberPrismAccent(regionAccent)
+            val themeProgress = rememberPrismAccent(themeAccent)
+            val arrivalProgress by PrayerAlarmOverlay.foregroundWave
             var tasbexPulse by remember(entry) { mutableStateOf<Pair<Long, PrismSource>?>(null) }
             val tasbexSource = tasbexPulse?.second ?: PrismSource()
             val tasbexProgress = tasbexPulse?.let { (event, _) ->
@@ -126,11 +152,18 @@ internal fun MuslimApp(
             Scaffold(
                 modifier = Modifier
                     .fillMaxSize()
-                    .prayerPrismRefraction(PrayerPrism.Tasbex, tasbexProgress, tasbexSource),
+                    .prayerPrismRefraction(
+                        if (arrivalProgress != null) PrayerPrism.Arrival else PrayerPrism.Tasbex,
+                        arrivalProgress ?: tasbexProgress,
+                        if (arrivalProgress != null) PrismSource() else tasbexSource,
+                    )
+                    .prayerPrismAccent(
+                        themeProgress.takeIf { arrivalProgress == null },
+                        MaterialTheme.colorScheme.tertiary, "prayer_prism_theme",
+                    ),
                 topBar = {
                     if (!hasOwnBars) {
                         val route = entry?.destination?.route
-                        val selection by regionViewModel.selection.collectAsStateWithLifecycle()
                         val connection by scheduleViewModel.connection.collectAsStateWithLifecycle()
                         val refreshing = scheduleViewModel.refreshing(route)?.collectAsStateWithLifecycle()
                         MyTopBar(
@@ -143,6 +176,7 @@ internal fun MuslimApp(
                             panorama = route == AppRoute.HOME && appearance.home == HomeStyle.Panorama,
                             regionConfirmed = manualRegionChanged,
                             onRegionConfirmationShown = { manualRegionChanged = false },
+                            regionPrism = regionProgress,
                             onRegionClick = {
                                 navController.navigate(AppRoute.REGIONS) { launchSingleTop = true }
                             },
@@ -201,6 +235,9 @@ internal fun MuslimApp(
                                 schedule = scheduleViewModel,
                                 bottomPadding = dockPadding,
                                 topPadding = topPadding,
+                                pendingRegion = pendingRegion.takeIf { entry?.destination?.route == AppRoute.HOME },
+                                regionPrism = regionProgress,
+                                onRegionScheduleReady = confirmRegion,
                                 onNearbyMosques = {
                                     mosqueBrowseViewModel.openNearby()
                                     navController.navigate(AppRoute.MOSQUES) { launchSingleTop = true }
@@ -228,6 +265,8 @@ internal fun MuslimApp(
                                     schedule = scheduleViewModel,
                                     bottomPadding = dockPadding,
                                     topPadding = topPadding,
+                                    pendingRegion = pendingRegion.takeIf { entry?.destination?.route == AppRoute.WEEKLY },
+                                    onRegionScheduleReady = confirmRegion,
                                 )
                             }
                         }
@@ -237,6 +276,8 @@ internal fun MuslimApp(
                                 schedule = scheduleViewModel,
                                 bottomPadding = dockPadding,
                                 topPadding = topPadding,
+                                pendingRegion = pendingRegion.takeIf { entry?.destination?.route == AppRoute.MONTHLY },
+                                onRegionScheduleReady = confirmRegion,
                             )
                         }
                         composable(AppRoute.REMINDERS) {
@@ -270,7 +311,6 @@ internal fun MuslimApp(
                             }
                         }
                         composable(AppRoute.APPEARANCE) {
-                            val selection by regionViewModel.selection.collectAsStateWithLifecycle()
                             val reminderSettings by reminders.settings.collectAsStateWithLifecycle()
                             val reminderStatus by reminders.status.collectAsStateWithLifecycle()
                             AppAppearanceScreen(
@@ -279,6 +319,7 @@ internal fun MuslimApp(
                                 reminderSettings = reminderSettings,
                                 reminderStatus = reminderStatus,
                                 onApply = { chosen ->
+                                    if (chosen != appearance) themeAccent++
                                     chosen.save(context)
                                     appearance = chosen
                                     navController.popBackStack()

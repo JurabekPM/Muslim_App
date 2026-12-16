@@ -31,6 +31,7 @@ import uz.turgunboyevjurabek.muslimapp.feature.domain.model.Regions
 import uz.turgunboyevjurabek.muslimapp.feature.domain.model.ReminderSettings
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.theme.prefersLightweightRendering
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.animation.prayerMotionEnabled
+import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.screens.PrayerAlarmOverlay
 
 /** Opt in with -e glassAlarm true. Tap Stop over Home or another app within 50 seconds. */
 @SdkSuppress(minSdkVersion = 29)
@@ -85,12 +86,15 @@ class PrayerAlarmGlassTest {
                 var cardArrived = false
                 var pulseAlone = false
                 var pulseReachedScreen = false
+                var appWaveRunning = false
                 var pulseSeenAt = 0L
                 withTimeout(15_000) {
                     while (!cardArrived) {
                         instrumentation.runOnMainSync {
                             val layer = arrivalWindow()
                             if (layer != null) {
+                                val foregroundPhase = PrayerAlarmOverlay.foregroundWave.value?.value
+                                appWaveRunning = appWaveRunning || (foregroundPhase != null && foregroundPhase in 0f..<1f)
                                 if (pulseSeenAt == 0L) pulseSeenAt = SystemClock.uptimeMillis()
                                 val params = layer.layoutParams as WindowManager.LayoutParams
                                 val activeToken = ringToken()
@@ -107,6 +111,7 @@ class PrayerAlarmGlassTest {
                 }
                 assertTrue("The full-screen pulse leads into the compact card", pulseAlone)
                 assertTrue("The pulse must cover the display, beyond the card's touch bounds", pulseReachedScreen)
+                assertTrue("Muslim App shares the active overlay animation phase", appWaveRunning)
                 val blurAvailable = Build.VERSION.SDK_INT >= 31 &&
                     app.getSystemService(WindowManager::class.java).isCrossWindowBlurEnabled &&
                     !app.prefersLightweightRendering()
@@ -132,6 +137,7 @@ class PrayerAlarmGlassTest {
                     putString("alarm.arrival", "Visible for ${durationObserved}ms, backdrop radius ${maxBlur}px")
                 })
                 assertEquals(1, glassWindows())
+                instrumentation.runOnMainSync { assertNull(PrayerAlarmOverlay.foregroundWave.value) }
                 assertEquals(token, ringToken())
                 ring()?.notification?.actions?.single()?.actionIntent?.send()
                 withTimeout(3_000) { while (ring() != null || glassWindows() != 0) delay(30) }

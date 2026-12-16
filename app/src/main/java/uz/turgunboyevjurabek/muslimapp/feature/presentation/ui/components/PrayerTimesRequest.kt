@@ -56,6 +56,15 @@ internal fun <K : Any, T : Any> rememberPrayerTimes(
     return key?.let { states.value[it] }.toScheduleLoad()
 }
 
+@Composable
+internal fun ConfirmRegionSchedule(
+    pendingRegion: String?, region: String?, displayedPeriod: String?, requestedPeriod: String,
+    onReady: (String) -> Unit,
+) {
+    val ready = pendingRegion?.takeIf { it == region && displayedPeriod == requestedPeriod }
+    LaunchedEffect(ready) { ready?.let(onReady) }
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun ScheduleRefresh(
