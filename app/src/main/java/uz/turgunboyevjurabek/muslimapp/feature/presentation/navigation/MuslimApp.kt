@@ -214,6 +214,7 @@ internal fun MuslimApp(
                             Box(Modifier.padding(top = topPadding, bottom = dockPadding)) {
                                 TasbexScreen(
                                     viewModel = counterViewModel,
+                                    completionProgress = tasbexProgress,
                                     onGoalReached = { origin ->
                                         tasbexPulse = System.nanoTime() to origin
                                     },

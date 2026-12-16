@@ -385,7 +385,7 @@ class TasbexScreenTest {
                             Box(Modifier.matchParentSize()
                                 .prayerPrismRefraction(PrayerPrism.Tasbex, progress, source ?: PrismSource())
                                 .padding(vertical = 48.dp)) {
-                                TasbexScreen(viewModel) { pulseSource.value = it }
+                                TasbexScreen(viewModel, progress) { pulseSource.value = it }
                             }
                             if (source != null && progress != null) {
                                 PrayerPrismPulse(PrayerPrism.Tasbex, 0xFFFFB54F.toInt(), progress,
@@ -431,6 +431,8 @@ class TasbexScreenTest {
             message.assertIsDisplayed()
             val pulse = compose.onNodeWithTag("prayer_prism_tasbex")
             if (context.prayerMotionEnabled()) pulse.assertIsDisplayed() else pulse.assertDoesNotExist()
+            compose.mainClock.advanceTimeBy(700)
+            if (context.prayerMotionEnabled()) pulse.assertIsDisplayed()
             compose.mainClock.advanceTimeBy(2_400)
             message.assertDoesNotExist()
             pulse.assertDoesNotExist()

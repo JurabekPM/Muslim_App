@@ -162,7 +162,7 @@ internal class PrayerAlarmActivity : ComponentActivity() {
                                 } else {
                                     BackHandler { stopCurrent(); finishFace() }
                                     AlarmFace(title, time, region, deadline, color, finish = ::finishFace,
-                                        stop = ::stopFromLock, onStopBounds = { stopBounds = it })
+                                        stop = ::stopFromLock, onStopBounds = { stopBounds = it }, exitProgress = progress)
                                 }
                             }
                             if (progress != null) {

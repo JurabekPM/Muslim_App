@@ -31,6 +31,7 @@ import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import uz.turgunboyevjurabek.muslimapp.R
 import uz.turgunboyevjurabek.muslimapp.feature.domain.model.WaveColor
+import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.animation.prayerGlassRebound
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.animation.rememberSunsetProgressPhase
 
 private val PrayerNameFont = FontFamily(Font(R.font.nunito_bold, FontWeight.Bold))
@@ -39,7 +40,7 @@ private val ClockFont = FontFamily(Font(R.font.alarm_digits, FontWeight(610)))
 @Composable
 internal fun AlarmFace(
     title: String, time: String, region: String, deadline: Long, color: WaveColor = WaveColor.Sunset,
-    finish: () -> Unit, onStopBounds: (Rect) -> Unit = {}, stop: () -> Unit,
+    finish: () -> Unit, onStopBounds: (Rect) -> Unit = {}, exitProgress: State<Float>? = null, stop: () -> Unit,
 ) {
     val phase = rememberSunsetProgressPhase(6400)
     Box(Modifier.fillMaxSize()) {
@@ -50,14 +51,16 @@ internal fun AlarmFace(
             if (maxWidth > maxHeight && maxWidth >= 480.dp) {
                 val compact = maxHeight < 400.dp
                 Row(Modifier.widthIn(max = 1000.dp).fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    AlarmIdentity(title, time, region, phase, color.colors, Modifier.weight(1f))
+                    AlarmIdentity(title, time, region, phase, color.colors,
+                        Modifier.weight(1f).prayerGlassRebound(exitProgress, .26f, .88f))
                     AlarmDismissControls(deadline, phase, stop, finish, screenHeight, color.colors,
                         Modifier.weight(1f), compact, onStopBounds)
                 }
             } else {
                 val compact = maxHeight < 600.dp
                 Column(Modifier.widthIn(max = 480.dp).fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
-                    AlarmIdentity(title, time, region, phase, color.colors, Modifier.fillMaxWidth().weight(1f))
+                    AlarmIdentity(title, time, region, phase, color.colors,
+                        Modifier.fillMaxWidth().weight(1f).prayerGlassRebound(exitProgress, .31f, .88f))
                     AlarmDismissControls(deadline, phase, stop, finish, screenHeight, color.colors,
                         compact = compact, onStopBounds = onStopBounds)
                 }

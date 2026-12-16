@@ -79,7 +79,7 @@ internal fun AlarmDismissControls(
         committed = true
         stop() // Silence the alarm immediately. Only the window waits for the glass to leave.
         scope.launch {
-            animate(0f, 1f, animationSpec = tween(480, easing = CubicBezierEasing(.33f, .04f, .41f, 1f))) { p, _ ->
+            animate(0f, 1f, animationSpec = tween(620, easing = CubicBezierEasing(.36f, .03f, .4f, 1f))) { p, _ ->
                 flight.floatValue = p
             }
             onFinish()

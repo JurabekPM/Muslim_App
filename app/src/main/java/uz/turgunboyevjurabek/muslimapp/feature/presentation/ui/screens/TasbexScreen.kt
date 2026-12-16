@@ -39,6 +39,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.surfaceColorAtElevation
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.State
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -91,6 +92,7 @@ import uz.turgunboyevjurabek.muslimapp.feature.presentation.theme.LocalLightweig
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.animation.AnimatedCounter
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.animation.CounterTapCadence
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.animation.PrismSource
+import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.animation.prayerGlassRebound
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.PressIconButton
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.pressScale
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.rememberPressScale
@@ -106,7 +108,11 @@ import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.shape.MorphPolygo
 private enum class TasbexDialog { History, Reset, Goal, Feedback }
 
 @Composable
-internal fun TasbexScreen(viewModel: CounterViewModel, onGoalReached: (PrismSource) -> Unit = {}) {
+internal fun TasbexScreen(
+    viewModel: CounterViewModel,
+    completionProgress: State<Float>? = null,
+    onGoalReached: (PrismSource) -> Unit = {},
+) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val counter = state
     if (counter == null) {
@@ -216,7 +222,7 @@ internal fun TasbexScreen(viewModel: CounterViewModel, onGoalReached: (PrismSour
                             bounds.center.x - halfWidth, bounds.top + bounds.height * .24f,
                             bounds.center.x + halfWidth, bounds.bottom - bounds.height * .24f,
                         )
-                    },
+                    }.prayerGlassRebound(completionProgress, .28f, .87f),
                     resetId = resetId,
                     rollDurationMillis = rollDurationMillis,
                     rollPadding = when {
@@ -258,7 +264,7 @@ internal fun TasbexScreen(viewModel: CounterViewModel, onGoalReached: (PrismSour
                     dust = buttonDust,
                     modifier = Modifier.onGloballyPositioned { coordinates ->
                         buttonBounds = coordinates.boundsInRoot()
-                    },
+                    }.prayerGlassRebound(completionProgress, .06f, 1.05f),
                     onClick = {
                         recordTap()
                         viewModel.incrementCounter { reachedTarget ->

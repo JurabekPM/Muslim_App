@@ -4,6 +4,7 @@ import android.app.KeyguardManager
 import android.app.Notification
 import android.app.NotificationManager
 import android.content.Context
+import android.os.Build
 import android.os.Bundle
 import android.os.PowerManager
 import android.os.SystemClock
@@ -28,6 +29,7 @@ import uz.turgunboyevjurabek.muslimapp.feature.data.reminder.PrayerAlarmService
 import uz.turgunboyevjurabek.muslimapp.feature.data.reminder.ReminderNotifications
 import uz.turgunboyevjurabek.muslimapp.feature.domain.model.Regions
 import uz.turgunboyevjurabek.muslimapp.feature.domain.model.ReminderSettings
+import uz.turgunboyevjurabek.muslimapp.feature.presentation.theme.prefersLightweightRendering
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.animation.prayerMotionEnabled
 
 /** Opt in with -e glassAlarm true. Tap Stop over Home or another app within 50 seconds. */
@@ -83,11 +85,13 @@ class PrayerAlarmGlassTest {
                 var cardArrived = false
                 var pulseAlone = false
                 var pulseReachedScreen = false
+                var pulseSeenAt = 0L
                 withTimeout(15_000) {
                     while (!cardArrived) {
                         instrumentation.runOnMainSync {
                             val layer = arrivalWindow()
                             if (layer != null) {
+                                if (pulseSeenAt == 0L) pulseSeenAt = SystemClock.uptimeMillis()
                                 val params = layer.layoutParams as WindowManager.LayoutParams
                                 val activeToken = ringToken()
                                 if (token == null) token = activeToken
@@ -103,13 +107,30 @@ class PrayerAlarmGlassTest {
                 }
                 assertTrue("The full-screen pulse leads into the compact card", pulseAlone)
                 assertTrue("The pulse must cover the display, beyond the card's touch bounds", pulseReachedScreen)
+                val blurAvailable = Build.VERSION.SDK_INT >= 31 &&
+                    app.getSystemService(WindowManager::class.java).isCrossWindowBlurEnabled &&
+                    !app.prefersLightweightRendering()
+                var durationObserved = 0L
+                var maxBlur = 0
                 withTimeout(3_000) {
                     var gone = false
                     while (!gone) {
-                        instrumentation.runOnMainSync { gone = arrivalWindow() == null }
+                        instrumentation.runOnMainSync {
+                            val params = arrivalWindow()?.layoutParams as? WindowManager.LayoutParams
+                            gone = params == null
+                            if (params != null) {
+                                durationObserved = SystemClock.uptimeMillis() - pulseSeenAt
+                                if (Build.VERSION.SDK_INT >= 31) maxBlur = maxOf(maxBlur, params.blurBehindRadius)
+                            }
+                        }
                         if (!gone) delay(30)
                     }
                 }
+                assertTrue("The wave should still be visible after its former 810ms duration", durationObserved >= 1_050L)
+                if (blurAvailable) assertTrue("The underlying windows should briefly soften", maxBlur > 0)
+                instrumentation.sendStatus(0, Bundle().apply {
+                    putString("alarm.arrival", "Visible for ${durationObserved}ms, backdrop radius ${maxBlur}px")
+                })
                 assertEquals(1, glassWindows())
                 assertEquals(token, ringToken())
                 ring()?.notification?.actions?.single()?.actionIntent?.send()

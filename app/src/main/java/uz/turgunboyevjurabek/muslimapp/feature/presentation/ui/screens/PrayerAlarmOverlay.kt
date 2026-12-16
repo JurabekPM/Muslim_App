@@ -18,6 +18,7 @@ import android.view.View
 import android.view.WindowManager
 import androidx.annotation.RequiresApi
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.scaleIn
@@ -51,6 +52,8 @@ import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.animation.PrayerP
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.animation.PrayerPrismPainter
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.animation.PrismSource
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.animation.prayerMotionEnabled
+import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.animation.prismEase
+import kotlin.math.roundToInt
 
 /** The compact card owns touch only within its window. The arrival layer is visual only. */
 internal class PrayerAlarmOverlay private constructor(context: Context) : SavedStateRegistryOwner {
@@ -90,9 +93,10 @@ internal class PrayerAlarmOverlay private constructor(context: Context) : SavedS
                 Box(Modifier.widthIn(max = 520.dp).fillMaxWidth()) {
                     AnimatedVisibility(
                         visible = cardVisible.value,
-                        enter = fadeIn(tween(280), initialAlpha = .68f) +
-                            slideInVertically(tween(280)) { -it / 10 } +
-                            scaleIn(tween(280), initialScale = .94f, transformOrigin = TransformOrigin(.5f, 0f)),
+                        enter = fadeIn(tween(360), initialAlpha = .72f) +
+                            slideInVertically(spring(dampingRatio = .82f, stiffness = 170f)) { -it / 7 } +
+                            scaleIn(spring(dampingRatio = .72f, stiffness = 155f), initialScale = .92f,
+                                transformOrigin = TransformOrigin(.5f, 0f)),
                     ) {
                         Box(Modifier.padding(start = 7.dp, end = 7.dp, top = 8.dp, bottom = 32.dp)) {
                             AlarmCard(title, time, region, deadline, color, if (playIntro) arrivalProgress else null, stop)
@@ -120,7 +124,7 @@ internal class PrayerAlarmOverlay private constructor(context: Context) : SavedS
         manager.addView(view, params)
         if (playIntro) {
             // The compact card arrives during the wave, with its own touchable bounds.
-            handler.postDelayed(reveal, 115L)
+            handler.postDelayed(reveal, 140L)
             handler.postDelayed(endIntro, PrayerPrism.Arrival.durationMillis.toLong())
         }
     }
@@ -128,7 +132,10 @@ internal class PrayerAlarmOverlay private constructor(context: Context) : SavedS
     @RequiresApi(26)
     private fun attachIntro(color: WaveColor): Boolean {
         arrivalProgress.floatValue = 0f
-        val layer = ArrivalPrismView(view.context, color) { arrivalProgress.floatValue = it }
+        val layer = ArrivalPrismView(view.context, color) {
+            arrivalProgress.floatValue = it
+            updateBackdropBlur(it)
+        }
         val params = WindowManager.LayoutParams(
             WindowManager.LayoutParams.MATCH_PARENT,
             WindowManager.LayoutParams.MATCH_PARENT,
@@ -141,6 +148,10 @@ internal class PrayerAlarmOverlay private constructor(context: Context) : SavedS
         ).apply {
             // Below Android's default touch-obscuring threshold for an untrusted overlay.
             alpha = .75f
+            if (Build.VERSION.SDK_INT >= 31 && manager.isCrossWindowBlurEnabled &&
+                !view.context.prefersLightweightRendering()) {
+                flags = flags or WindowManager.LayoutParams.FLAG_BLUR_BEHIND
+            }
             setTitle("Muslim App • Prayer arrival")
         }
         return try {
@@ -153,6 +164,27 @@ internal class PrayerAlarmOverlay private constructor(context: Context) : SavedS
             false
         } catch (_: SecurityException) {
             false
+        }
+    }
+
+    private fun updateBackdropBlur(phase: Float) {
+        if (Build.VERSION.SDK_INT < 31) return
+        val layer = intro ?: return
+        val params = layer.layoutParams as? WindowManager.LayoutParams ?: return
+        if (params.flags and WindowManager.LayoutParams.FLAG_BLUR_BEHIND == 0) return
+        val envelope = prismEase((phase - .07f) / .26f) * (1f - prismEase((phase - .44f) / .52f))
+        val radius = (5.5f * layer.resources.displayMetrics.density * envelope).roundToInt()
+        if (params.blurBehindRadius == radius) return
+        params.setBlurBehindRadius(radius)
+        // Window layout changes run after this draw, and only when the whole-pixel radius changes.
+        layer.post {
+            if (intro === layer && layer.isAttachedToWindow) {
+                try {
+                    manager.updateViewLayout(layer, params)
+                } catch (_: IllegalArgumentException) {
+                    // The underlying overlay window may have just been detached by Android.
+                }
+            }
         }
     }
 
