@@ -1,6 +1,20 @@
 # Muslim App davom ettirish qaydi
 
-Oxirgi yangilanish 2026-12-14. Ushbu qayd foydalanuvchining suhbatdagi qarorlari va tekshirilgan kod holati asosida tuzildi. Keyingi ish tugagach qaydni yangilash uchun ildizdagi `AGENTS.md` ko‘rsatmalarini o‘qing.
+Oxirgi yangilanish 2026-12-16. Ushbu qayd foydalanuvchining suhbatdagi qarorlari va tekshirilgan kod holati asosida tuzildi. Keyingi ish tugagach qaydni yangilash uchun ildizdagi `AGENTS.md` ko‘rsatmalarini o‘qing.
+
+## Shisha sinishi va signal animatsiyalari
+
+2026-12-16. Tasbixda maqsadga yetganda sanoq ostidagi to‘rtburchak qora mavzuda sezilib qoldi. Rangli jilo endi sanoq hududidan uzluksiz o‘tadi. Raqamni tiniq saqlash uchun faqat tasvir egilishi sanoq atrofida ellips shaklida yumshoq kamayadi. Oq va qora mavzuda yorug‘likning avvalgi to‘rtburchak ichidan o‘tishi uchun piksel testi qo‘shildi.
+
+Debug va qurilma test APK’lari yig‘ildi, 85 ta unit test va Samsung SM-S916N’da 3 ta Tasbix testi o‘tdi. Oq va qora mavzuda jilo sanoq orqasida uzilmasligi, egilishdan himoyalangan hudud barqarorligi va maqsad effekti vaqtida so‘nishi tekshirildi. Yangi APK Samsung’ga o‘rnatildi.
+
+2026-12-16. Samsung videosida oldingi aks 6,7–7,1 soniya oralig‘ida ekranni ingichka rangli halqadek kesib o‘tdi. Qayta ishlangan talqinda tasvir kengroq maydonda egilib, yengil xiralashadi va mayin qaytadi. Tasbix tugmasi va sanoq, qulfdagi «Klassik» sarlavhasi hamda ixcham kartaning o‘zi, matni va belgisi turli kechikishlarda liqillaydi. Tasbix aksi 1,6 soniya, qulfdan chiqish aksi 1,25 soniya va ochiq signal aksi 1,55 soniya davom etadi. Android qo‘llaganida ochiq ekrandagi aks paytida fon qisqa muddat xiralashadi.
+
+Yangi debug va qurilma test APK’lari yig‘ildi, 85 ta unit test o‘tdi. Samsung SM-S916N’da 9 ta ADB sinovi o‘tdi. Ilova ichida aks 1 517 ms, bosh ekranda 1 291 ms, Android Sozlamalari ustida 1 484 ms kuzatildi. Samsung sinovida tizim fonining blur radiusi 0 px bo‘ldi. Tasbix sanoq hududi uchun piksel tekshiruvi o‘tdi. Ixcham kartadagi tugmani bosish va qulfdagi ikkala uslubda surib to‘xtatish signalni darhol o‘chirdi. Sinov signali va jismoniy telefon ishlatildi.
+
+2026-12-16. Tasbix maqsadga yetganda jilo tugma qirrasida yig‘ilib, keyin ekran bo‘ylab yoyiladi. U o‘tgan joylarda tasvir qisqa muddat egiladi, yakuniy sanoq atrofi himoyalangan. Qulf ekranida «Klassik» tugmasi va «To‘lqinli» paneli yuqoriga chiqayotganda ularning qirralari bo‘ylab jilo yuradi. «To‘xtatish» signalli ijroni darhol tugatadi. Ochiq telefonda rangli aks ixcham karta ochilayotgan paytda ekranga yoyiladi. Tashqi qatlam rangli aksni chizadi, tasvirning optik sinishi esa ilovaning o‘z oynasi va signal kartasida chiziladi.
+
+Debug APK va qurilma test APK’si yig‘ildi. 85 ta unit test o‘tdi. Release lint 0 ta xato va avvalgi 6 ta ogohlantirishni qayd etdi. Samsung SM-S916N’da ADB orqali 8 ta sinov o‘tdi. Tasbixda effekt bir marta chiqishi, fon piksellari siljishi va sanoq hududi barqarorligi tasdiqlandi. Sinov signalida bosh ekran hamda Android Sozlamalari ustida bitta karta chiqdi, vaqtinchalik aks olib tashlandi, kartadagi «To‘xtatish» ishladi va karta qayta ochilganda aks takrorlanmadi. Qulfdagi ikkala uslubda surishni bekor qilish signalni davom ettirdi, tasdiqlab qo‘yib yuborish esa uni darhol to‘xtatdi. Yangi debug APK Samsung’da qoldirildi. Emulyator ishlatilmadi.
 
 ## Tasbix va signalning rangli shisha effekti
 

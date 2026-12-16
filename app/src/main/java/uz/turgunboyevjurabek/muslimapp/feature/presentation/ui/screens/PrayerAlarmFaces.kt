@@ -41,13 +41,20 @@ import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.delay
 import uz.turgunboyevjurabek.muslimapp.R
 import uz.turgunboyevjurabek.muslimapp.feature.domain.model.WaveColor
+import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.animation.PrayerPrism
+import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.animation.prayerGlassHighlight
+import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.animation.prayerGlassRebound
+import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.animation.prayerPrismRefraction
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.animation.rememberSunsetProgressPhase
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.appLocale
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.pressScale
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.rememberPressScale
 
 @Composable
-internal fun AlarmCard(title: String, time: String, region: String, deadline: Long, color: WaveColor, stop: () -> Unit) {
+internal fun AlarmCard(
+    title: String, time: String, region: String, deadline: Long, color: WaveColor,
+    arrivalProgress: State<Float>? = null, stop: () -> Unit,
+) {
     val phase = rememberSunsetProgressPhase(4100)
     val colors = color.colors
     val rim = remember(colors) { Brush.linearGradient(listOf(
@@ -59,27 +66,36 @@ internal fun AlarmCard(title: String, time: String, region: String, deadline: Lo
         val narrow = cardWidth < 330.dp
         val largeText = LocalDensity.current.fontScale > 1.25f
         val shape = RoundedCornerShape(if (narrow) 26.dp else 31.dp)
-        Row(
-            Modifier.fillMaxWidth().heightIn(min = if (narrow) 90.dp else 98.dp)
-                .cardLight(phase, colors).clip(shape).cardGlass(phase, colors).border(1.dp, rim, shape)
-                .padding(horizontal = if (narrow) 11.dp else 15.dp, vertical = 10.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(if (narrow) 8.dp else 12.dp),
-        ) {
-            if (cardWidth >= 282.dp) CardBell(phase, if (narrow) 43.dp else 52.dp, colors)
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                BasicText(title, style = TextStyle(color = Color.White, fontWeight = FontWeight.ExtraBold,
-                    letterSpacing = (-.5f).sp), maxLines = if (largeText) 2 else 1,
-                    overflow = TextOverflow.Ellipsis, autoSize = TextAutoSize.StepBased(13.sp, 18.sp))
-                BasicText(listOf(time, region).filter(String::isNotBlank).joinToString(" · "),
-                    style = TextStyle(color = Color.White.copy(.94f)), maxLines = 1, overflow = TextOverflow.Ellipsis,
-                    autoSize = TextAutoSize.StepBased(12.sp, 14.sp))
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-                    if (!largeText) AlarmWave(phase, colors.highlight)
-                    AlarmCountdown(deadline, colors.highlight, TextStyle(fontSize = 13.sp, fontWeight = FontWeight.Bold))
+        Box(Modifier.fillMaxWidth().prayerGlassRebound(arrivalProgress, .07f, .95f)
+            .cardLight(phase, colors).clip(shape).border(1.dp, rim, shape)) {
+            Spacer(Modifier.matchParentSize()
+                .prayerPrismRefraction(PrayerPrism.Arrival, arrivalProgress, cardRim = true)
+                .cardGlass(phase, colors)
+                .then(if (arrivalProgress == null) Modifier
+                    else Modifier.prayerGlassHighlight(arrivalProgress, colors.highlight, start = .13f)))
+            Row(
+                Modifier.fillMaxWidth().heightIn(min = if (narrow) 90.dp else 98.dp)
+                    .padding(horizontal = if (narrow) 11.dp else 15.dp, vertical = 10.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(if (narrow) 8.dp else 12.dp),
+            ) {
+                if (cardWidth >= 282.dp) CardBell(phase, if (narrow) 43.dp else 52.dp, colors,
+                    Modifier.prayerGlassRebound(arrivalProgress, .14f, 1.18f))
+                Column(Modifier.weight(1f).prayerGlassRebound(arrivalProgress, .19f, .74f),
+                    verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                    BasicText(title, style = TextStyle(color = Color.White, fontWeight = FontWeight.ExtraBold,
+                        letterSpacing = (-.5f).sp), maxLines = if (largeText) 2 else 1,
+                        overflow = TextOverflow.Ellipsis, autoSize = TextAutoSize.StepBased(13.sp, 18.sp))
+                    BasicText(listOf(time, region).filter(String::isNotBlank).joinToString(" · "),
+                        style = TextStyle(color = Color.White.copy(.94f)), maxLines = 1, overflow = TextOverflow.Ellipsis,
+                        autoSize = TextAutoSize.StepBased(12.sp, 14.sp))
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                        if (!largeText) AlarmWave(phase, colors.highlight)
+                        AlarmCountdown(deadline, colors.highlight, TextStyle(fontSize = 13.sp, fontWeight = FontWeight.Bold))
+                    }
                 }
+                StopAlarmButton(phase, stop, (cardWidth * .33f).coerceIn(102.dp, 135.dp), largeText, colors)
             }
-            StopAlarmButton(phase, stop, (cardWidth * .33f).coerceIn(102.dp, 135.dp), largeText, colors)
         }
     }
 }
@@ -128,8 +144,8 @@ private fun DrawScope.gleam(brush: Brush, x: Float, y: Float, rx: Float, ry: Flo
 }
 
 @Composable
-private fun CardBell(phase: State<Float>, diameter: Dp, colors: AlarmColors) {
-    Box(Modifier.size(diameter).drawWithCache {
+private fun CardBell(phase: State<Float>, diameter: Dp, colors: AlarmColors, modifier: Modifier = Modifier) {
+    Box(modifier.size(diameter).drawWithCache {
         val glow = Brush.radialGradient(listOf(colors.halo.copy(.86f), Color.Transparent), Offset.Zero, 1f)
         val lens = Brush.verticalGradient(listOf(colors.light, colors.primary, colors.deep))
         val shine = Brush.radialGradient(listOf(Color(0x9FFFFFFF), Color.Transparent), Offset.Zero, 1f)

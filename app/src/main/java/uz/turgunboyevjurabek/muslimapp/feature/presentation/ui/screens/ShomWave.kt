@@ -91,6 +91,13 @@ internal class ShomWave(private val palette: ShomPalette) {
     private val secondLine = FloatArray(COUNT + 1)
 
     private val edge = across(palette.edge).stroke(2.1f).apply { setShadowLayer(14f, 0f, 0f, palette.halo) }
+    private val exitReflectionMatrix = Matrix()
+    private val exitReflectionGradient = LinearGradient(-1f, 0f, 1f, 0f,
+        intArrayOf(palette.reflected.alpha(0), palette.halo, 0xfffff8ea.toInt(), palette.reflected.alpha(0)),
+        floatArrayOf(0f, .39f, .57f, 1f), Shader.TileMode.CLAMP)
+    private val exitReflection = paint(exitReflectionGradient).stroke(2.6f).apply {
+        setShadowLayer(8f, 0f, 0f, palette.halo)
+    }
     private val rear = across(palette.rear).shadow(18f, -3f)
     private val rearLine = solid(palette.reflected.alpha(0xb5)).stroke(1f)
     private val depthMatrix = Matrix()
@@ -191,6 +198,15 @@ internal class ShomWave(private val palette: ShomPalette) {
             if (!reduced) bubbles(this, phase, t, tail)
         }
         canvas.strand(surface, edge)
+        if (progress > 0f && progress < .86f) {
+            val travel = smooth(progress / .75f)
+            exitReflectionMatrix.setScale(116f,1f)
+            exitReflectionMatrix.postTranslate(mix(-22f, WIDTH + 14f, travel),0f)
+            exitReflectionGradient.setLocalMatrix(exitReflectionMatrix)
+            exitReflection.alpha = (235f * smooth(progress / .14f) *
+                (1f - smooth((progress - .42f) / .44f))).roundToInt()
+            canvas.strand(surface, exitReflection)
+        }
         val spread = unit(pull * 1.25f + launch)
         if (!reduced && spread > .02f) droplets(canvas, peak, spread, t, progress)
     }

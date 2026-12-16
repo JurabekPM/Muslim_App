@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
@@ -33,7 +34,10 @@ import uz.turgunboyevjurabek.muslimapp.feature.data.reminder.alarmDeadline
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.theme.MuslimAppTheme
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.animation.PrayerPrism
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.animation.PrayerPrismPulse
+import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.animation.PrismSource
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.animation.prayerMotionEnabled
+import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.animation.prayerPrismRefraction
+import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.animation.rememberPrayerPrismProgress
 
 internal class PrayerAlarmActivity : ComponentActivity() {
     private var alarmIntent by mutableStateOf<Intent?>(null)
@@ -99,6 +103,7 @@ internal class PrayerAlarmActivity : ComponentActivity() {
             key(token) {
                 var active by remember { mutableStateOf(true) }
                 var dismissing by remember { mutableStateOf(false) }
+                var stopBounds by remember { mutableStateOf<Rect?>(null) }
                 fun finishCurrent() {
                     if (alarmIntent === current && !isFinishing) finishAndRemoveTask()
                 }
@@ -145,17 +150,24 @@ internal class PrayerAlarmActivity : ComponentActivity() {
                             }
                         }
                     } else {
+                        val progress = if (dismissing) {
+                            rememberPrayerPrismProgress(PrayerPrism.Dismiss, ::finishCurrent)
+                        } else null
+                        val source = PrismSource(surface = stopBounds)
                         Box(Modifier.fillMaxSize()) {
-                            if (shom) {
-                                ShomAlarmFace(title, time, region, deadline, active, ::stopFromLock, ::finishFace,
-                                    palette = color.palette)
-                            } else {
-                                BackHandler { stopCurrent(); finishFace() }
-                                AlarmFace(title, time, region, deadline, color, finish = ::finishFace, stop = ::stopFromLock)
+                            Box(Modifier.matchParentSize().prayerPrismRefraction(PrayerPrism.Dismiss, progress, source)) {
+                                if (shom) {
+                                    ShomAlarmFace(title, time, region, deadline, active, ::stopFromLock, ::finishFace,
+                                        palette = color.palette)
+                                } else {
+                                    BackHandler { stopCurrent(); finishFace() }
+                                    AlarmFace(title, time, region, deadline, color, finish = ::finishFace,
+                                        stop = ::stopFromLock, onStopBounds = { stopBounds = it }, exitProgress = progress)
+                                }
                             }
-                            if (dismissing) {
-                                PrayerPrismPulse(PrayerPrism.Dismiss, color.colors.highlight.toArgb(),
-                                    Modifier.matchParentSize(), onFinished = ::finishCurrent)
+                            if (progress != null) {
+                                PrayerPrismPulse(PrayerPrism.Dismiss, color.colors.highlight.toArgb(), progress,
+                                    Modifier.matchParentSize(), source)
                             }
                         }
                     }
