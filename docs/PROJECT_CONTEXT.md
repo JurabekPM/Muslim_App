@@ -1,6 +1,12 @@
 # Muslim App davom ettirish qaydi
 
-Oxirgi yangilanish 2026-12-14. Ushbu qayd foydalanuvchining suhbatdagi qarorlari va tekshirilgan kod holati asosida tuzildi. Keyingi ish tugagach qaydni yangilash uchun ildizdagi `AGENTS.md` ko‘rsatmalarini o‘qing.
+Oxirgi yangilanish 2026-12-16. Ushbu qayd foydalanuvchining suhbatdagi qarorlari va tekshirilgan kod holati asosida tuzildi. Keyingi ish tugagach qaydni yangilash uchun ildizdagi `AGENTS.md` ko‘rsatmalarini o‘qing.
+
+## Shisha sinishi va signal animatsiyalari
+
+2026-12-16. Tasbix maqsadga yetganda jilo tugma qirrasida yig‘ilib, keyin ekran bo‘ylab yoyiladi. U o‘tgan joylarda tasvir qisqa muddat egiladi, yakuniy sanoq atrofi himoyalangan. Qulf ekranida «Klassik» tugmasi va «To‘lqinli» paneli yuqoriga chiqayotganda ularning qirralari bo‘ylab jilo yuradi. «To‘xtatish» signalli ijroni darhol tugatadi. Ochiq telefonda rangli aks ixcham karta ochilayotgan paytda ekranga yoyiladi. Tashqi qatlam rangli aksni chizadi, tasvirning optik sinishi esa ilovaning o‘z oynasi va signal kartasida chiziladi.
+
+Debug APK va qurilma test APK’si yig‘ildi. 85 ta unit test o‘tdi. Release lint 0 ta xato va avvalgi 6 ta ogohlantirishni qayd etdi. Samsung SM-S916N’da ADB orqali 8 ta sinov o‘tdi. Tasbixda effekt bir marta chiqishi, fon piksellari siljishi va sanoq hududi barqarorligi tasdiqlandi. Sinov signalida bosh ekran hamda Android Sozlamalari ustida bitta karta chiqdi, vaqtinchalik aks olib tashlandi, kartadagi «To‘xtatish» ishladi va karta qayta ochilganda aks takrorlanmadi. Qulfdagi ikkala uslubda surishni bekor qilish signalni davom ettirdi, tasdiqlab qo‘yib yuborish esa uni darhol to‘xtatdi. Yangi debug APK Samsung’da qoldirildi. Emulyator ishlatilmadi.
 
 ## Tasbix va signalning rangli shisha effekti
 

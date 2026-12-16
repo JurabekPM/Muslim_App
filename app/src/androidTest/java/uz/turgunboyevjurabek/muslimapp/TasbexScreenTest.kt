@@ -1,17 +1,23 @@
 package uz.turgunboyevjurabek.muslimapp
 
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.DatePickerDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Surface
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.toPixelMap
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
@@ -44,6 +50,7 @@ import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.lifecycle.ViewModelStore
+import androidx.test.filters.SdkSuppress
 import androidx.test.platform.app.InstrumentationRegistry
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -56,6 +63,7 @@ import kotlinx.coroutines.withTimeout
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
+import org.junit.Assume.assumeFalse
 import org.junit.Rule
 import org.junit.Test
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.state.preferences.CounterViewModel
@@ -63,10 +71,14 @@ import uz.turgunboyevjurabek.muslimapp.feature.data.repository.DataStoreTasbihRe
 import uz.turgunboyevjurabek.muslimapp.feature.domain.model.DhikrSession
 import uz.turgunboyevjurabek.muslimapp.feature.domain.model.TasbihFeedbackOption
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.theme.MuslimAppTheme
+import uz.turgunboyevjurabek.muslimapp.feature.presentation.theme.prefersLightweightRendering
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.animation.AnimatedCounter
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.animation.PrayerPrism
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.animation.PrayerPrismPulse
+import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.animation.PrismSource
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.animation.prayerMotionEnabled
+import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.animation.prayerPrismRefraction
+import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.animation.rememberPrayerPrismProgress
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.screens.TasbexHistorySheet
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.screens.TasbexScreen
 import java.io.File
@@ -79,6 +91,48 @@ import kotlin.math.abs
 class TasbexScreenTest {
     @get:Rule
     val compose = createComposeRule()
+
+    @Test
+    @SdkSuppress(minSdkVersion = 33)
+    fun completionGlassBendsBackgroundAndKeepsTheCountAreaStill() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        assumeFalse(context.prefersLightweightRendering())
+        val phase = mutableFloatStateOf(0f)
+        val readable = Rect(110f, 250f, 220f, 330f)
+        val source = PrismSource(Rect(70f, 360f, 270f, 560f), readable)
+        compose.setContent {
+            Box(Modifier.fillMaxSize().testTag("sample")) {
+                Canvas(Modifier.matchParentSize().prayerPrismRefraction(PrayerPrism.Tasbex, phase, source)) {
+                    drawRect(Color.White)
+                    for (x in 0 until size.width.toInt() step 12) {
+                        drawRect(Color.Black, Offset(x.toFloat(), 0f), Size(6f, size.height))
+                    }
+                }
+            }
+        }
+        val sample = compose.onNodeWithTag("sample")
+        val idle = sample.captureToImage().toPixelMap()
+        compose.runOnIdle { phase.floatValue = .25f }
+        val swept = sample.captureToImage().toPixelMap()
+        var moved = 0
+        for (y in 120 until 600 step 4) {
+            for (x in 48 until 320) {
+                // Sampling the render layer can round by one 8-bit color step even at zero displacement.
+                val delta = abs(idle[x, y].red - swept[x, y].red)
+                if (readable.contains(Offset(x.toFloat(), y.toFloat()))) {
+                    assertTrue("The count area moved at ($x, $y)", delta <= 2f / 255f)
+                } else if (delta > .12f) {
+                    moved++
+                }
+            }
+        }
+        assertTrue("The glass must move the pixels underneath it ($moved changed)", moved > 20)
+        compose.runOnIdle { phase.floatValue = 1f }
+        val settled = sample.captureToImage().toPixelMap()
+        for (y in 120 until 600 step 20) {
+            for (x in 48 until 320 step 4) assertEquals(idle[x, y], settled[x, y])
+        }
+    }
 
     @Test
     fun tapsCountOnceAndResetArchivesAfterConfirmation() {
@@ -313,7 +367,7 @@ class TasbexScreenTest {
         val viewModels = ViewModelStore().apply { put("tasbih", viewModel) }
         val darkTheme = mutableStateOf(false)
         fun label(id: Int) = compose.onNodeWithText(context.getString(id))
-        val pulseOrigin = mutableStateOf<Offset?>(null)
+        val pulseSource = mutableStateOf<PrismSource?>(null)
 
         try {
             runBlocking {
@@ -323,13 +377,19 @@ class TasbexScreenTest {
             compose.setContent {
                 MuslimAppTheme(darkTheme = darkTheme.value) {
                     Surface {
+                        val source = pulseSource.value
+                        val progress = if (source != null) {
+                            rememberPrayerPrismProgress(PrayerPrism.Tasbex) { pulseSource.value = null }
+                        } else null
                         Box(Modifier.fillMaxSize()) {
-                            Box(Modifier.padding(vertical = 48.dp)) {
-                                TasbexScreen(viewModel) { pulseOrigin.value = it }
+                            Box(Modifier.matchParentSize()
+                                .prayerPrismRefraction(PrayerPrism.Tasbex, progress, source ?: PrismSource())
+                                .padding(vertical = 48.dp)) {
+                                TasbexScreen(viewModel) { pulseSource.value = it }
                             }
-                            pulseOrigin.value?.let { origin ->
-                                PrayerPrismPulse(PrayerPrism.Tasbex, 0xFFFFB54F.toInt(), Modifier.matchParentSize(),
-                                    origin) { pulseOrigin.value = null }
+                            if (source != null && progress != null) {
+                                PrayerPrismPulse(PrayerPrism.Tasbex, 0xFFFFB54F.toInt(), progress,
+                                    Modifier.matchParentSize(), source)
                             }
                         }
                     }

@@ -11,6 +11,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shadow
@@ -38,7 +39,7 @@ private val ClockFont = FontFamily(Font(R.font.alarm_digits, FontWeight(610)))
 @Composable
 internal fun AlarmFace(
     title: String, time: String, region: String, deadline: Long, color: WaveColor = WaveColor.Sunset,
-    finish: () -> Unit, stop: () -> Unit,
+    finish: () -> Unit, onStopBounds: (Rect) -> Unit = {}, stop: () -> Unit,
 ) {
     val phase = rememberSunsetProgressPhase(6400)
     Box(Modifier.fillMaxSize()) {
@@ -50,13 +51,15 @@ internal fun AlarmFace(
                 val compact = maxHeight < 400.dp
                 Row(Modifier.widthIn(max = 1000.dp).fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     AlarmIdentity(title, time, region, phase, color.colors, Modifier.weight(1f))
-                    AlarmDismissControls(deadline, phase, stop, finish, screenHeight, color.colors, Modifier.weight(1f), compact)
+                    AlarmDismissControls(deadline, phase, stop, finish, screenHeight, color.colors,
+                        Modifier.weight(1f), compact, onStopBounds)
                 }
             } else {
                 val compact = maxHeight < 600.dp
                 Column(Modifier.widthIn(max = 480.dp).fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
                     AlarmIdentity(title, time, region, phase, color.colors, Modifier.fillMaxWidth().weight(1f))
-                    AlarmDismissControls(deadline, phase, stop, finish, screenHeight, color.colors, compact = compact)
+                    AlarmDismissControls(deadline, phase, stop, finish, screenHeight, color.colors,
+                        compact = compact, onStopBounds = onStopBounds)
                 }
             }
         }

@@ -26,7 +26,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.navigation.compose.NavHost
@@ -39,6 +38,9 @@ import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.animation.screenF
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.animation.screenFadeOutMillis
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.animation.PrayerPrism
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.animation.PrayerPrismPulse
+import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.animation.PrismSource
+import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.animation.prayerPrismRefraction
+import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.animation.rememberPrayerPrismProgress
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.screens.DayOf30Screen
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.screens.Dayof7Screen
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.screens.MainScreen
@@ -109,7 +111,13 @@ internal fun MuslimApp(
         ) {
             val chromeBackdrop = rememberHazeState()
             var manualRegionChanged by remember { mutableStateOf(false) }
-            var tasbexPulse by remember(entry) { mutableStateOf<Pair<Long, Offset>?>(null) }
+            var tasbexPulse by remember(entry) { mutableStateOf<Pair<Long, PrismSource>?>(null) }
+            val tasbexSource = tasbexPulse?.second ?: PrismSource()
+            val tasbexProgress = tasbexPulse?.let { (event, _) ->
+                key(event) {
+                    rememberPrayerPrismProgress(PrayerPrism.Tasbex) { tasbexPulse = null }
+                }
+            }
             val hasOwnBars = when (entry?.destination?.route) {
                 AppRoute.REGIONS, AppRoute.MOSQUES, AppRoute.REMINDERS, AppRoute.ALARM_STYLE, AppRoute.APPEARANCE -> true
                 else -> false
@@ -117,7 +125,8 @@ internal fun MuslimApp(
 
             Scaffold(
                 modifier = Modifier
-                    .fillMaxSize(),
+                    .fillMaxSize()
+                    .prayerPrismRefraction(PrayerPrism.Tasbex, tasbexProgress, tasbexSource),
                 topBar = {
                     if (!hasOwnBars) {
                         val route = entry?.destination?.route
@@ -306,12 +315,9 @@ internal fun MuslimApp(
                     }
                 }
             }
-            tasbexPulse?.let { (event, origin) ->
-                key(event) {
-                    PrayerPrismPulse(PrayerPrism.Tasbex, 0xFFFFB54F.toInt(), Modifier.fillMaxSize(), origin) {
-                        tasbexPulse = null
-                    }
-                }
+            if (tasbexProgress != null) {
+                PrayerPrismPulse(PrayerPrism.Tasbex, 0xFFFFB54F.toInt(), tasbexProgress,
+                    Modifier.fillMaxSize(), tasbexSource)
             }
         }
     }

@@ -24,6 +24,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.draw.dropShadow
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
@@ -33,6 +34,8 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -48,6 +51,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 import uz.turgunboyevjurabek.muslimapp.R
+import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.animation.prayerGlassHighlight
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.pressScale
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.rememberPressScale
 import kotlin.math.roundToInt
@@ -62,6 +66,7 @@ internal fun AlarmDismissControls(
     colors: AlarmColors,
     modifier: Modifier = Modifier,
     compact: Boolean = false,
+    onStopBounds: (Rect) -> Unit = {},
 ) {
     val lift = remember(deadline) { mutableFloatStateOf(0f) }
     val flight = remember(deadline) { mutableFloatStateOf(0f) }
@@ -102,7 +107,7 @@ internal fun AlarmDismissControls(
             AlarmCountdown(deadline, color = Color.White, textStyle = MaterialTheme.typography.titleMedium)
         }
         SwipeArrows(phase, lift, flight, screenHeight, compact, colors)
-        GlassStopButton(phase, lift, flight, screenHeight, compact, colors) {
+        GlassStopButton(phase, lift, flight, screenHeight, compact, colors, onStopBounds) {
             dismiss()
         }
         // Both labels determine the height, even when only one wraps at a large font scale.
@@ -219,11 +224,12 @@ private fun SwipeArrows(
 @Composable
 private fun GlassStopButton(
     phase: State<Float>, lift: State<Float>, flight: State<Float>,
-    screenHeight: Dp, compact: Boolean, colors: AlarmColors, stop: () -> Unit,
+    screenHeight: Dp, compact: Boolean, colors: AlarmColors, onStopBounds: (Rect) -> Unit, stop: () -> Unit,
 ) {
     val interaction = remember { MutableInteractionSource() }
     val widthFraction = if (compact) .79f else .72f
     Box(Modifier.fillMaxWidth(widthFraction).heightIn(min = if (compact) 52.dp else 62.dp)
+        .onGloballyPositioned { onStopBounds(it.boundsInRoot()) }
         .clickable(interactionSource = interaction, indication = null, role = Role.Button, onClick = stop),
         contentAlignment = Alignment.Center) {
         Box(Modifier.fillMaxWidth().heightIn(min = if (compact) 52.dp else 62.dp).graphicsLayer {
@@ -254,6 +260,7 @@ private fun GlassStopButton(
                 .glassGlow(lift, colors)
                 .clip(CircleShape)
                 .stopGlass(phase, lift, colors)
+                .prayerGlassHighlight(flight, colors.highlight)
                 .border(1.25.dp, colors.rim, CircleShape))
             Row(Modifier.padding(horizontal = 10.dp, vertical = 6.dp).graphicsLayer {
                 val fade = smooth(lift.value * 2f)

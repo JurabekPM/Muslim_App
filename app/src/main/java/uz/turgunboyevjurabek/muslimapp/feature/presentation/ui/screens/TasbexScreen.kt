@@ -51,7 +51,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.onGloballyPositioned
-import androidx.compose.ui.layout.positionInRoot
+import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.dropShadow
 import androidx.compose.ui.draw.shadow
@@ -89,6 +90,7 @@ import uz.turgunboyevjurabek.muslimapp.feature.presentation.state.preferences.Co
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.theme.LocalLightweightRendering
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.animation.AnimatedCounter
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.animation.CounterTapCadence
+import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.animation.PrismSource
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.PressIconButton
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.pressScale
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.rememberPressScale
@@ -104,7 +106,7 @@ import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.shape.MorphPolygo
 private enum class TasbexDialog { History, Reset, Goal, Feedback }
 
 @Composable
-fun TasbexScreen(viewModel: CounterViewModel, onGoalReached: (Offset) -> Unit = {}) {
+internal fun TasbexScreen(viewModel: CounterViewModel, onGoalReached: (PrismSource) -> Unit = {}) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val counter = state
     if (counter == null) {
@@ -119,7 +121,8 @@ fun TasbexScreen(viewModel: CounterViewModel, onGoalReached: (Offset) -> Unit = 
 
     var dialog by rememberSaveable { mutableStateOf<TasbexDialog?>(null) }
     var completedTarget by remember { mutableStateOf<Int?>(null) }
-    var countOrigin by remember { mutableStateOf(Offset.Unspecified) }
+    var buttonBounds by remember { mutableStateOf<Rect?>(null) }
+    var countBounds by remember { mutableStateOf<Rect?>(null) }
     val resetId = counter.history.firstOrNull()?.finishedAtMillis
     val historyDust = rememberDustFeedback()
     val buttonDust = rememberDustFeedback()
@@ -206,6 +209,14 @@ fun TasbexScreen(viewModel: CounterViewModel, onGoalReached: (Offset) -> Unit = 
                 }
                 AnimatedCounter(
                     count = counter.count,
+                    modifier = Modifier.onGloballyPositioned { coordinates ->
+                        val bounds = coordinates.boundsInRoot()
+                        val halfWidth = minOf(bounds.width / 2f, bounds.height * .31f * counter.count.toString().length)
+                        countBounds = Rect(
+                            bounds.center.x - halfWidth, bounds.top + bounds.height * .24f,
+                            bounds.center.x + halfWidth, bounds.bottom - bounds.height * .24f,
+                        )
+                    },
                     resetId = resetId,
                     rollDurationMillis = rollDurationMillis,
                     rollPadding = when {
@@ -246,8 +257,7 @@ fun TasbexScreen(viewModel: CounterViewModel, onGoalReached: (Offset) -> Unit = 
                     fraction = counter.target?.let { counter.count.coerceAtMost(it).toFloat() / it },
                     dust = buttonDust,
                     modifier = Modifier.onGloballyPositioned { coordinates ->
-                        countOrigin = coordinates.positionInRoot() +
-                            Offset(coordinates.size.width / 2f, coordinates.size.height / 2f)
+                        buttonBounds = coordinates.boundsInRoot()
                     },
                     onClick = {
                         recordTap()
@@ -255,7 +265,7 @@ fun TasbexScreen(viewModel: CounterViewModel, onGoalReached: (Offset) -> Unit = 
                             if (reachedTarget != null) {
                                 completedTarget = reachedTarget
                                 completionDust?.play(DustMotion.Gather)
-                                onGoalReached(countOrigin)
+                                onGoalReached(PrismSource(buttonBounds, countBounds))
                             }
                             feedbackPlayer.play(feedback, completed = reachedTarget != null)
                         }
