@@ -2,14 +2,17 @@ package uz.turgunboyevjurabek.muslimapp
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.DatePickerDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
@@ -131,6 +134,63 @@ class TasbexScreenTest {
         val settled = sample.captureToImage().toPixelMap()
         for (y in 120 until 600 step 20) {
             for (x in 48 until 320 step 4) assertEquals(idle[x, y], settled[x, y])
+        }
+    }
+
+    @Test
+    @SdkSuppress(minSdkVersion = 33)
+    fun completionLightPassesBehindTheCountInBothThemes() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        assumeFalse(context.prefersLightweightRendering())
+        val phase = mutableFloatStateOf(0f)
+        val darkTheme = mutableStateOf(true)
+        val protectCount = mutableStateOf(true)
+        compose.setContent {
+            MuslimAppTheme(darkTheme = darkTheme.value) {
+                Surface(color = MaterialTheme.colorScheme.background, contentColor = MaterialTheme.colorScheme.onBackground) {
+                    BoxWithConstraints(Modifier.fillMaxSize().testTag("completion_glass")) {
+                        val centerX = constraints.maxWidth / 2f
+                        val centerY = constraints.maxHeight / 2f
+                        val span = minOf(constraints.maxWidth, constraints.maxHeight).toFloat()
+                        val source = PrismSource(
+                            surface = Rect(centerX - span * .16f, centerY + span * .08f,
+                                centerX + span * .16f, centerY + span * .40f),
+                            readable = if (protectCount.value) {
+                                Rect(centerX - span * .12f, centerY - span * .12f,
+                                    centerX + span * .12f, centerY + span * .12f)
+                            } else null,
+                        )
+                        AnimatedCounter(5, Modifier.align(Alignment.Center))
+                        PrayerPrismPulse(PrayerPrism.Tasbex, 0xFFFFB54F.toInt(), phase,
+                            Modifier.matchParentSize(), source)
+                    }
+                }
+            }
+        }
+        val screen = compose.onNodeWithTag("completion_glass")
+        for (dark in listOf(true, false)) {
+            compose.runOnIdle {
+                darkTheme.value = dark
+                protectCount.value = true
+                phase.floatValue = 0f
+            }
+            val idle = screen.captureToImage().toPixelMap()
+            compose.runOnIdle { phase.floatValue = .34f }
+            val withProtection = screen.captureToImage().toPixelMap()
+            compose.runOnIdle { protectCount.value = false }
+            val fullLight = screen.captureToImage().toPixelMap()
+            val centerX = idle.width / 2
+            val centerY = idle.height / 2
+            val radius = (minOf(idle.width, idle.height) * .10f).toInt()
+            var lit = 0
+            for (y in centerY - radius..centerY + radius step 4) {
+                for (x in centerX - radius..centerX + radius step 4) {
+                    val pixel = withProtection[x, y]
+                    assertEquals("Count protection changed the background light at ($x, $y)", fullLight[x, y], pixel)
+                    if (abs(pixel.red - idle[x, y].red) > .03f || abs(pixel.blue - idle[x, y].blue) > .03f) lit++
+                }
+            }
+            assertTrue("The glow must be visible inside the former cutout (dark=$dark)", lit > 20)
         }
     }
 

@@ -105,6 +105,8 @@ internal fun Modifier.prayerPrismRefraction(
         val phase = progress.value
         renderEffect = if (phase > 0f && phase < 1f && size.width > 0f && size.height > 0f) {
             refraction.setFrame(effect, size.width, size.height, phase, source)
+            val readable = source.readable ?: Rect.Zero
+            refraction.setFloatUniform("readable", readable.left, readable.top, readable.right, readable.bottom)
             RenderEffect.createRuntimeShaderEffect(refraction, "image").asComposeRenderEffect()
         } else null
     }
@@ -204,12 +206,10 @@ private fun runtimeShader(source: String): RuntimeShader? =
 @RequiresApi(33)
 private fun RuntimeShader.setFrame(effect: PrayerPrism, width: Float, height: Float, phase: Float, source: PrismSource) {
     val bounds = source.surface
-    val readable = source.readable ?: Rect.Zero
     setFloatUniform("viewport", width, height)
     setFloatUniform("origin", bounds?.center?.x ?: width * .5f, bounds?.center?.y ?: height * effect.originY)
     setFloatUniform("halfSize", (bounds?.width ?: width * .38f) * .5f, (bounds?.height ?: width * .28f) * .5f)
     setFloatUniform("phase", phase)
-    setFloatUniform("readable", readable.left, readable.top, readable.right, readable.bottom)
 }
 
 // Work in view pixels so the light starts at the control's measured rim on tablets too.
@@ -219,7 +219,6 @@ private const val WaveGeometry = """
     uniform float2 halfSize;
     uniform float phase;
     uniform float rise;
-    uniform float4 readable;
 
     float beam(float distance, float width) {
         float t = distance / width;
@@ -228,12 +227,6 @@ private const val WaveGeometry = """
 
     float pulse() {
         return smoothstep(0.0,0.17,phase) * (1.0 - smoothstep(0.63,1.0,phase));
-    }
-
-    float allowLight(float2 point) {
-        float2 outside = max(max(readable.xy - point, point - readable.zw), float2(0.0));
-        float edge = smoothstep(2.0,28.0,length(outside));
-        return mix(1.0,edge,step(1.0,readable.z - readable.x));
     }
 
     float4 waveAt(float2 point) {
@@ -267,7 +260,7 @@ private const val SpectralShader = WaveGeometry + """
         float focus = 0.53 + 0.47 * (0.5 + 0.5 * sin(wave.w * 2.0 - phase * 5.5));
         float3 pearl = mix(float3(0.62,0.80,1.0),float3(1.0,0.85,0.70),0.5 + 0.5 * drift);
         float3 colors = mix(float3(tint.rgb),pearl,0.44 + light * 0.20);
-        float alpha = (light * 0.24 + veil * 0.21 + wake * 0.13) * pulse() * focus * allowLight(point);
+        float alpha = (light * 0.24 + veil * 0.21 + wake * 0.13) * pulse() * focus;
         return half4(half3(colors * alpha),half(alpha));
     }
 """
@@ -275,6 +268,15 @@ private const val SpectralShader = WaveGeometry + """
 private const val RefractionShader = WaveGeometry + """
     uniform shader image;
     uniform float cardRim;
+    uniform float4 readable;
+
+    float refractionAmount(float2 point) {
+        float2 halfBounds = (readable.zw - readable.xy) * 0.5;
+        float2 center = (readable.xy + readable.zw) * 0.5;
+        float distance = length((point - center) / max(halfBounds,float2(1.0)));
+        // An ellipse encloses the glyphs and feathers into the surrounding refraction.
+        return mix(1.0,smoothstep(1.42,2.55,distance),step(0.5,halfBounds.x));
+    }
 
     half4 sampleAt(float2 point) {
         return image.eval(clamp(point,float2(0.5),viewport - float2(0.5)));
@@ -298,7 +300,7 @@ private const val RefractionShader = WaveGeometry + """
             float lens = beam(lag + 0.35,1.14);
             float recoil = beam(lag + 1.54,1.25);
             float bend = sin((lag + 0.55) * 2.8) * lens - 0.40 * sin((lag + 1.64) * 3.5) * recoil;
-            float strength = pulse() * allowLight(point);
+            float strength = pulse() * refractionAmount(point);
             float2 tangent = float2(-wave.z,wave.y);
             float sway = sin(wave.w * 3.0 - phase * 12.0) * 0.28 * lens;
             offset = (wave.yz * bend + tangent * sway) * unit * 0.041 * strength;
