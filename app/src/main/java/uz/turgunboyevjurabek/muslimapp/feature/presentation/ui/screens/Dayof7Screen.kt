@@ -25,6 +25,7 @@ import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.Prayer
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.ScheduleRegion
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.scheduleDate
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.rememberPrayerTimes
+import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.ConfirmRegionSchedule
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.rememberPrayerClock
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.ScheduleRefresh
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.SavedScheduleLabel
@@ -74,6 +75,8 @@ fun Dayof7Screen(
     schedule: PrayerScheduleViewModel,
     bottomPadding: Dp,
     topPadding: Dp,
+    pendingRegion: String? = null,
+    onRegionScheduleReady: (String) -> Unit = {},
 ) {
     val selection by selectRegionViewModel.selection.collectAsStateWithLifecycle()
     val region = selection?.region
@@ -81,6 +84,9 @@ fun Dayof7Screen(
     val connection by schedule.connection.collectAsStateWithLifecycle()
     val key = region?.let { ScheduleDay(it, now.toLocalDate()) }
     val load = rememberPrayerTimes(schedule.weekly, key, connection)
+    ConfirmRegionSchedule(
+        pendingRegion, region?.slug, load.snapshot?.period, now.toLocalDate().toString(), onRegionScheduleReady,
+    )
     val savedLabel = load.savedLabel(connection, now.toLocalDate().toString())
     val refresh: () -> Unit = { key?.let { schedule.weekly.load(it, force = true) } }
 

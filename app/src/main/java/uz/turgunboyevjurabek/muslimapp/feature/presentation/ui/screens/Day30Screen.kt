@@ -31,6 +31,7 @@ import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.Prayer
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.ScheduleRegion
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.scheduleDate
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.rememberPrayerTimes
+import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.ConfirmRegionSchedule
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.rememberPrayerClock
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.ScheduleRefresh
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.SavedScheduleLabel
@@ -52,6 +53,8 @@ fun DayOf30Screen(
     schedule: PrayerScheduleViewModel,
     bottomPadding: Dp,
     topPadding: Dp,
+    pendingRegion: String? = null,
+    onRegionScheduleReady: (String) -> Unit = {},
 ) {
     val calendarViewModel: CalendarViewModel = androidx.lifecycle.viewmodel.compose.viewModel()
     val calendar by calendarViewModel.uiState.collectAsStateWithLifecycle()
@@ -61,6 +64,9 @@ fun DayOf30Screen(
     val connection by schedule.connection.collectAsStateWithLifecycle()
     val key = region?.let { ScheduleMonth(it, requestedMonth) }
     val load = rememberPrayerTimes(schedule.monthly, key, connection)
+    ConfirmRegionSchedule(
+        pendingRegion, region?.slug, load.snapshot?.period, requestedMonth.toString(), onRegionScheduleReady,
+    )
     val savedLabel = load.savedLabel(connection, requestedMonth.toString())
     val month = load.snapshot?.period?.let { runCatching { YearMonth.parse(it) }.getOrNull() } ?: requestedMonth
     val calendarDates = if (month == requestedMonth) calendar.dates else remember(month) { calendarDatesFor(month) }

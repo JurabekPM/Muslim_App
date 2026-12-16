@@ -1,5 +1,6 @@
 package uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.screens
 
+import android.os.SystemClock
 import androidx.compose.ui.res.stringResource
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateFloatAsState
@@ -12,7 +13,11 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
@@ -27,6 +32,7 @@ import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.drawText
@@ -37,6 +43,9 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import uz.turgunboyevjurabek.muslimapp.R
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.state.qibla.QiblaState
+import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.animation.prismEase
+import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.animation.rememberPrismAccent
+import kotlinx.coroutines.delay
 import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.sin
@@ -51,6 +60,19 @@ internal fun QiblaCompassDial(state: State<QiblaState>, facingQibla: Boolean, ma
         label = "Qibla arc closing",
     )
     val glow = remember { Animatable(0f) }
+    var prismEvent by remember { mutableIntStateOf(0) }
+    var lastPrismAt by remember { mutableLongStateOf(-1_600L) }
+    val prism = rememberPrismAccent(prismEvent)
+    LaunchedEffect(facingQibla) {
+        if (facingQibla) {
+            delay(135L)
+            val now = SystemClock.elapsedRealtime()
+            if (now - lastPrismAt >= 1_600L) {
+                lastPrismAt = now
+                prismEvent++
+            }
+        }
+    }
     LaunchedEffect(facingQibla) {
         if (facingQibla) {
             glow.animateTo(1f, tween(190))
@@ -70,6 +92,7 @@ internal fun QiblaCompassDial(state: State<QiblaState>, facingQibla: Boolean, ma
     Box(
         Modifier.widthIn(max = maxWidth).fillMaxWidth().aspectRatio(1f)
             .semantics { contentDescription = compassDescription }
+            .then(if (prism != null) Modifier.testTag("prayer_prism_qibla") else Modifier)
             .drawWithCache {
                 val center = Offset(size.width / 2f, size.height / 2f)
                 val radius = size.minDimension * 0.42f
@@ -79,6 +102,11 @@ internal fun QiblaCompassDial(state: State<QiblaState>, facingQibla: Boolean, ma
                 val arcBounds = center - Offset(trackRadius, trackRadius)
                 val arcSize = Size(trackRadius * 2, trackRadius * 2)
                 val accent = colors.primary
+                val ringPrism = Brush.sweepGradient(
+                    0f to Color.Transparent, .61f to Color.Transparent,
+                    .83f to accent, .94f to lerp(accent, colors.onSurface, .36f),
+                    1f to Color.Transparent, center = center,
+                )
                 val face = lerp(colors.surface, colors.primaryContainer, 0.60f)
                 val trackColor = lerp(colors.primaryContainer, accent, 0.16f)
                 val dialFill = Brush.radialGradient(
@@ -159,6 +187,7 @@ internal fun QiblaCompassDial(state: State<QiblaState>, facingQibla: Boolean, ma
                 }
                 val trackStroke = Stroke(radius * 0.068f)
                 val rimStroke = Stroke(1.dp.toPx())
+                val prismStroke = Stroke(3.dp.toPx())
                 val arcStroke = Stroke(3.dp.toPx(), cap = StrokeCap.Round)
                 val majorTickStroke = Stroke(2.dp.toPx(), cap = StrokeCap.Round)
                 val minorTickStroke = Stroke(1.dp.toPx(), cap = StrokeCap.Round)
@@ -175,6 +204,12 @@ internal fun QiblaCompassDial(state: State<QiblaState>, facingQibla: Boolean, ma
                     drawCircle(trackColor, trackRadius, style = trackStroke)
                     if (light > 0f) drawCircle(ringGlow, glowRadius, alpha = light)
                     drawCircle(accent.copy(alpha = 0.16f + light * 0.64f), radius, style = rimStroke)
+                    prism?.value?.let { moment ->
+                        val fade = prismEase(moment / .20f) * (1f - prismEase((moment - .48f) / .52f))
+                        rotate(moment * 360f - 90f, pivot = center) {
+                            drawCircle(ringPrism, radius, center, alpha = fade, style = prismStroke)
+                        }
+                    }
                     rotate(-displayHeading, pivot = center) {
                         drawPath(ticks, colors.onSurfaceVariant.copy(alpha = 0.65f), style = minorTickStroke)
                         drawPath(majorTicks, accent, style = majorTickStroke)

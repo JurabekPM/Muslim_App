@@ -4,6 +4,7 @@ import android.animation.ValueAnimator
 import android.content.Context
 import android.graphics.Canvas as AndroidCanvas
 import android.graphics.Color
+import android.graphics.LinearGradient
 import android.graphics.Paint
 import android.graphics.RadialGradient
 import android.graphics.RenderEffect
@@ -19,7 +20,9 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
@@ -30,10 +33,12 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color as ComposeColor
 import androidx.compose.ui.graphics.asComposeRenderEffect
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
+import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.nativeCanvas
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
@@ -48,6 +53,7 @@ internal enum class PrayerPrism(val durationMillis: Int, val originY: Float, val
     Tasbex(1_600, .66f, .04f),
     Dismiss(1_250, .86f, .34f),
     Arrival(1_550, .08f, 0f),
+    Accent(620, .50f, 0f),
 }
 
 internal data class PrismSource(val surface: Rect? = null, val readable: Rect? = null)
@@ -98,6 +104,7 @@ internal fun Modifier.prayerPrismRefraction(
     val refraction = remember(effect, cardRim) {
         runtimeShader(RefractionShader)?.apply {
             setFloatUniform("rise", effect.rise)
+            setFloatUniform("wideArrival", if (effect == PrayerPrism.Arrival && !cardRim) 1f else 0f)
             setFloatUniform("cardRim", if (cardRim) 1f else 0f)
         }
     } ?: return this
@@ -112,10 +119,17 @@ internal fun Modifier.prayerPrismRefraction(
     }
 }
 
-internal class PrayerPrismPainter(private val effect: PrayerPrism, tint: Int, lightweight: Boolean) {
+internal class PrayerPrismPainter(
+    private val effect: PrayerPrism,
+    tint: Int,
+    lightweight: Boolean,
+    private val featherEdges: Boolean = false,
+) {
     private val spectral = if (!lightweight && Build.VERSION.SDK_INT >= 33) runtimeShader(SpectralShader)?.apply {
         setColorUniform("tint", tint)
         setFloatUniform("rise", effect.rise)
+        setFloatUniform("wideArrival", if (effect == PrayerPrism.Arrival) 1f else 0f)
+        setFloatUniform("featherEdges", if (featherEdges) 1f else 0f)
     } else null
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { shader = spectral }
     private val fallback = Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -125,6 +139,14 @@ internal class PrayerPrismPainter(private val effect: PrayerPrism, tint: Int, li
             floatArrayOf(0f, .22f, .43f, .64f, .76f, .90f, 1f), Shader.TileMode.CLAMP,
         )
     }
+    private val wideFallback = if (effect == PrayerPrism.Arrival) Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        shader = LinearGradient(
+            0f, -1f, 0f, 1f,
+            intArrayOf(Color.TRANSPARENT, 0x297FCAFF, (tint and 0x00FFFFFF) or 0x79000000,
+                0x7BEAF9FF, 0x2BFFCF90, Color.TRANSPARENT),
+            floatArrayOf(0f, .26f, .48f, .59f, .76f, 1f), Shader.TileMode.CLAMP,
+        )
+    } else null
 
     fun draw(canvas: AndroidCanvas, width: Float, height: Float, progress: Float, source: PrismSource = PrismSource()) {
         if (width <= 0f || height <= 0f || progress <= 0f || progress >= 1f) return
@@ -137,6 +159,30 @@ internal class PrayerPrismPainter(private val effect: PrayerPrism, tint: Int, li
         val x = bounds?.center?.x ?: width * .5f
         val y = bounds?.center?.y ?: height * effect.originY
         val spread = prismEase((progress - .13f) / .77f)
+        if (featherEdges) {
+            // Fit the software gradient inside its surface so its transparent edge is never cut off.
+            val center = width * (.43f + .13f * spread)
+            val rx = minOf(center, width - center) * (.55f + .45f * spread)
+            val ry = height * (.32f + .18f * spread)
+            val fade = prismEase(progress / .17f) * (1f - prismEase((progress - .45f) / .50f))
+            fallback.alpha = (220f * fade).toInt()
+            canvas.withTranslation(center, height * .50f) {
+                scale(rx, ry)
+                drawCircle(0f, 0f, 1f, fallback)
+            }
+            return
+        }
+        wideFallback?.let { wave ->
+            val center = y + height * .63f * prismEase((progress - .04f) / .80f)
+            val breadth = minOf(width, height) * (.13f + .20f * spread)
+            val fade = prismEase(progress / .19f) * (1f - prismEase((progress - .58f) / .42f))
+            wave.alpha = (245f * fade).toInt()
+            canvas.withTranslation(0f, center) {
+                scale(1f, breadth)
+                drawRect(0f, -1f, width, 1f, wave)
+            }
+            return
+        }
         val end = hypot(max(x, width - x), max(y, height - y))
         val rx = (bounds?.width ?: width * .38f) * .71f
         val ry = (bounds?.height ?: width * .38f) * .71f
@@ -144,6 +190,33 @@ internal class PrayerPrismPainter(private val effect: PrayerPrism, tint: Int, li
         canvas.withTranslation(x, y - height * effect.rise * prismEase(progress)) {
             scale(rx + (end * 1.55f - rx) * spread, ry + (end * 1.55f - ry) * spread)
             drawCircle(0f, 0f, 1f, fallback)
+        }
+    }
+}
+
+@Composable
+internal fun rememberPrismAccent(event: Int): State<Float>? = key(event) {
+    val finished = remember { mutableStateOf(false) }
+    if (event == 0 || finished.value) null
+    else rememberPrayerPrismProgress(PrayerPrism.Accent) { finished.value = true }
+}
+
+@Composable
+internal fun Modifier.prayerPrismAccent(
+    progress: State<Float>?, tint: ComposeColor, label: String,
+    featherEdges: Boolean = false,
+): Modifier {
+    if (progress == null) return this
+    val lightweight = LocalLightweightRendering.current
+    val painter = remember(tint, lightweight, featherEdges) {
+        PrayerPrismPainter(PrayerPrism.Accent, tint.toArgb(), lightweight, featherEdges)
+    }
+    return testTag(label).drawWithCache {
+        onDrawWithContent {
+            drawContent()
+            clipRect {
+                drawIntoCanvas { painter.draw(it.nativeCanvas, size.width, size.height, progress.value) }
+            }
         }
     }
 }
@@ -219,6 +292,7 @@ private const val WaveGeometry = """
     uniform float2 halfSize;
     uniform float phase;
     uniform float rise;
+    uniform float wideArrival;
 
     float beam(float distance, float width) {
         float t = distance / width;
@@ -230,6 +304,14 @@ private const val WaveGeometry = """
     }
 
     float4 waveAt(float2 point) {
+        if (wideArrival > 0.5) {
+            float across = (point.x - origin.x) / viewport.x;
+            float curve = across * across * viewport.x * 0.42;
+            float ripple = sin(across * 5.4 - phase * 5.0) * viewport.x * 0.027;
+            float reach = mix(halfSize.y * 0.45,viewport.y * 0.64,smoothstep(0.04,0.85,phase));
+            float crest = point.y - origin.y + curve + ripple - reach;
+            return float4(crest,normalize(float2(across * 0.62,1.0)),across * 3.2);
+        }
         float spread = smoothstep(0.13,0.90,phase);
         float2 center = origin - float2(0.0, viewport.y * rise * smoothstep(0.0,0.80,phase));
         float2 ray = point - center;
@@ -247,11 +329,23 @@ private const val WaveGeometry = """
 
 private const val SpectralShader = WaveGeometry + """
     layout(color) uniform half4 tint;
+    uniform float featherEdges;
 
     half4 main(float2 point) {
         float4 wave = waveAt(point);
         float unit = min(viewport.x,viewport.y);
         float width = unit * mix(0.075,0.27,smoothstep(0.1,0.65,phase));
+        if (wideArrival > 0.5) {
+            float distance = wave.x / max(1.0,unit * mix(0.105,0.235,smoothstep(0.08,0.72,phase)));
+            float current = beam(distance,0.64);
+            float lead = beam(distance - 0.52,0.84);
+            float wake = beam(distance + 0.69,1.25);
+            float shimmer = 0.75 + 0.25 * cos(wave.w * 1.7 + phase * 6.0);
+            float3 pearl = mix(float3(tint.rgb),float3(0.87,0.95,1.0),0.24 + current * 0.26);
+            float3 colors = mix(pearl,float3(1.0,0.84,0.68),lead * (1.0 - current) * 0.28);
+            float alpha = (current * 0.31 + lead * 0.14 + wake * 0.17) * pulse() * shimmer;
+            return half4(half3(colors * alpha),half(alpha));
+        }
         float into = wave.x / width;
         float drift = sin(wave.w * 2.0 + phase * 8.0);
         float light = beam(into + 0.28 + drift * 0.42,0.92);
@@ -260,7 +354,14 @@ private const val SpectralShader = WaveGeometry + """
         float focus = 0.53 + 0.47 * (0.5 + 0.5 * sin(wave.w * 2.0 - phase * 5.5));
         float3 pearl = mix(float3(0.62,0.80,1.0),float3(1.0,0.85,0.70),0.5 + 0.5 * drift);
         float3 colors = mix(float3(tint.rgb),pearl,0.44 + light * 0.20);
-        float alpha = (light * 0.24 + veil * 0.21 + wake * 0.13) * pulse() * focus;
+        float envelope = pulse();
+        if (featherEdges > 0.5) {
+            float2 distanceToEdge = min(point,viewport - point);
+            float2 feather = max(float2(1.0),viewport * float2(0.13,0.24));
+            float2 edge = smoothstep(float2(0.0),feather,distanceToEdge);
+            envelope = smoothstep(0.0,0.17,phase) * (1.0 - smoothstep(0.45,0.95,phase)) * edge.x * edge.y;
+        }
+        float alpha = (light * 0.24 + veil * 0.21 + wake * 0.13) * envelope * focus;
         return half4(half3(colors * alpha),half(alpha));
     }
 """
@@ -303,8 +404,9 @@ private const val RefractionShader = WaveGeometry + """
             float strength = pulse() * refractionAmount(point);
             float2 tangent = float2(-wave.z,wave.y);
             float sway = sin(wave.w * 3.0 - phase * 12.0) * 0.28 * lens;
-            offset = (wave.yz * bend + tangent * sway) * unit * 0.041 * strength;
-            soft = unit * (lens * 0.0038 + recoil * 0.002) * strength;
+            float wideScale = mix(1.0,1.14,wideArrival);
+            offset = (wave.yz * bend + tangent * sway) * unit * 0.041 * strength * wideScale;
+            soft = unit * (lens * 0.0038 + recoil * 0.002) * strength * wideScale;
         }
         float2 surface = point + offset;
         half4 center = sampleAt(surface);

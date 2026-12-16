@@ -7,7 +7,9 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
+import androidx.test.platform.app.InstrumentationRegistry
 import kotlinx.coroutines.flow.MutableStateFlow
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -15,6 +17,7 @@ import org.junit.Test
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.screens.QiblaScreen
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.state.qibla.QiblaState
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.theme.MuslimAppTheme
+import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.animation.prayerMotionEnabled
 import kotlin.math.roundToInt
 
 class QiblaAnimationTest {
@@ -47,7 +50,10 @@ class QiblaAnimationTest {
             compose.mainClock.advanceTimeBy(80)
             dial.captureToImage()
         }
+        val prism = compose.onNodeWithTag("prayer_prism_qibla")
+        if (InstrumentationRegistry.getInstrumentation().targetContext.prayerMotionEnabled()) prism.assertExists()
         compose.mainClock.advanceTimeBy(1_100)
+        prism.assertDoesNotExist()
         val settled = dial.captureToImage()
         compose.onNodeWithText("Qibla topildi").assertIsDisplayed()
         compose.mainClock.advanceTimeBy(1_200)

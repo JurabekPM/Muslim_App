@@ -6,6 +6,7 @@ import uz.turgunboyevjurabek.muslimapp.feature.presentation.state.preferences.Se
 import androidx.compose.animation.AnimatedContent
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.animation.textTransition
+import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.animation.rememberPrismAccent
 import androidx.compose.foundation.layout.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
@@ -18,6 +19,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import uz.turgunboyevjurabek.muslimapp.core.utils.Status
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.AdaptiveSchedulePage
+import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.ConfirmRegionSchedule
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.isCompactLandscapeWindow
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.isTabletWindow
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.isWideTabletWindow
@@ -36,6 +38,7 @@ import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.Schedu
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.SavedScheduleLabel
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.savedLabel
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.state.PrayerScheduleViewModel
+import uz.turgunboyevjurabek.muslimapp.feature.presentation.state.HomePrayerDisplay
 import uz.turgunboyevjurabek.muslimapp.feature.domain.repository.ScheduleDay
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.state.homePrayerDisplay
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.theme.HomeScheduleStyle
@@ -52,13 +55,16 @@ fun MainScreen(
     topPadding: Dp,
     onNearbyMosques: () -> Unit,
     onQibla: () -> Unit,
+    pendingRegion: String? = null,
+    regionPrism: State<Float>? = null,
+    onRegionScheduleReady: (String) -> Unit = {},
 ) {
     val selection by selectRegionViewModel.selection.collectAsStateWithLifecycle()
     val region = selection?.region
     val now by rememberPrayerClock()
     val connection by schedule.connection.collectAsStateWithLifecycle()
-    val key = region?.let { ScheduleDay(it, now.toLocalDate()) }
-    val load = rememberPrayerTimes(schedule.daily, key, connection)
+    val scheduleKey = region?.let { ScheduleDay(it, now.toLocalDate()) }
+    val load = rememberPrayerTimes(schedule.daily, scheduleKey, connection)
     val requestedPeriod = now.toLocalDate().toString()
     val savedLabel = load.savedLabel(connection, requestedPeriod)
     val today = load.result.takeIf { it.status == Status.SUCCESS }?.data
@@ -66,7 +72,11 @@ fun MainScreen(
     val display = remember(today, now, currentDay) {
         today?.homePrayerDisplay(now.toLocalTime(), currentDay)
     }
-    val refresh: () -> Unit = { key?.let { schedule.daily.load(it, force = true) } }
+    ConfirmRegionSchedule(pendingRegion, region?.slug, load.snapshot?.period, requestedPeriod, onRegionScheduleReady)
+    val prayerPrism = rememberHomePrayerPrism(scheduleKey, display.takeIf { currentDay })
+    val artworkPrism = regionPrism ?: prayerPrism
+    val schedulePrism = prayerPrism.takeIf { regionPrism == null }
+    val refresh: () -> Unit = { scheduleKey?.let { schedule.daily.load(it, force = true) } }
     val tablet = isTabletWindow()
     val appearance = LocalAppAppearance.current
     val panorama = appearance.home == HomeStyle.Panorama
@@ -86,6 +96,7 @@ fun MainScreen(
                         Modifier.fillMaxWidth().height(topPadding + if (tablet) 270.dp else 205.dp)
                             .offset { IntOffset(0, -scroll.value) },
                         shadeEnd = widePanorama,
+                        artworkPrism = artworkPrism,
                     )
                 }
             },
@@ -131,6 +142,7 @@ fun MainScreen(
                                                 },
                                             ),
                                             compact = compactLandscape,
+                                            progressPrism = schedulePrism,
                                         )
                                         featured.date?.let {
                                             Text(scheduleDate(it), Modifier.padding(start = 6.dp),
@@ -141,6 +153,8 @@ fun MainScreen(
                                         FeaturedPrayerCard(
                                             featured, interval, next,
                                             modifier = if (tablet) Modifier.heightIn(min = 210.dp) else Modifier,
+                                            progressPrism = schedulePrism,
+                                            artworkPrism = artworkPrism,
                                         )
                                         Spacer(Modifier.height(12.dp))
                                         PrayerLocationDate(place, featured.date)
@@ -155,11 +169,11 @@ fun MainScreen(
                                         color = MaterialTheme.colorScheme.surfaceContainerLow,
                                     ) {
                                         Box(Modifier.padding(if (compactLandscape) 8.dp else 12.dp)) {
-                                            PrayerTimeline(slots, currentIndex, rowHeight = rowHeight)
+                                            PrayerTimeline(slots, currentIndex, rowHeight = rowHeight, activePrism = schedulePrism)
                                         }
                                     }
                                 } else {
-                                    PrayerTimeline(slots, currentIndex, rowHeight = rowHeight)
+                                    PrayerTimeline(slots, currentIndex, rowHeight = rowHeight, activePrism = schedulePrism)
                                 }
                             },
                         )
@@ -170,6 +184,25 @@ fun MainScreen(
         }
     }
 }
+
+@Composable
+internal fun rememberHomePrayerPrism(schedule: ScheduleDay?, display: HomePrayerDisplay?): State<Float>? =
+    key(schedule) {
+        var previousPhase by remember { mutableStateOf<Int?>(null) }
+        var accent by remember { mutableIntStateOf(0) }
+        val phase = display?.currentIndex
+        LaunchedEffect(phase) {
+            if (display != null && phase != null) {
+                val previous = previousPhase
+                // Sunrise is a timeline entry, not a prayer arrival.
+                if (previous != null && phase > previous && display.slots.getOrNull(phase)?.first != "Quyosh") {
+                    accent++
+                }
+                previousPhase = phase
+            }
+        }
+        rememberPrismAccent(accent)
+    }
 
 @Composable
 private fun HomeSchedulePanes(

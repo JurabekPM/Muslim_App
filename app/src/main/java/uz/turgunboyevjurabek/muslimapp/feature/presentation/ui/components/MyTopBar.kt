@@ -3,6 +3,7 @@
 package uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components
 
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.State
 
 import androidx.compose.ui.res.stringResource
 import androidx.compose.animation.AnimatedContent
@@ -67,6 +68,7 @@ import uz.turgunboyevjurabek.muslimapp.feature.presentation.theme.appearanceFont
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
+import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.animation.prayerPrismAccent
 import dev.chrisbanes.haze.HazeInput
 import dev.chrisbanes.haze.HazePerformanceMode
 import dev.chrisbanes.haze.HazeState
@@ -100,6 +102,7 @@ fun MyTopBar(
     regionConfirmed: Boolean = false,
     onRegionConfirmationShown: () -> Unit = {},
     panorama: Boolean = false,
+    regionPrism: State<Float>? = null,
 ) {
     val onQiblaScreen = route == AppRoute.QIBLA
     val tablet = isTabletWindow()
@@ -160,6 +163,7 @@ fun MyTopBar(
                             onClick = onRegionClick,
                             confirmed = regionConfirmed,
                             onConfirmationShown = onRegionConfirmationShown,
+                            prism = regionPrism,
                         )
                     }
                 },
@@ -371,6 +375,7 @@ private fun AppBarRegionButton(
     onClick: () -> Unit,
     confirmed: Boolean,
     onConfirmationShown: () -> Unit,
+    prism: State<Float>?,
 ) {
     val colors = MaterialTheme.colorScheme
     val dust = rememberDustFeedback()
@@ -395,7 +400,9 @@ private fun AppBarRegionButton(
         border = BorderStroke(1.dp, colors.tertiary.copy(alpha = if (darkTheme) 0.72f else 0.29f)),
     ) {
         Row(
-            modifier = Modifier.heightIn(min = 30.dp).padding(horizontal = 8.dp, vertical = 4.dp),
+            modifier = Modifier.heightIn(min = 30.dp)
+                .prayerPrismAccent(prism, colors.tertiary, "prayer_prism_region")
+                .padding(horizontal = 8.dp, vertical = 4.dp),
             horizontalArrangement = Arrangement.spacedBy(4.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {

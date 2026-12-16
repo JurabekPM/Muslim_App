@@ -26,9 +26,11 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.State
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.contentDescription
@@ -39,6 +41,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import uz.turgunboyevjurabek.muslimapp.R
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.animation.AnimatedValueText
+import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.animation.prayerPrismAccent
 
 @Composable
 internal fun PrayerLocationDate(region: String?, date: String?) {
@@ -68,6 +71,7 @@ internal fun PrayerTimeline(
     currentIndex: Int,
     verticalArrangement: Arrangement.Vertical = Arrangement.Top,
     rowHeight: Dp = 43.dp,
+    activePrism: State<Float>? = null,
 ) {
     val colors = MaterialTheme.colorScheme
     val appearance = LocalAppAppearance.current
@@ -128,6 +132,10 @@ internal fun PrayerTimeline(
                 ) {
                     Column(
                         Modifier.fillMaxWidth()
+                            .then(if (current && activePrism != null) Modifier.clip(RoundedCornerShape(14.dp)) else Modifier)
+                            .prayerPrismAccent(
+                                activePrism.takeIf { current }, colors.tertiary, "prayer_prism_prayer_row", featherEdges = true,
+                            )
                             .background(
                                 if (current) currentBackground else Color.Transparent,
                                 RoundedCornerShape(14.dp),
