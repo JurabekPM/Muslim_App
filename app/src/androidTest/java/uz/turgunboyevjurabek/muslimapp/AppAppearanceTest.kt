@@ -9,17 +9,21 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.platform.WindowInfo
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onAllNodesWithTag
@@ -34,6 +38,7 @@ import androidx.compose.ui.unit.dp
 import androidx.test.platform.app.InstrumentationRegistry
 import java.time.LocalTime
 import java.time.LocalDate
+import kotlin.math.abs
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -265,6 +270,59 @@ class AppAppearanceTest {
         compose.runOnIdle { now.value = LocalTime.of(15, 9) }
         compose.onAllNodesWithTag("prayer-artwork-Afternoon", useUnmergedTree = true).assertCountEquals(2)
         compose.onAllNodesWithTag("prayer-artwork-Noon", useUnmergedTree = true).assertCountEquals(0)
+    }
+
+    @Test fun homePrismLightsTheArtworkWithoutDrawingABoxAtItsEdges() {
+        val day = Bugungi(times = PrayerTimes("06:00", "07:15", "12:10", "15:09", "16:54", "18:14"))
+        val prayer = day.homePrayerDisplay(LocalTime.of(15, 10), currentDay = true).featured
+        val panorama = mutableStateOf(false)
+        val phase = mutableFloatStateOf(0f)
+        compose.setContent {
+            MuslimAppTheme(darkTheme = true) {
+                Box(Modifier.width(310.dp).testTag("home-prism-artwork")) {
+                    if (panorama.value) {
+                        PanoramaArtwork(
+                            prayer.featuredPrayer,
+                            Modifier.fillMaxWidth().height(176.dp),
+                            artworkPrism = phase,
+                        )
+                    } else {
+                        FeaturedPrayerCard(prayer, null, null, artworkPrism = phase)
+                    }
+                }
+            }
+        }
+
+        val artwork = compose.onNodeWithTag("home-prism-artwork")
+        for (wide in listOf(false, true)) {
+            compose.runOnIdle {
+                panorama.value = wide
+                phase.floatValue = 0f
+            }
+            val idle = artwork.captureToImage().toPixelMap()
+            val samplePhases = listOf(.40f, .62f, .82f)
+            var brightest = 0f
+            for (samplePhase in samplePhases) {
+                compose.runOnIdle { phase.floatValue = samplePhase }
+                val current = artwork.captureToImage().toPixelMap()
+                for (row in 1..19) {
+                    for (column in 1..19) {
+                        val x = (current.width - 1) * column / 20
+                        val y = (current.height - 1) * row / 20
+                        brightest = maxOf(brightest, abs(current[x, y].red - idle[x, y].red))
+                    }
+                }
+                for (sample in 1..19) {
+                    val x = (current.width - 1) * sample / 20
+                    val y = (current.height - 1) * sample / 20
+                    assertEquals(idle[x, 1].red, current[x, 1].red, .02f)
+                    assertEquals(idle[x, current.height - 2].red, current[x, current.height - 2].red, .02f)
+                    assertEquals(idle[1, y].red, current[1, y].red, .02f)
+                    assertEquals(idle[current.width - 2, y].red, current[current.width - 2, y].red, .02f)
+                }
+            }
+            assertTrue("The glow should be visible inside the artwork (panorama=$wide): $brightest", brightest > .04f)
+        }
     }
 
     @Test fun homePrismWaitsForANewPrayerAndStopsAfterOnePass() {

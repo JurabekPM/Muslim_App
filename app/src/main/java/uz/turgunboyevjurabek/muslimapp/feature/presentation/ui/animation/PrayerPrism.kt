@@ -119,11 +119,17 @@ internal fun Modifier.prayerPrismRefraction(
     }
 }
 
-internal class PrayerPrismPainter(private val effect: PrayerPrism, tint: Int, lightweight: Boolean) {
+internal class PrayerPrismPainter(
+    private val effect: PrayerPrism,
+    tint: Int,
+    lightweight: Boolean,
+    private val featherEdges: Boolean = false,
+) {
     private val spectral = if (!lightweight && Build.VERSION.SDK_INT >= 33) runtimeShader(SpectralShader)?.apply {
         setColorUniform("tint", tint)
         setFloatUniform("rise", effect.rise)
         setFloatUniform("wideArrival", if (effect == PrayerPrism.Arrival) 1f else 0f)
+        setFloatUniform("featherEdges", if (featherEdges) 1f else 0f)
     } else null
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { shader = spectral }
     private val fallback = Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -153,6 +159,19 @@ internal class PrayerPrismPainter(private val effect: PrayerPrism, tint: Int, li
         val x = bounds?.center?.x ?: width * .5f
         val y = bounds?.center?.y ?: height * effect.originY
         val spread = prismEase((progress - .13f) / .77f)
+        if (featherEdges) {
+            // Fit the software gradient inside its surface so its transparent edge is never cut off.
+            val center = width * (.43f + .13f * spread)
+            val rx = minOf(center, width - center) * (.55f + .45f * spread)
+            val ry = height * (.32f + .18f * spread)
+            val fade = prismEase(progress / .17f) * (1f - prismEase((progress - .45f) / .50f))
+            fallback.alpha = (220f * fade).toInt()
+            canvas.withTranslation(center, height * .50f) {
+                scale(rx, ry)
+                drawCircle(0f, 0f, 1f, fallback)
+            }
+            return
+        }
         wideFallback?.let { wave ->
             val center = y + height * .63f * prismEase((progress - .04f) / .80f)
             val breadth = minOf(width, height) * (.13f + .20f * spread)
@@ -185,11 +204,12 @@ internal fun rememberPrismAccent(event: Int): State<Float>? = key(event) {
 @Composable
 internal fun Modifier.prayerPrismAccent(
     progress: State<Float>?, tint: ComposeColor, label: String,
+    featherEdges: Boolean = false,
 ): Modifier {
     if (progress == null) return this
     val lightweight = LocalLightweightRendering.current
-    val painter = remember(tint, lightweight) {
-        PrayerPrismPainter(PrayerPrism.Accent, tint.toArgb(), lightweight)
+    val painter = remember(tint, lightweight, featherEdges) {
+        PrayerPrismPainter(PrayerPrism.Accent, tint.toArgb(), lightweight, featherEdges)
     }
     return testTag(label).drawWithCache {
         onDrawWithContent {
@@ -309,6 +329,7 @@ private const val WaveGeometry = """
 
 private const val SpectralShader = WaveGeometry + """
     layout(color) uniform half4 tint;
+    uniform float featherEdges;
 
     half4 main(float2 point) {
         float4 wave = waveAt(point);
@@ -333,7 +354,14 @@ private const val SpectralShader = WaveGeometry + """
         float focus = 0.53 + 0.47 * (0.5 + 0.5 * sin(wave.w * 2.0 - phase * 5.5));
         float3 pearl = mix(float3(0.62,0.80,1.0),float3(1.0,0.85,0.70),0.5 + 0.5 * drift);
         float3 colors = mix(float3(tint.rgb),pearl,0.44 + light * 0.20);
-        float alpha = (light * 0.24 + veil * 0.21 + wake * 0.13) * pulse() * focus;
+        float envelope = pulse();
+        if (featherEdges > 0.5) {
+            float2 distanceToEdge = min(point,viewport - point);
+            float2 feather = max(float2(1.0),viewport * float2(0.13,0.24));
+            float2 edge = smoothstep(float2(0.0),feather,distanceToEdge);
+            envelope = smoothstep(0.0,0.17,phase) * (1.0 - smoothstep(0.45,0.95,phase)) * edge.x * edge.y;
+        }
+        float alpha = (light * 0.24 + veil * 0.21 + wake * 0.13) * envelope * focus;
         return half4(half3(colors * alpha),half(alpha));
     }
 """

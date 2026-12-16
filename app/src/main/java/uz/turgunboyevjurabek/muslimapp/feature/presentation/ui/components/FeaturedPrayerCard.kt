@@ -77,6 +77,7 @@ internal fun FeaturedPrayerCard(
     nextName: String?,
     modifier: Modifier = Modifier,
     progressPrism: State<Float>? = null,
+    artworkPrism: State<Float>? = null,
 ) {
     val appearance = LocalAppAppearance.current
     val alignment = appearance.alignment
@@ -130,6 +131,13 @@ internal fun FeaturedPrayerCard(
         if (interval != null && nextName != null) {
             Box(Modifier.matchParentSize().background(footerScrim))
         }
+        if (artworkPrism != null) {
+            Box(
+                Modifier.matchParentSize().prayerPrismAccent(
+                    artworkPrism, timeColor, "prayer_prism_prayer_card", featherEdges = true,
+                ),
+            )
+        }
 
         Column(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 16.dp),
@@ -164,7 +172,7 @@ internal fun FeaturedPrayerCard(
         }
         if (interval != null && nextName != null) {
             val progressModifier = Modifier.align(Alignment.BottomCenter).prayerPrismAccent(
-                progressPrism, timeColor, "prayer_prism_prayer_progress",
+                progressPrism, timeColor, "prayer_prism_prayer_progress", featherEdges = true,
             )
             PrayerCardProgress(interval, progressModifier, paletteArtwork?.second)
         }

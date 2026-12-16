@@ -134,7 +134,7 @@ internal fun PrayerTimeline(
                         Modifier.fillMaxWidth()
                             .then(if (current && activePrism != null) Modifier.clip(RoundedCornerShape(14.dp)) else Modifier)
                             .prayerPrismAccent(
-                                activePrism.takeIf { current }, colors.tertiary, "prayer_prism_prayer_row",
+                                activePrism.takeIf { current }, colors.tertiary, "prayer_prism_prayer_row", featherEdges = true,
                             )
                             .background(
                                 if (current) currentBackground else Color.Transparent,

@@ -4,6 +4,10 @@ Oxirgi yangilanish 2026-12-16. Ushbu qayd foydalanuvchining suhbatdagi qarorlari
 
 ## Shisha sinishi va signal animatsiyalari
 
+2026-12-16. Hudud va namoz almashishida Asosiy ekrandagi Prism jilosi Karta va Keng manzara rasmlari ustida, namoz matni ostida chiziladi. Yorug‘lik rasm qirralariga yetguncha asta pasayadi va faza oxirida silliq so‘nadi. Hudud va sana yozuvi jilo hududidan tashqarida. Hudud jadvali yangilanayotgan paytda bitta aks ishlaydi. Namoz almashishida progress va faol qator ham yengil aks oladi.
+
+Debug va qurilma test APK’lari yig‘ildi. 85 ta unit test va Samsung SM-S916N’da 6 ta ADB testi o‘tdi. Karta va Keng manzaraning ichida jilo ko‘rinishi hamda chetlarida keskin rang farqi chiqmasligi uchta animatsiya fazasida piksel orqali tekshirildi. Test soatidagi namoz almashishi, Tasbix yakuni va ochiq ekran signali ham tekshirildi. Yangi APK Samsung’ga o‘rnatildi. Andijondan Qo‘qonga qaytishda Asosiy ekrandagi jilo so‘nishi yozib tekshirildi va tanlov Qo‘qonda qoldirildi.
+
 2026-12-16. Ochiq ekrandagi signal uchun «Keng to‘lqin» tasdiqlandi. 1,55 soniyalik aks tanlangan signal rangini oladi, karta atrofida kuchayadi va ekranning katta qismiga yoyilib so‘nadi. Signal kartasi aks vaqtida ochiladi. Muslim App ochiq bo‘lsa, ilovaning tasviri ham shu fazada yengil egiladi. Bosh ekran va boshqa ilovalarda rangli aks chiziladi, fon xiralashishi Android oynalar orasidagi blur imkoniyatiga bog‘liq.
 
 Qibla barqaror tasdiqlanganda kompas halqasidan qisqa jilo aylanib o‘tadi. Bugungi jadval navbatdagi haqiqiy namozga o‘tganda Asosiy ekranning progressi va faol namoz qatori qisqa aks oladi. Mavzu saqlanganda jilo yangi rangga moslashadi. Hudud o‘zgarganda AppBar hudud tugmasi joriy jadval ma’lumoti kelgach yonadi. Ilova ichidagi bu akslar joriy tema rangidan foydalanadi.

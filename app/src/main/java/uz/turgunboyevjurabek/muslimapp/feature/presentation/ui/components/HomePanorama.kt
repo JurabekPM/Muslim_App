@@ -68,11 +68,13 @@ internal fun PanoramaArtwork(
     modifier: Modifier = Modifier,
     backdrop: Color = MaterialTheme.colorScheme.background,
     shadeEnd: Boolean = false,
+    artworkPrism: State<Float>? = null,
 ) {
     val appearance = LocalAppAppearance.current
     val tablet = isTabletWindow()
     val page = backdrop
     val reversed = appearance.alignment == PrayerAlignment.End
+    val tint = MaterialTheme.colorScheme.tertiary
     Box(modifier.clipToBounds()) {
         val artwork = if (shadeEnd) Modifier.fillMaxWidth(.66f).fillMaxHeight().align(Alignment.CenterStart)
         else Modifier.matchParentSize()
@@ -116,6 +118,11 @@ internal fun PanoramaArtwork(
                 endShade?.let { drawRect(it) }
             }
         })
+        if (artworkPrism != null) {
+            Box(
+                artwork.prayerPrismAccent(artworkPrism, tint, "prayer_prism_panorama_artwork", featherEdges = true),
+            )
+        }
     }
 }
 
@@ -204,7 +211,7 @@ private fun LiquidCountdown(interval: PrayerInterval, nextName: String, progress
                 .graphicsLayer { scaleY = 1f - ((expansion.value - 1f).coerceAtLeast(0f) * .4f) }
                 .shadow(4.dp, CircleShape)
                 .clip(CircleShape)
-                .prayerPrismAccent(progressPrism, accent, "prayer_prism_prayer_progress")
+                .prayerPrismAccent(progressPrism, accent, "prayer_prism_prayer_progress", featherEdges = true)
                 .drawWithCache {
                     val base = Brush.verticalGradient(
                         0f to lerp(colors.surfaceContainerHigh, Color.White, if (darkGlass) .09f else .24f).copy(alpha = .88f),

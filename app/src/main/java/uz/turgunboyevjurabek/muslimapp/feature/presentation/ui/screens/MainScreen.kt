@@ -6,7 +6,6 @@ import uz.turgunboyevjurabek.muslimapp.feature.presentation.state.preferences.Se
 import androidx.compose.animation.AnimatedContent
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.animation.textTransition
-import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.animation.prayerPrismAccent
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.animation.rememberPrismAccent
 import androidx.compose.foundation.layout.*
 import androidx.compose.runtime.*
@@ -75,7 +74,8 @@ fun MainScreen(
     }
     ConfirmRegionSchedule(pendingRegion, region?.slug, load.snapshot?.period, requestedPeriod, onRegionScheduleReady)
     val prayerPrism = rememberHomePrayerPrism(scheduleKey, display.takeIf { currentDay })
-    val tint = MaterialTheme.colorScheme.tertiary
+    val artworkPrism = regionPrism ?: prayerPrism
+    val schedulePrism = prayerPrism.takeIf { regionPrism == null }
     val refresh: () -> Unit = { scheduleKey?.let { schedule.daily.load(it, force = true) } }
     val tablet = isTabletWindow()
     val appearance = LocalAppAppearance.current
@@ -96,6 +96,7 @@ fun MainScreen(
                         Modifier.fillMaxWidth().height(topPadding + if (tablet) 270.dp else 205.dp)
                             .offset { IntOffset(0, -scroll.value) },
                         shadeEnd = widePanorama,
+                        artworkPrism = artworkPrism,
                     )
                 }
             },
@@ -126,12 +127,7 @@ fun MainScreen(
                             split,
                             shortcuts,
                             first = {
-                                Column(
-                                    Modifier.prayerPrismAccent(
-                                        regionPrism ?: prayerPrism.takeIf { interval == null },
-                                        tint, "prayer_prism_prayer_card",
-                                    ),
-                                ) {
+                                Column {
                                     val place = region?.displayName() ?: featured.region
                                     if (panorama) {
                                         PanoramaPrayer(
@@ -146,7 +142,7 @@ fun MainScreen(
                                                 },
                                             ),
                                             compact = compactLandscape,
-                                            progressPrism = prayerPrism,
+                                            progressPrism = schedulePrism,
                                         )
                                         featured.date?.let {
                                             Text(scheduleDate(it), Modifier.padding(start = 6.dp),
@@ -157,7 +153,8 @@ fun MainScreen(
                                         FeaturedPrayerCard(
                                             featured, interval, next,
                                             modifier = if (tablet) Modifier.heightIn(min = 210.dp) else Modifier,
-                                            progressPrism = prayerPrism,
+                                            progressPrism = schedulePrism,
+                                            artworkPrism = artworkPrism,
                                         )
                                         Spacer(Modifier.height(12.dp))
                                         PrayerLocationDate(place, featured.date)
@@ -172,11 +169,11 @@ fun MainScreen(
                                         color = MaterialTheme.colorScheme.surfaceContainerLow,
                                     ) {
                                         Box(Modifier.padding(if (compactLandscape) 8.dp else 12.dp)) {
-                                            PrayerTimeline(slots, currentIndex, rowHeight = rowHeight, activePrism = prayerPrism)
+                                            PrayerTimeline(slots, currentIndex, rowHeight = rowHeight, activePrism = schedulePrism)
                                         }
                                     }
                                 } else {
-                                    PrayerTimeline(slots, currentIndex, rowHeight = rowHeight, activePrism = prayerPrism)
+                                    PrayerTimeline(slots, currentIndex, rowHeight = rowHeight, activePrism = schedulePrism)
                                 }
                             },
                         )
