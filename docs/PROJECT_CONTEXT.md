@@ -2,6 +2,12 @@
 
 Oxirgi yangilanish 2026-12-16. Ushbu qayd foydalanuvchining suhbatdagi qarorlari va tekshirilgan kod holati asosida tuzildi. Keyingi ish tugagach qaydni yangilash uchun ildizdagi `AGENTS.md` ko‘rsatmalarini o‘qing.
 
+## Ilova tili
+
+2026-12-16. «Menyu → Ilova tili» uchun «Yoyiladigan qator» tanlandi. Qator bosilgan joyidan kengayib, sakkizta til ko‘rinadigan oynaga aylanadi. Faol til yumshoq rang va belgi bilan ajraladi. Til bir marta bosilganda oyna yig‘iladi va mavjud tilni saqlash oqimi ishlaydi. Orqaga qaytish, tashqariga bosish va «Yopish» tanlovni qo‘llamasdan oynani yopadi. Ixcham ekranlarda ro‘yxat aylanadi.
+
+Debug APK’lar yig‘ildi va 85 ta unit test o‘tdi. Samsung SM-S916N’da uchta ADB sinovi o‘tdi. Ishlayotgan ilova qozoqchadan inglizchaga o‘tkazildi, til tanlagichi qayta ochildi va qozoqcha tanlov tiklandi. [Samsung’da kengaygan til oynasi](designs/language-picker-expanded.png).
+
 ## Shisha sinishi va signal animatsiyalari
 
 2026-12-16. Hudud va namoz almashishida Asosiy ekrandagi Prism jilosi Karta va Keng manzara rasmlari ustida, namoz matni ostida chiziladi. Yorug‘lik rasm qirralariga yetguncha asta pasayadi va faza oxirida silliq so‘nadi. Hudud va sana yozuvi jilo hududidan tashqarida. Hudud jadvali yangilanayotgan paytda bitta aks ishlaydi. Namoz almashishida progress va faol qator ham yengil aks oladi.

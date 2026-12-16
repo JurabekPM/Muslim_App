@@ -38,7 +38,6 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -52,12 +51,15 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -86,10 +88,12 @@ internal fun MenuScreen(
     onReminders: () -> Unit = {},
 ) {
     var showLanguage by rememberSaveable { mutableStateOf(false) }
+    var languageAnchor by remember { mutableStateOf<Rect?>(null) }
     var showAbout by rememberSaveable { mutableStateOf(false) }
     var showPhotoLicenses by rememberSaveable { mutableStateOf(false) }
     var showPrivacy by rememberSaveable { mutableStateOf(false) }
     val tablet = isTabletWindow()
+    val languageTitle = stringResource(R.string.language)
     val dialogModifier = if (tablet) Modifier.padding(24.dp).widthIn(max = 520.dp).fillMaxWidth() else Modifier
     val dialogProperties = DialogProperties(usePlatformDefaultWidth = !tablet)
     val settings: @Composable () -> Unit = {
@@ -98,7 +102,10 @@ internal fun MenuScreen(
                 drawable = R.drawable.ic_appearance_palette, onClick = onAppearance)
             if (tablet) HorizontalDivider(Modifier.padding(horizontal = 14.dp))
             MenuRow(
-                title = stringResource(R.string.language), value = language.label, grouped = tablet,
+                title = languageTitle, value = language.label, grouped = tablet,
+                modifier = Modifier.testTag("menu-language-row").onGloballyPositioned {
+                    languageAnchor = it.languagePickerScreenBounds()
+                },
                 onClick = { showLanguage = true },
             )
             if (tablet) HorizontalDivider(Modifier.padding(horizontal = 14.dp))
@@ -130,36 +137,15 @@ internal fun MenuScreen(
     }
 
     if (showLanguage) {
-        AlertDialog(
+        LanguagePickerDialog(
+            language = language,
+            anchor = languageAnchor,
+            grouped = tablet,
             onDismissRequest = { showLanguage = false },
-            modifier = dialogModifier,
-            properties = dialogProperties,
-            title = { Text(stringResource(R.string.language)) },
-            text = {
-                Column(Modifier.verticalScroll(rememberScrollState()).selectableGroup()) {
-                    AppLanguage.entries.forEach { option ->
-                        Row(
-                            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).selectable(
-                                selected = option == language,
-                                role = Role.RadioButton,
-                                onClick = {
-                                    showLanguage = false
-                                    onLanguageChange(option)
-                                },
-                            ),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(12.dp),
-                        ) {
-                            RadioButton(selected = option == language, onClick = null)
-                            Text(option.label)
-                        }
-                    }
-                }
-            },
-            confirmButton = {
-                TextButton(onClick = { showLanguage = false }) { Text(stringResource(R.string.close)) }
-            },
-        )
+            onLanguageSelected = onLanguageChange,
+        ) {
+            MenuRowContent(languageTitle, language.label, null, R.drawable.ic_menu_language)
+        }
     }
     if (showPrivacy) {
         AlertDialog(
@@ -241,35 +227,41 @@ private fun MosquePhotoLicensesDialog(modifier: Modifier, properties: DialogProp
 @Composable
 private fun MenuRow(
     title: String, value: String? = null, icon: ImageVector? = null, grouped: Boolean,
-    drawable: Int = R.drawable.ic_menu_language, onClick: () -> Unit,
+    drawable: Int = R.drawable.ic_menu_language, modifier: Modifier = Modifier, onClick: () -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
     val interaction = remember { MutableInteractionSource() }
     Surface(
         onClick = onClick,
         interactionSource = interaction,
-        modifier = Modifier.fillMaxWidth().pressScale(rememberPressScale(interaction)),
+        modifier = modifier.fillMaxWidth().pressScale(rememberPressScale(interaction)),
         shape = RoundedCornerShape(if (grouped) 0.dp else 18.dp),
         color = if (grouped) Color.Transparent else colors.surfaceContainerLow,
     ) {
-        Row(
-            modifier = Modifier.heightIn(min = 54.dp).padding(horizontal = 14.dp, vertical = 9.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
-        ) {
-            if (icon == null) {
-                Icon(painterResource(drawable), null, Modifier.size(20.dp), tint = colors.tertiary)
-            } else {
-                Icon(icon, null, Modifier.size(20.dp), tint = colors.tertiary)
-            }
-            Column(Modifier.weight(1f)) {
-                Text(title, style = MaterialTheme.typography.titleSmall)
-                if (value != null) {
-                    Text(value, style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
-                }
-            }
-            Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, Modifier.size(20.dp), tint = colors.onSurfaceVariant)
+        MenuRowContent(title, value, icon, drawable)
+    }
+}
+
+@Composable
+private fun MenuRowContent(title: String, value: String?, icon: ImageVector?, drawable: Int) {
+    val colors = MaterialTheme.colorScheme
+    Row(
+        modifier = Modifier.fillMaxWidth().heightIn(min = 54.dp).padding(horizontal = 14.dp, vertical = 9.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        if (icon == null) {
+            Icon(painterResource(drawable), null, Modifier.size(20.dp), tint = colors.tertiary)
+        } else {
+            Icon(icon, null, Modifier.size(20.dp), tint = colors.tertiary)
         }
+        Column(Modifier.weight(1f)) {
+            Text(title, style = MaterialTheme.typography.titleSmall)
+            if (value != null) {
+                Text(value, style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
+            }
+        }
+        Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, Modifier.size(20.dp), tint = colors.onSurfaceVariant)
     }
 }
 
