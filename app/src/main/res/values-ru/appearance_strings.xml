@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="appearance_title">Темы</string>
-    <string name="appearance_preview">Предпросмотр</string>
     <string name="appearance_home_style">Вид главного экрана</string>
     <string name="appearance_classic">Классика</string>
     <string name="appearance_card">Карточка</string>
@@ -22,7 +21,6 @@
     <string name="appearance_section_home">Главный экран</string>
     <string name="appearance_section_colors">Цвета</string>
     <string name="appearance_section_text">Текст</string>
-    <string name="appearance_typography">Шрифт</string>
     <string name="appearance_font_family">Гарнитура</string>
     <string name="appearance_font_weight">Насыщенность</string>
     <string name="appearance_original_font">Исходный шрифт</string>

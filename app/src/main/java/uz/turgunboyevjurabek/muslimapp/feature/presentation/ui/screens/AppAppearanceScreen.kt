@@ -94,7 +94,7 @@ internal fun AppAppearanceScreen(
     val tablet = isTabletWindow()
     val wide = isWideTabletWindow()
     MuslimAppTheme(darkTheme = dark, appearance = displayedAppearance) {
-        Surface(Modifier.fillMaxSize().testTag("appearance-screen").then(reveal.modifier())) {
+        Surface(Modifier.fillMaxSize().testTag("appearance-screen").then(reveal.modifier)) {
             CenteredContent(menuPageWidth()) {
                 Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
                     TopAppBar(

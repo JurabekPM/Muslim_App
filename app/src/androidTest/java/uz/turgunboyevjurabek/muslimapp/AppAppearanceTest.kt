@@ -158,7 +158,6 @@ class AppAppearanceTest {
         val preview = compose.onNodeWithTag("appearance-home-preview")
         assertTrue(mode.fetchSemanticsNode().boundsInRoot.bottom < preview.fetchSemanticsNode().boundsInRoot.top)
         choose(R.string.theme_dark).performClick().assertIsSelected()
-        compose.onNodeWithText(app.getString(R.string.appearance_preview)).assertDoesNotExist()
         compose.onNodeWithText(app.getString(R.string.appearance_font_family)).assertDoesNotExist()
         choose(R.string.appearance_section_colors).performClick().assertIsSelected()
         choose(R.string.appearance_emerald).assertIsDisplayed()
@@ -177,7 +176,7 @@ class AppAppearanceTest {
         compose.setContent {
             reveal = rememberAppearanceReveal()
             Box(
-                Modifier.size(220.dp).testTag("appearance-reveal-test").then(reveal.modifier())
+                Modifier.size(220.dp).testTag("appearance-reveal-test").then(reveal.modifier)
                     .background(if (dark.value) Color.Black else Color.White),
             )
         }

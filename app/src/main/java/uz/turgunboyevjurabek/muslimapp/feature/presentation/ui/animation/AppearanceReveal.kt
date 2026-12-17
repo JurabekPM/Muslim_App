@@ -90,7 +90,7 @@ internal class AppearanceReveal(
         }
     }
 
-    fun modifier(): Modifier = Modifier
+    val modifier: Modifier = Modifier
         .onGloballyPositioned { windowPosition = it.positionInWindow() }
         .drawWithCache {
             val hole = Path()

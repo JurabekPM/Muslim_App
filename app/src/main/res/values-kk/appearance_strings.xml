@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="appearance_title">Тақырыптар</string>
-    <string name="appearance_preview">Жанды үлгі</string>
     <string name="appearance_home_style">Басты экран көрінісі</string>
     <string name="appearance_classic">Классикалық</string>
     <string name="appearance_card">Карточкалы</string>
@@ -22,7 +21,6 @@
     <string name="appearance_section_home">Басты экран</string>
     <string name="appearance_section_colors">Түстер</string>
     <string name="appearance_section_text">Мәтін</string>
-    <string name="appearance_typography">Қаріп</string>
     <string name="appearance_font_family">Қаріп тобы</string>
     <string name="appearance_font_weight">Қалыңдығы</string>
     <string name="appearance_original_font">Бастапқы қаріп</string>

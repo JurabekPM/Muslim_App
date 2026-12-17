@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="appearance_title">Темалар</string>
-    <string name="appearance_preview">Жандуу үлгү</string>
     <string name="appearance_home_style">Башкы экран көрүнүшү</string>
     <string name="appearance_classic">Классикалык</string>
     <string name="appearance_card">Карталуу</string>
@@ -22,7 +21,6 @@
     <string name="appearance_section_home">Башкы экран</string>
     <string name="appearance_section_colors">Түстөр</string>
     <string name="appearance_section_text">Текст</string>
-    <string name="appearance_typography">Арип</string>
     <string name="appearance_font_family">Арип түрү</string>
     <string name="appearance_font_weight">Калыңдыгы</string>
     <string name="appearance_original_font">Баштапкы арип</string>
