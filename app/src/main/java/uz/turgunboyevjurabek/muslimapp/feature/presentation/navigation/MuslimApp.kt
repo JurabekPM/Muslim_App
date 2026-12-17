@@ -311,13 +311,9 @@ internal fun MuslimApp(
                             }
                         }
                         composable(AppRoute.APPEARANCE) {
-                            val reminderSettings by reminders.settings.collectAsStateWithLifecycle()
-                            val reminderStatus by reminders.status.collectAsStateWithLifecycle()
                             AppAppearanceScreen(
                                 initial = appearance,
                                 region = selection?.region?.displayName(),
-                                reminderSettings = reminderSettings,
-                                reminderStatus = reminderStatus,
                                 onApply = { chosen ->
                                     if (chosen != appearance) themeAccent++
                                     chosen.save(context)

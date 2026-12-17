@@ -18,7 +18,10 @@
     <string name="appearance_sunset">Шафақ</string>
     <string name="appearance_emerald">Зумуррад</string>
     <string name="appearance_honey">Асал</string>
-    <string name="appearance_mode">Реҷаи экран</string>
+    <string name="appearance_mode">Намуд</string>
+    <string name="appearance_section_home">Экрани асосӣ</string>
+    <string name="appearance_section_colors">Рангҳо</string>
+    <string name="appearance_section_text">Матн</string>
     <string name="appearance_typography">Ҳуруф</string>
     <string name="appearance_font_family">Навъи ҳуруф</string>
     <string name="appearance_font_weight">Ғафсӣ</string>

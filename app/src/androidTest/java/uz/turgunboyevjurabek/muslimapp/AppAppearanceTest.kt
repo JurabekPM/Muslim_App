@@ -2,6 +2,7 @@ package uz.turgunboyevjurabek.muslimapp
 
 import android.content.Context
 import android.content.ContextWrapper
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -13,6 +14,7 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
@@ -42,6 +44,7 @@ import kotlin.math.abs
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
+import org.junit.Assume.assumeTrue
 import org.junit.Rule
 import org.junit.Test
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.theme.AppAppearance
@@ -60,12 +63,13 @@ import uz.turgunboyevjurabek.muslimapp.feature.domain.model.Regions
 import uz.turgunboyevjurabek.muslimapp.feature.domain.model.daily.Bugungi
 import uz.turgunboyevjurabek.muslimapp.feature.domain.repository.ScheduleDay
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.animation.prayerMotionEnabled
+import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.animation.AppearanceReveal
+import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.animation.rememberAppearanceReveal
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.ConfirmRegionSchedule
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.FeaturedPrayerCard
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.PanoramaArtwork
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.PanoramaPrayer
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.screens.AppAppearanceScreen
-import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.screens.AppearanceSample
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.screens.rememberHomePrayerPrism
 
 class AppAppearanceTest {
@@ -101,7 +105,9 @@ class AppAppearanceTest {
         choose(R.string.appearance_panorama).performClick().assertIsSelected()
         choose(R.string.appearance_right).performClick().assertIsSelected()
         choose(R.string.appearance_soft_card).performClick().assertIsSelected()
+        choose(R.string.appearance_section_colors).performClick()
         choose(R.string.appearance_emerald).performClick().assertIsSelected()
+        choose(R.string.appearance_section_text).performClick()
         choose(R.string.appearance_font_family).performClick()
         compose.onNodeWithText(app.getString(R.string.appearance_font_rubik)).performClick()
         choose(R.string.appearance_font_weight).performClick()
@@ -145,18 +151,49 @@ class AppAppearanceTest {
         }
     }
 
-    @Test fun draftPreviewCanSwitchBetweenScreensWithoutApplying() {
+    @Test fun displayModeIsAboveThePreviewAndSettingsAreGroupedWithoutApplying() {
         var applied: AppAppearance? = null
-        compose.setContent { AppAppearanceScreen(AppAppearance(), "Qo‘qon", { applied = it }, {}) }
-        for (screen in AppearanceSample.entries.filterNot { it == AppearanceSample.Home }) {
-            choose(R.string.appearance_preview).performClick()
-            compose.onNodeWithTag("appearance-option-${screen.label}").performScrollTo().performClick()
-            compose.onNodeWithTag("appearance-other-preview").assertIsDisplayed()
-        }
-        choose(R.string.appearance_preview).performClick()
-        compose.onNodeWithTag("appearance-option-${AppearanceSample.Home.label}").performClick()
-        compose.onNodeWithTag("appearance-other-preview").assertDoesNotExist()
+        compose.setContent { AppAppearanceScreen(AppAppearance(mode = AppThemeMode.Light), "Qo‘qon", { applied = it }, {}) }
+        val mode = compose.onNodeWithText(app.getString(R.string.appearance_mode))
+        val preview = compose.onNodeWithTag("appearance-home-preview")
+        assertTrue(mode.fetchSemanticsNode().boundsInRoot.bottom < preview.fetchSemanticsNode().boundsInRoot.top)
+        choose(R.string.theme_dark).performClick().assertIsSelected()
+        compose.onNodeWithText(app.getString(R.string.appearance_preview)).assertDoesNotExist()
+        compose.onNodeWithText(app.getString(R.string.appearance_font_family)).assertDoesNotExist()
+        choose(R.string.appearance_section_colors).performClick().assertIsSelected()
+        choose(R.string.appearance_emerald).assertIsDisplayed()
+        compose.onNodeWithText(app.getString(R.string.appearance_card)).assertDoesNotExist()
+        choose(R.string.appearance_section_text).performClick().assertIsSelected()
+        choose(R.string.appearance_font_family).assertIsDisplayed()
+        compose.onNodeWithText(app.getString(R.string.appearance_emerald)).assertDoesNotExist()
+        preview.assertIsDisplayed()
         assertEquals(null, applied)
+    }
+
+    @Test fun appearanceRevealExposesTheNewColorAtTheCenterBeforeTheEdges() {
+        assumeTrue(app.prayerMotionEnabled())
+        val dark = mutableStateOf(false)
+        lateinit var reveal: AppearanceReveal
+        compose.setContent {
+            reveal = rememberAppearanceReveal()
+            Box(
+                Modifier.size(220.dp).testTag("appearance-reveal-test").then(reveal.modifier())
+                    .background(if (dark.value) Color.Black else Color.White),
+            )
+        }
+        val canvas = compose.onNodeWithTag("appearance-reveal-test")
+        assertTrue(canvas.captureToImage().toPixelMap()[5, 5].red > .9f)
+
+        compose.mainClock.autoAdvance = false
+        compose.runOnIdle { reveal.change(anchor = null, colorsChanged = true) { dark.value = true } }
+        compose.mainClock.advanceTimeByFrame()
+        compose.waitUntil(timeoutMillis = 2_000) { dark.value }
+        compose.mainClock.advanceTimeBy(144)
+        val during = canvas.captureToImage().toPixelMap()
+        assertTrue("Inside the reveal", during[during.width / 2, during.height / 2].red < .1f)
+        assertTrue("Outside the reveal", during[5, 5].red > .9f)
+        compose.mainClock.advanceTimeBy(480)
+        assertTrue(canvas.captureToImage().toPixelMap()[5, 5].red < .1f)
     }
 
     @Test fun compactHomePreviewKeepsLayoutChoicesVisibleAndDisclosesTheSchedule() {
@@ -219,13 +256,14 @@ class AppAppearanceTest {
                 }
             }
         }
-        val sample = compose.onNodeWithText(app.getString(R.string.appearance_preview)).assertIsDisplayed()
+        val sample = compose.onNodeWithTag("appearance-home-preview").assertIsDisplayed()
         val position = sample.fetchSemanticsNode().boundsInRoot
+        choose(R.string.appearance_section_text).performClick()
         choose(R.string.appearance_font_weight).assertIsDisplayed()
         assertEquals(position, sample.assertIsDisplayed().fetchSemanticsNode().boundsInRoot)
     }
 
-    @Test fun changingTabletOrientationKeepsTheSelectedPreviewAndExpandedSchedule() {
+    @Test fun changingTabletOrientationKeepsTheSelectedSectionAndExpandedSchedule() {
         val size = mutableStateOf(IntSize(900, 620))
         compose.setContent {
             val window = LocalWindowInfo.current
@@ -243,14 +281,10 @@ class AppAppearanceTest {
         }
 
         compose.onNodeWithTag("appearance-schedule-preview-toggle").performScrollTo().performClick()
-        choose(R.string.appearance_preview).performClick()
-        compose.onNodeWithTag("appearance-option-${AppearanceSample.Qibla.label}").performScrollTo().performClick()
-        compose.onNodeWithTag("appearance-other-preview").assertIsDisplayed()
+        choose(R.string.appearance_section_colors).performClick().assertIsSelected()
 
         compose.runOnIdle { size.value = IntSize(620, 900) }
-        compose.onNodeWithTag("appearance-other-preview").assertIsDisplayed()
-        choose(R.string.appearance_preview).performClick()
-        compose.onNodeWithTag("appearance-option-${AppearanceSample.Home.label}").performClick()
+        choose(R.string.appearance_section_colors).assertIsSelected()
         compose.onNodeWithTag("appearance-schedule-preview").performScrollTo().assertIsDisplayed()
     }
 

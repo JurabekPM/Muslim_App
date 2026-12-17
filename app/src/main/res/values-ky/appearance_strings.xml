@@ -18,7 +18,10 @@
     <string name="appearance_sunset">Шапак</string>
     <string name="appearance_emerald">Зымырыт</string>
     <string name="appearance_honey">Бал</string>
-    <string name="appearance_mode">Экран режими</string>
+    <string name="appearance_mode">Көрүнүш</string>
+    <string name="appearance_section_home">Башкы экран</string>
+    <string name="appearance_section_colors">Түстөр</string>
+    <string name="appearance_section_text">Текст</string>
     <string name="appearance_typography">Арип</string>
     <string name="appearance_font_family">Арип түрү</string>
     <string name="appearance_font_weight">Калыңдыгы</string>

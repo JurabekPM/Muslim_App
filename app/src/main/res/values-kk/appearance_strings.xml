@@ -18,7 +18,10 @@
     <string name="appearance_sunset">Шапақ</string>
     <string name="appearance_emerald">Зүбәржат</string>
     <string name="appearance_honey">Бал</string>
-    <string name="appearance_mode">Экран режимі</string>
+    <string name="appearance_mode">Көрініс</string>
+    <string name="appearance_section_home">Басты экран</string>
+    <string name="appearance_section_colors">Түстер</string>
+    <string name="appearance_section_text">Мәтін</string>
     <string name="appearance_typography">Қаріп</string>
     <string name="appearance_font_family">Қаріп тобы</string>
     <string name="appearance_font_weight">Қалыңдығы</string>

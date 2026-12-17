@@ -18,7 +18,10 @@
     <string name="appearance_sunset">Закат</string>
     <string name="appearance_emerald">Изумруд</string>
     <string name="appearance_honey">Мёд</string>
-    <string name="appearance_mode">Режим экрана</string>
+    <string name="appearance_mode">Оформление</string>
+    <string name="appearance_section_home">Главный экран</string>
+    <string name="appearance_section_colors">Цвета</string>
+    <string name="appearance_section_text">Текст</string>
     <string name="appearance_typography">Шрифт</string>
     <string name="appearance_font_family">Гарнитура</string>
     <string name="appearance_font_weight">Насыщенность</string>

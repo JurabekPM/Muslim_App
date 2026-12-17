@@ -18,7 +18,10 @@
     <string name="appearance_sunset">Şapak</string>
     <string name="appearance_emerald">Zümrüt</string>
     <string name="appearance_honey">Bal</string>
-    <string name="appearance_mode">Ekran düzgüni</string>
+    <string name="appearance_mode">Görnüş</string>
+    <string name="appearance_section_home">Baş ekran</string>
+    <string name="appearance_section_colors">Reňkler</string>
+    <string name="appearance_section_text">Tekst</string>
     <string name="appearance_typography">Şrift</string>
     <string name="appearance_font_family">Şrift maşgalasy</string>
     <string name="appearance_font_weight">Galyňlygy</string>
