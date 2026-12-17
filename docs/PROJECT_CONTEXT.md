@@ -83,9 +83,9 @@ Ikkala ko‘rinishga bitta namoz displeyi holati va bitta rasm manbasi ulandi. B
 
 ## Namoz eslatmalari ekranining mavzulari
 
-2026-12-17. «Klassik» tanlanganda eslatmalar sahifasi oq rejimda iliq Marvarid va bronza, qora rejimda chuqur Tosh ko‘k tuslarini oladi. «Mavzular»da boshqa palitra tanlanganda sahifa foni, kartalar, vaqt, tanlangan qator, tugmalar va manzara ustidagi yengil tus shu mavzuga moslanadi. Manzara ustidagi soya yorug‘lik rejimini hisobga oladi.
+2026-12-17. «Klassik» tanlanganda eslatmalar sahifasi oq rejimda iliq Marvarid va bronza tuslarida ko‘rinadi. Qora rejim uchun asosiy palitra iliq grafit fon, qum tusidagi kartalar, xira tillarang aksent va mayin bej tugmaga o‘tkazildi. «Mavzular»da boshqa palitra tanlanganda sahifa foni, kartalar, vaqt, tanlangan qator, tugmalar va manzara ustidagi yengil tus o‘sha mavzu ranglarini oladi. Manzara ustidagi soya yorug‘lik rejimini hisobga oladi.
 
-Yakuniy debug APK Samsung SM-S916N’ga o‘rnatildi. 85 ta unit test va 6 ta ADB sinovi o‘tdi. Oltita palitraning oq va qora rejimlari uchun mavzuga bog‘lanish va matn kontrasti tekshirildi.
+Iliq grafit palitrali yakuniy debug APK Samsung SM-S916N’ga o‘rnatildi. Qayta tekshiruvda 85 ta unit test va 6 ta ADB sinovi o‘tdi. Oltita palitraning oq va qora rejimlari uchun mavzuga bog‘lanish va matn kontrasti tekshirildi.
 
 2026-12-13. Foydalanuvchi Menyu → Namoz eslatmalari uchun ochiq mavzuga [Marvarid](https://github.com/JurabekPM/Muslim_App/blob/d65d6c00e7d82b60ba92117458b350c3274f1767/docs/designs/namoz-eslatmalari/yangi-ranglar/01-marvarid.png), qorong‘i mavzuga [Tosh ko‘k](https://github.com/JurabekPM/Muslim_App/blob/d65d6c00e7d82b60ba92117458b350c3274f1767/docs/designs/namoz-eslatmalari/yangi-ranglar/03-tosh-kok.png)ni tanladi. Ekran ilovaning amaldagi mavzusiga mos o‘zgaradi. Keyingi namoz, uning vaqti va hudud manzara ustida ko‘rinadi. Besh vaqt shisha panelga joylangan va keyingi namoz ajralib turadi. Ovoz, tebranish, qulf uslubi va sinov tugmasi uning tagida. Katta shrift va tor ekranda ovoz hamda tebranish alohida qatorlarga o‘tadi. Yotiq planshetda ikki ustunli tartib ishlatiladi.
 

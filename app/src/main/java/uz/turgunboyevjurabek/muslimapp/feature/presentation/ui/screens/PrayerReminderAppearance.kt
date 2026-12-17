@@ -82,13 +82,13 @@ private val Pearl = ReminderSettingsColors(
 
 private val Slate = ReminderSettingsColors(
     "slate", R.drawable.reminder_slate_landscape,
-    backdrop = Color(0xFF142333), sheetTop = Color(0xFF22374B),
-    heroShade = Color(0xFF14293C),
-    text = Color(0xFFF4F8FE), secondary = Color(0xFFBDD0E2), time = Color(0xFFD4E9FD),
-    tint = Color(0xFF527594), rim = Color(0xFFACC6DF),
-    highlight = Color(0xFFD9B77B), selected = Color(0xFF38506A),
-    track = Color(0xFF789DBF), actionTop = Color(0xFFC9E0F5), actionBottom = Color(0xFF9BB9D7),
-    onAction = Color(0xFF152B40),
+    backdrop = Color(0xFF222123), sheetTop = Color(0xFF2C2929),
+    heroShade = Color(0xFF292625),
+    text = Color(0xFFF3EDE5), secondary = Color(0xFFC8BEB2), time = Color(0xFFE7D9C5),
+    tint = Color(0xFF59504A), rim = Color(0xFFA99D91),
+    highlight = Color(0xFFB19A7D), selected = Color(0xFF483D35),
+    track = Color(0xFF8D7960), actionTop = Color(0xFFB7A68F), actionBottom = Color(0xFF9E8C75),
+    onAction = Color(0xFF261F1A),
 )
 
 @Composable
@@ -99,7 +99,7 @@ internal fun reminderSettingsColors(): ReminderSettingsColors {
     if (LocalAppAppearance.current.palette == AppPalette.Classic) return base
     return base.copy(
         backdrop = colors.background, sheetTop = colors.surfaceContainerLow,
-        heroShade = lerp(base.heroShade, colors.background, .65f), text = colors.onSurface,
+        heroShade = lerp(colors.background, colors.surfaceContainerLow, .20f), text = colors.onSurface,
         secondary = colors.onSurfaceVariant, time = lerp(colors.onSurface, colors.primary, .24f),
         tint = colors.surfaceContainerHighest,
         rim = colors.outlineVariant, highlight = colors.tertiary, selected = colors.secondaryContainer,
