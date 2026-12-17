@@ -23,6 +23,7 @@ import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
@@ -53,6 +54,7 @@ internal data class ReminderSettingsColors(
     @param:DrawableRes val landscape: Int,
     val backdrop: Color,
     val sheetTop: Color,
+    val heroShade: Color,
     val text: Color,
     val secondary: Color,
     val time: Color,
@@ -64,26 +66,29 @@ internal data class ReminderSettingsColors(
     val actionTop: Color,
     val actionBottom: Color,
     val onAction: Color,
+    val heroWash: Color = Color.Transparent,
 )
 
 private val Pearl = ReminderSettingsColors(
     "pearl", R.drawable.reminder_pearl_landscape,
-    backdrop = Color(0xFFE6DFD8), sheetTop = Color(0xFFDBD3CB),
-    text = Color(0xFF25201D), secondary = Color(0xFF524A44), time = Color(0xFF25201D),
-    tint = Color(0xFFFFFBF4), rim = Color.White,
-    highlight = Color(0xFFFFE5B6), selected = Color(0xFFF4E5CC),
-    track = Color(0xFF514B48), actionTop = Color(0xFF58514D), actionBottom = Color(0xFF37312F),
-    onAction = Color(0xFFFFFAF3),
+    backdrop = Color(0xFFF1EAE1), sheetTop = Color(0xFFE9DECF),
+    heroShade = Color(0xFFF6EEE0),
+    text = Color(0xFF2D2924), secondary = Color(0xFF574B40), time = Color(0xFF493622),
+    tint = Color(0xFFFFFCF6), rim = Color(0xFFFFFDF8),
+    highlight = Color(0xFF977243), selected = Color(0xFFF4E2BF),
+    track = Color(0xFF7F5D37), actionTop = Color(0xFF775936), actionBottom = Color(0xFF533A23),
+    onAction = Color(0xFFFFF9EC),
 )
 
 private val Slate = ReminderSettingsColors(
     "slate", R.drawable.reminder_slate_landscape,
-    backdrop = Color(0xFF162A32), sheetTop = Color(0xFF2C454E),
-    text = Color(0xFFF7F8F7), secondary = Color(0xFFBAD3D7), time = Color(0xFFB9E9EF),
-    tint = Color(0xFFB6D8DE), rim = Color(0xFFC6E6E8),
-    highlight = Color(0xFFFFD698), selected = Color(0xFF494A3F),
-    track = Color(0xFF81B9BB), actionTop = Color(0xFFC9E9EC), actionBottom = Color(0xFF88B4BD),
-    onAction = Color(0xFF112934),
+    backdrop = Color(0xFF142333), sheetTop = Color(0xFF22374B),
+    heroShade = Color(0xFF14293C),
+    text = Color(0xFFF4F8FE), secondary = Color(0xFFBDD0E2), time = Color(0xFFD4E9FD),
+    tint = Color(0xFF527594), rim = Color(0xFFACC6DF),
+    highlight = Color(0xFFD9B77B), selected = Color(0xFF38506A),
+    track = Color(0xFF789DBF), actionTop = Color(0xFFC9E0F5), actionBottom = Color(0xFF9BB9D7),
+    onAction = Color(0xFF152B40),
 )
 
 @Composable
@@ -93,19 +98,23 @@ internal fun reminderSettingsColors(): ReminderSettingsColors {
     val base = if (dark) Slate else Pearl
     if (LocalAppAppearance.current.palette == AppPalette.Classic) return base
     return base.copy(
-        backdrop = colors.background, sheetTop = colors.surfaceContainerLow, text = colors.onSurface,
-        secondary = colors.onSurfaceVariant, time = colors.onSurface, tint = colors.surfaceContainerHighest,
+        backdrop = colors.background, sheetTop = colors.surfaceContainerLow,
+        heroShade = lerp(base.heroShade, colors.background, .65f), text = colors.onSurface,
+        secondary = colors.onSurfaceVariant, time = lerp(colors.onSurface, colors.primary, .24f),
+        tint = colors.surfaceContainerHighest,
         rim = colors.outlineVariant, highlight = colors.tertiary, selected = colors.secondaryContainer,
-        track = colors.tertiary, actionTop = colors.primary, actionBottom = colors.primary, onAction = colors.onPrimary,
+        track = colors.tertiary, actionTop = lerp(colors.primary, if (dark) Color.White else colors.onSurface, .12f),
+        actionBottom = colors.primary, onAction = colors.onPrimary,
+        heroWash = colors.primary.copy(alpha = if (dark) .14f else .09f),
     )
 }
 
 internal fun Modifier.reminderPanel(colors: ReminderSettingsColors, shape: RoundedCornerShape) =
     clip(shape)
-        .background(Brush.verticalGradient(listOf(colors.tint.copy(alpha = .19f), colors.tint.copy(alpha = .055f))))
-        .reminderReflection(colors.rim, .18f)
-        .border(1.dp, Brush.linearGradient(listOf(colors.rim.copy(alpha = .56f),
-            colors.rim.copy(alpha = .12f), colors.rim.copy(alpha = .32f))), shape)
+        .background(Brush.verticalGradient(listOf(colors.tint.copy(alpha = .38f), colors.tint.copy(alpha = .18f))))
+        .reminderReflection(colors.rim, .12f)
+        .border(1.dp, Brush.linearGradient(listOf(colors.rim.copy(alpha = .46f),
+            colors.rim.copy(alpha = .13f), colors.rim.copy(alpha = .26f))), shape)
 
 internal fun Modifier.reminderReflection(color: Color, strength: Float) = drawWithCache {
     val glint = Brush.radialGradient(
@@ -123,7 +132,7 @@ internal fun Modifier.reminderReflection(color: Color, strength: Float) = drawWi
 
 internal fun Modifier.reminderHighlight(colors: ReminderSettingsColors, amount: Float) = drawWithCache {
     val reflection = Brush.radialGradient(
-        listOf(colors.highlight.copy(alpha = .44f), Color.Transparent),
+        listOf(colors.highlight.copy(alpha = .16f), Color.Transparent),
         Offset(size.width * .10f, 0f), (size.width * .65f).coerceAtLeast(1f),
     )
     onDrawBehind {
@@ -156,11 +165,11 @@ internal fun ReminderScenery(
         appearance.prayerClockStyle(timeStyle)
     }
     val base = colors.backdrop
-    val readableSky = if (colors === Slate) Color(0xFF1C3948) else Color(0xFFF3E9DA)
-    val leftShade = remember(readableSky, colors) {
+    val sky = colors.heroShade
+    val leftShade = remember(sky) {
         Brush.horizontalGradient(
-            0f to readableSky.copy(alpha = .79f), .40f to readableSky.copy(alpha = .46f),
-            .71f to Color.Transparent, 1f to Color.Transparent,
+            0f to sky.copy(alpha = .94f), .47f to sky.copy(alpha = .81f),
+            .84f to Color.Transparent,
         )
     }
     val verticalShade = remember(base) {
@@ -169,6 +178,7 @@ internal fun ReminderScenery(
     Box(Modifier.fillMaxWidth().testTag("reminder-hero-${colors.tag}")) {
         Image(painterResource(colors.landscape), null, Modifier.matchParentSize(),
             alignment = BiasAlignment(1f, -.05f), contentScale = ContentScale.Crop)
+        if (colors.heroWash.alpha > 0f) Spacer(Modifier.matchParentSize().background(colors.heroWash))
         Spacer(Modifier.matchParentSize().background(leftShade))
         Spacer(Modifier.matchParentSize().background(verticalShade))
         if (isWideTabletWindow()) {

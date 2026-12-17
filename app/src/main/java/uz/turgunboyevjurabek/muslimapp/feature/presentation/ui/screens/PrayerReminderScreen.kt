@@ -223,7 +223,7 @@ private fun ReminderSwitch(
         Icon(painterResource(icon), null, Modifier.size(21.dp), tint = colors.text)
         Text(label, Modifier.weight(1f), style = MaterialTheme.typography.titleSmall, fontWeight = appearanceFontWeight(FontWeight.Bold, 100))
         time?.let {
-            Text(it, style = MaterialTheme.typography.titleSmall.copy(fontFeatureSettings = "tnum"),
+            Text(it, color = colors.time, style = MaterialTheme.typography.titleSmall.copy(fontFeatureSettings = "tnum"),
                 fontWeight = appearanceFontWeight(FontWeight.Bold, 100), maxLines = 1)
         }
         ReminderThumb(checked, colors)

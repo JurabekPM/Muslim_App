@@ -4,13 +4,18 @@ import android.content.Context
 import android.content.SharedPreferences
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.width
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
@@ -32,15 +37,20 @@ import androidx.compose.ui.unit.dp
 import androidx.core.content.edit
 import androidx.test.platform.app.InstrumentationRegistry
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import uz.turgunboyevjurabek.muslimapp.core.MyApplication
 import uz.turgunboyevjurabek.muslimapp.feature.data.reminder.PrayerAlarmService
 import uz.turgunboyevjurabek.muslimapp.feature.domain.model.ReminderSettings
 import uz.turgunboyevjurabek.muslimapp.feature.domain.model.WaveColor
+import uz.turgunboyevjurabek.muslimapp.feature.presentation.theme.AppAppearance
+import uz.turgunboyevjurabek.muslimapp.feature.presentation.theme.AppPalette
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.theme.MuslimAppTheme
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.screens.AlarmStyleScreen
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.screens.PrayerReminderScreen
+import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.screens.ReminderSettingsColors
+import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.screens.reminderSettingsColors
 
 class PrayerReminderScreenTest {
     @get:Rule val compose = createComposeRule()
@@ -182,6 +192,62 @@ class PrayerReminderScreenTest {
         compose.onNodeWithTag("reminder-hero-pearl").assertDoesNotExist()
         compose.onAllNodes(isToggleable()).assertCountEquals(8)
         compose.runOnIdle { assertEquals(initial, app.reminders.settings.value) }
+    }
+
+    @Test fun reminderTextAndActionsStayReadableAcrossThemes() {
+        val dark = mutableStateOf(false)
+        val palette = mutableStateOf(AppPalette.Classic)
+        lateinit var colors: ReminderSettingsColors
+        var themeAccent = Color.Unspecified
+        var themeBackground = Color.Unspecified
+        compose.setContent {
+            MuslimAppTheme(darkTheme = dark.value, appearance = AppAppearance(palette = palette.value)) {
+                val scheme = reminderSettingsColors()
+                val theme = MaterialTheme.colorScheme
+                SideEffect {
+                    colors = scheme
+                    themeAccent = theme.primary
+                    themeBackground = theme.background
+                }
+            }
+        }
+        for (darkMode in listOf(false, true)) {
+            for (theme in AppPalette.entries) {
+                compose.runOnIdle {
+                    dark.value = darkMode
+                    palette.value = theme
+                }
+                compose.runOnIdle {
+                    if (theme == AppPalette.Classic) {
+                        assertEquals(0f, colors.heroWash.alpha, 0f)
+                    } else {
+                        assertEquals(themeBackground, colors.backdrop)
+                        assertEquals(themeAccent, colors.actionBottom)
+                        assertEquals(themeAccent, colors.heroWash.copy(alpha = 1f))
+                    }
+                    val panel = colors.tint.copy(alpha = .38f).compositeOver(colors.sheetTop)
+                    val selected = colors.highlight.copy(alpha = .16f)
+                        .compositeOver(colors.selected.copy(alpha = .81f).compositeOver(panel))
+                    val worstPhoto = if (darkMode) Color.White else Color.Black
+                    val photoShade = colors.heroShade.copy(alpha = .81f).compositeOver(worstPhoto)
+                    val pairs = listOf(
+                        "secondary text" to (colors.secondary to panel),
+                        "highlighted prayer time" to (colors.time to selected),
+                        "photo heading" to (colors.text to photoShade),
+                        "photo time" to (colors.time to photoShade),
+                        "test button" to (colors.onAction to colors.actionTop),
+                        "test button gradient" to (colors.onAction to colors.actionBottom),
+                    )
+                    for ((label, pair) in pairs) {
+                        val (foreground, background) = pair
+                        val light = maxOf(foreground.luminance(), background.luminance())
+                        val dim = minOf(foreground.luminance(), background.luminance())
+                        val ratio = (light + .05f) / (dim + .05f)
+                        assertTrue("$label on $theme (dark=$darkMode): $ratio", ratio >= 4.5f)
+                    }
+                }
+            }
+        }
     }
 
     @Test fun narrowPearlScreenKeepsTheControlsAtLargeTextSize() {
