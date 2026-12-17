@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="appearance_title">Mavzular</string>
-    <string name="appearance_preview">Jonli namuna</string>
     <string name="appearance_home_style">Asosiy ekran ko‘rinishi</string>
     <string name="appearance_classic">Klassik</string>
     <string name="appearance_card">Kartali</string>
@@ -18,8 +17,10 @@
     <string name="appearance_sunset">Shafaq</string>
     <string name="appearance_emerald">Zumrad</string>
     <string name="appearance_honey">Asal</string>
-    <string name="appearance_mode">Ekran rejimi</string>
-    <string name="appearance_typography">Shrift</string>
+    <string name="appearance_mode">Ko‘rinish</string>
+    <string name="appearance_section_home">Asosiy ekran</string>
+    <string name="appearance_section_colors">Ranglar</string>
+    <string name="appearance_section_text">Matn</string>
     <string name="appearance_font_family">Shrift oilasi</string>
     <string name="appearance_font_weight">Qalinligi</string>
     <string name="appearance_original_font">Asl shrift</string>

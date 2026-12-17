@@ -3,6 +3,7 @@ package uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.screens
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
@@ -20,6 +21,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
@@ -28,17 +30,18 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import uz.turgunboyevjurabek.muslimapp.R
-import uz.turgunboyevjurabek.muslimapp.feature.data.reminder.ReminderStatus
-import uz.turgunboyevjurabek.muslimapp.feature.domain.model.ReminderSettings
 import uz.turgunboyevjurabek.muslimapp.feature.domain.model.daily.Bugungi
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.state.PrayerInterval
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.theme.*
+import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.animation.rememberAppearanceReveal
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.AdaptivePanes
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.CenteredContent
+import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.DustAnchor
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.FeaturedPrayerCard
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.PanoramaArtwork
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.PanoramaPrayer
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.PrayerTimeline
+import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.dustAnchor
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.isTabletWindow
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.isWideTabletWindow
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.ui.components.menuPageWidth
@@ -69,21 +72,29 @@ internal fun AppAppearanceScreen(
     region: String?,
     onApply: (AppAppearance) -> Unit,
     onBack: () -> Unit,
-    reminderSettings: ReminderSettings = ReminderSettings(),
-    reminderStatus: ReminderStatus? = null,
 ) {
     var draft by rememberSaveable(initial, stateSaver = appearanceSaver) { mutableStateOf(initial) }
-    var sample by rememberSaveable { mutableStateOf(AppearanceSample.Home) }
+    var section by rememberSaveable { mutableStateOf(AppearanceSectionTab.Home) }
     var showSchedule by rememberSaveable { mutableStateOf(false) }
-    val dark = when (draft.mode) {
-        AppThemeMode.System -> androidx.compose.foundation.isSystemInDarkTheme()
-        AppThemeMode.Light -> false
-        AppThemeMode.Dark -> true
+    var displayedMode by remember(initial) { mutableStateOf(draft.mode) }
+    var displayedPalette by remember(initial) { mutableStateOf(draft.palette) }
+    val systemDark = isSystemInDarkTheme()
+    val dark = displayedMode.isDark(systemDark)
+    val reveal = rememberAppearanceReveal()
+    val displayedAppearance = draft.copy(mode = displayedMode, palette = displayedPalette)
+    fun selectColors(next: AppAppearance, anchor: Offset?) {
+        if (next == draft) return
+        draft = next
+        val colorsChanged = next.mode.isDark(systemDark) != dark || next.palette != displayedPalette
+        reveal.change(anchor, colorsChanged) {
+            displayedMode = next.mode
+            displayedPalette = next.palette
+        }
     }
     val tablet = isTabletWindow()
     val wide = isWideTabletWindow()
-    MuslimAppTheme(darkTheme = dark, appearance = draft) {
-        Surface(Modifier.fillMaxSize().testTag("appearance-screen")) {
+    MuslimAppTheme(darkTheme = dark, appearance = displayedAppearance) {
+        Surface(Modifier.fillMaxSize().testTag("appearance-screen").then(reveal.modifier)) {
             CenteredContent(menuPageWidth()) {
                 Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
                     TopAppBar(
@@ -95,17 +106,31 @@ internal fun AppAppearanceScreen(
                         },
                         windowInsets = WindowInsets(0, 0, 0, 0),
                     )
+                    val modePicker: @Composable () -> Unit = {
+                        AppearanceSection(R.string.appearance_mode) {
+                            AppearanceChoices(
+                                AppThemeMode.entries, displayedMode, 3, trackAnchor = true,
+                                onSelect = { mode, anchor -> selectColors(draft.copy(mode = mode), anchor) },
+                            )
+                        }
+                    }
                     val preview: @Composable () -> Unit = {
                         AppearancePreview(
-                            draft, region, tablet, reminderSettings, reminderStatus,
-                            screen = sample, onScreenSelected = { sample = it },
+                            draft, region, tablet,
                             showSchedule = showSchedule, onToggleSchedule = { showSchedule = !showSchedule },
                         )
                     }
                     val options: @Composable () -> Unit = {
-                        AppearanceOptions(draft, dark, tablet, wide) { draft = it }
+                        AppearanceTabs(section) { section = it }
+                        Spacer(Modifier.height(12.dp))
+                        AppearanceOptions(
+                            draft = displayedAppearance, section = section, dark = dark, tablet = tablet, wide = wide,
+                            onPalette = { palette, anchor -> selectColors(draft.copy(palette = palette), anchor) },
+                            onChange = { draft = it.copy(mode = draft.mode, palette = draft.palette) },
+                        )
                     }
                     if (wide) {
+                        Column(Modifier.padding(horizontal = 20.dp, vertical = 8.dp)) { modePicker() }
                         Row(
                             Modifier.weight(1f).padding(horizontal = 20.dp),
                             horizontalArrangement = Arrangement.spacedBy(24.dp),
@@ -123,12 +148,13 @@ internal fun AppAppearanceScreen(
                                 .padding(horizontal = 16.dp, vertical = 8.dp),
                             verticalArrangement = Arrangement.spacedBy(16.dp),
                         ) {
+                            modePicker()
                             preview()
-                            options()
+                            Column { options() }
                         }
                     }
                     Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        TextButton({ draft = AppAppearance() }, Modifier.weight(1f)) {
+                        TextButton({ selectColors(AppAppearance(), null) }, Modifier.weight(1f)) {
                             Text(stringResource(R.string.appearance_restore), textAlign = TextAlign.Center)
                         }
                         Button({ onApply(draft) }, Modifier.weight(1f).testTag("appearance-apply")) {
@@ -141,35 +167,64 @@ internal fun AppAppearanceScreen(
     }
 }
 
+private fun AppThemeMode.isDark(systemDark: Boolean): Boolean = when (this) {
+    AppThemeMode.System -> systemDark
+    AppThemeMode.Light -> false
+    AppThemeMode.Dark -> true
+}
+
+private enum class AppearanceSectionTab(@androidx.annotation.StringRes val label: Int) {
+    Home(R.string.appearance_section_home),
+    Colors(R.string.appearance_section_colors),
+    Text(R.string.appearance_section_text),
+}
+
 @Composable
-private fun AppearanceOptions(draft: AppAppearance, dark: Boolean, tablet: Boolean, wide: Boolean, onChange: (AppAppearance) -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(15.dp)) {
-        AppearanceSection(R.string.appearance_home_style) {
-            AppearanceChoices(HomeStyle.entries, draft.home, 2, { onChange(draft.copy(home = it)) })
-        }
-        AppearanceSection(R.string.appearance_alignment) {
-            AppearanceChoices(PrayerAlignment.entries, draft.alignment, 3, { onChange(draft.copy(alignment = it)) })
-        }
-        AppearanceSection(R.string.appearance_schedule) {
-            AppearanceChoices(HomeScheduleStyle.entries, draft.scheduleStyle(tablet), 2, { onChange(draft.copy(schedule = it)) })
-        }
-        AppearanceSection(R.string.theme) {
-            AppearanceChoices(AppPalette.entries, draft.palette, 3, { onChange(draft.copy(palette = it)) }) { palette ->
-                val swatch = palette.colors(dark)
-                val page = swatch?.page ?: if (dark) Color(0xFF101820) else Color(0xFFF8F8F5)
-                val accent = swatch?.accent ?: Color(0xFFF2D27C)
-                Row(Modifier.fillMaxWidth().height(27.dp).clip(RoundedCornerShape(7.dp))) {
-                    Box(Modifier.weight(2f).fillMaxHeight().background(page))
-                    Box(Modifier.weight(1f).fillMaxHeight().background(accent))
-                    Box(Modifier.weight(1f).fillMaxHeight().background(swatch?.artworkShade ?: Color(0xFF24354D)))
-                }
+private fun AppearanceTabs(selected: AppearanceSectionTab, onSelect: (AppearanceSectionTab) -> Unit) {
+    val colors = MaterialTheme.colorScheme
+    val shape = RoundedCornerShape(15.dp)
+    Row(
+        Modifier.fillMaxWidth().height(IntrinsicSize.Min).background(colors.surfaceContainerHigh, shape)
+            .padding(3.dp).selectableGroup(),
+        horizontalArrangement = Arrangement.spacedBy(3.dp),
+    ) {
+        for (option in AppearanceSectionTab.entries) {
+            val active = option == selected
+            val tabShape = RoundedCornerShape(12.dp)
+            Box(
+                Modifier.weight(if (option == AppearanceSectionTab.Home) 1.25f else 1f).fillMaxHeight()
+                    .heightIn(min = 48.dp).clip(tabShape)
+                    .background(if (active) colors.surfaceContainerLow else Color.Transparent)
+                    .selectable(active, role = Role.Tab) { onSelect(option) }
+                    .padding(horizontal = 4.dp, vertical = 6.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    stringResource(option.label),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = if (active) colors.onSurface else colors.onSurfaceVariant,
+                    textAlign = TextAlign.Center,
+                )
             }
         }
-        AppearanceSection(R.string.appearance_mode) {
-            ThemeModeOptions(draft.mode) { onChange(draft.copy(mode = it)) }
-        }
-        AppearanceSection(R.string.appearance_typography) {
-            AdaptivePanes(
+    }
+}
+
+@Composable
+private fun AppearanceOptions(
+    draft: AppAppearance,
+    section: AppearanceSectionTab,
+    dark: Boolean,
+    tablet: Boolean,
+    wide: Boolean,
+    onPalette: (AppPalette, Offset?) -> Unit,
+    onChange: (AppAppearance) -> Unit,
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(15.dp)) {
+        when (section) {
+            AppearanceSectionTab.Home -> HomeAppearanceOptions(draft, tablet, onChange)
+            AppearanceSectionTab.Colors -> AppearancePaletteOptions(draft.palette, dark, onPalette)
+            AppearanceSectionTab.Text -> AdaptivePanes(
                 sideBySide = wide && LocalDensity.current.fontScale < 1.4f,
                 stackedSpacing = 7.dp,
                 first = {
@@ -188,23 +243,43 @@ private fun AppearanceOptions(draft: AppAppearance, dark: Boolean, tablet: Boole
 }
 
 @Composable
+private fun HomeAppearanceOptions(draft: AppAppearance, tablet: Boolean, onChange: (AppAppearance) -> Unit) {
+    AppearanceSection(R.string.appearance_home_style) {
+        AppearanceChoices(HomeStyle.entries, draft.home, 2, { value, _ -> onChange(draft.copy(home = value)) })
+    }
+    AppearanceSection(R.string.appearance_alignment) {
+        AppearanceChoices(PrayerAlignment.entries, draft.alignment, 3, { value, _ -> onChange(draft.copy(alignment = value)) })
+    }
+    AppearanceSection(R.string.appearance_schedule) {
+        AppearanceChoices(HomeScheduleStyle.entries, draft.scheduleStyle(tablet), 2, { value, _ -> onChange(draft.copy(schedule = value)) })
+    }
+}
+
+@Composable
+private fun AppearancePaletteOptions(selected: AppPalette, dark: Boolean, onSelect: (AppPalette, Offset?) -> Unit) {
+    AppearanceSection(R.string.theme) {
+        AppearanceChoices(AppPalette.entries, selected, 3, onSelect, trackAnchor = true) { palette ->
+            val swatch = palette.colors(dark)
+            val page = swatch?.page ?: if (dark) Color(0xFF101820) else Color(0xFFF8F8F5)
+            val accent = swatch?.accent ?: Color(0xFFF2D27C)
+            Row(Modifier.fillMaxWidth().height(27.dp).clip(RoundedCornerShape(7.dp))) {
+                Box(Modifier.weight(2f).fillMaxHeight().background(page))
+                Box(Modifier.weight(1f).fillMaxHeight().background(accent))
+                Box(Modifier.weight(1f).fillMaxHeight().background(swatch?.artworkShade ?: Color(0xFF24354D)))
+            }
+        }
+    }
+}
+
+@Composable
 private fun AppearancePreview(
     appearance: AppAppearance,
     region: String?,
     tablet: Boolean,
-    reminderSettings: ReminderSettings,
-    reminderStatus: ReminderStatus?,
-    screen: AppearanceSample,
-    onScreenSelected: (AppearanceSample) -> Unit,
     showSchedule: Boolean,
     onToggleSchedule: () -> Unit,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        AppearanceDropdown(R.string.appearance_preview, AppearanceSample.entries, screen, onScreenSelected)
-        if (screen != AppearanceSample.Home) {
-            OtherAppearanceSample(screen, region, reminderSettings, reminderStatus)
-            return@Column
-        }
         val colors = MaterialTheme.colorScheme
         val interval = remember { PrayerInterval(.4134f, 105L) }
         val slots = remember {
@@ -212,7 +287,7 @@ private fun AppearancePreview(
                 "Asr" to "15:09", "Shom" to "16:54", "Xufton" to "18:14")
         }
         val (name, time) = slots[2]
-        Surface(shape = RoundedCornerShape(22.dp), color = colors.surfaceContainerLow) {
+        Surface(Modifier.testTag("appearance-home-preview"), shape = RoundedCornerShape(22.dp), color = colors.surfaceContainerLow) {
             Column(Modifier.fillMaxWidth()) {
                 Box {
                     if (appearance.home == HomeStyle.Panorama) {
@@ -267,7 +342,8 @@ private fun <T : AppearanceChoice> AppearanceChoices(
     values: List<T>,
     selected: T,
     columns: Int,
-    onSelect: (T) -> Unit,
+    onSelect: (T, Offset?) -> Unit,
+    trackAnchor: Boolean = false,
     artwork: (@Composable (T) -> Unit)? = null,
 ) {
     val colors = MaterialTheme.colorScheme
@@ -280,9 +356,11 @@ private fun <T : AppearanceChoice> AppearanceChoices(
                     line.forEach { option ->
                         val active = option == selected
                         val shape = RoundedCornerShape(12.dp)
+                        val anchor = if (trackAnchor) remember(option) { DustAnchor() } else null
                         Surface(
                             modifier = Modifier.weight(1f).fillMaxHeight().clip(shape)
-                                .selectable(active, role = Role.RadioButton) { onSelect(option) },
+                                .then(if (anchor != null) Modifier.dustAnchor(anchor) else Modifier)
+                                .selectable(active, role = Role.RadioButton) { onSelect(option, anchor?.centerInWindow()) },
                             shape = shape,
                             border = BorderStroke(1.dp, if (active) colors.tertiary else colors.outlineVariant),
                             color = if (active) colors.secondaryContainer else colors.surfaceContainerLow,

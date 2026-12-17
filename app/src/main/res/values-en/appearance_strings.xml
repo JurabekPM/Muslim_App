@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="appearance_title">Themes</string>
-    <string name="appearance_preview">Live preview</string>
     <string name="appearance_home_style">Home screen layout</string>
     <string name="appearance_classic">Classic</string>
     <string name="appearance_card">Card</string>
@@ -18,8 +17,10 @@
     <string name="appearance_sunset">Sunset</string>
     <string name="appearance_emerald">Emerald</string>
     <string name="appearance_honey">Honey</string>
-    <string name="appearance_mode">Display mode</string>
-    <string name="appearance_typography">Typography</string>
+    <string name="appearance_mode">Appearance</string>
+    <string name="appearance_section_home">Home screen</string>
+    <string name="appearance_section_colors">Colors</string>
+    <string name="appearance_section_text">Text</string>
     <string name="appearance_font_family">Font family</string>
     <string name="appearance_font_weight">Weight</string>
     <string name="appearance_original_font">Original font</string>

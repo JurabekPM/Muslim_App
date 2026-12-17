@@ -59,6 +59,12 @@ Yakuniy debug va qurilma test APK’lari yig‘ildi, 85 ta unit test o‘tdi. Re
 
 ## Ilova mavzulari va asosiy ekran
 
+2026-12-17. Tasdiqlangan «Mavzular» tartibida «Ko‘rinish» (Tizim, Oq, Qora) tepada, uning ostida Asosiy ekran namunasi va ochiladigan namoz jadvali turadi. Sozlamalar «Asosiy ekran», «Ranglar» va «Matn» bo‘limlarida ko‘rsatiladi. Jonli namunaning ekran tanlagichi olib tashlandi. Yo‘nalish o‘zgarganda ochiq bo‘lim va jadval holati saqlanadi. «Qo‘llash» va «Asliga qaytarish» avvalgi draft va saqlash oqimida ishlaydi.
+
+Yorug‘lik rejimi yoki palitra almashganda yangi ko‘rinish tanlangan tugma atrofidan ekranning chetigacha 440 ms davomida yoyiladi. O‘tish bitta Compose sahifasida chiziladi. Android animatsiyasi o‘chirilganda ko‘rinish darhol yangilanadi. Tizim va Oq yoki Qora bir xil ko‘rinishga olib kelsa, tanlov darhol belgilanadi. [Tasdiqlangan «Mavzular» maketi](designs/app-appearance/mavzular-tartib.png)
+
+Debug APK va qurilma test APK’si yig‘ildi. 85 ta unit test va Samsung SM-S916N’da ADB orqali 13 ta qurilma testi o‘tdi. Animatsiyaning boshlanishi, oraliq kadri va yakuni piksellar orqali tekshirildi. Sozlamalar bo‘limlari, yo‘nalish almashganda tanlov, jadval holati hamda saqlash oqimi tasdiqlandi. Yangilangan debug APK Samsung’da o‘rnatildi. Emulyator ishlatilmadi.
+
 2026-12-13. Menyu → Mavzularda Klassik, Marvarid, Tosh ko‘k, Shafaq, Zumrad va Asal palitralari bor. Amaldagi dizayn «Klassik» tanlovida saqlanadi va u boshlang‘ich mavzu. Oq, qora va tizim rejimi alohida tanlanadi. Jonli namuna Asosiy, Tasbex, 7 kunlik, 30 kunlik, Menyu, Namoz eslatmalari, Qibla, Yaqin masjidlar, Hudud tanlash va Qulf ekrani uslubi ko‘rinishlarini almashtiradi. «Qo‘llash» o‘zgarishlarni saqlaydi, «Asliga qaytarish» boshlang‘ich tanlovni namunaga qaytaradi.
 
 Asosiy ekranda «Kartali» va «Keng manzara» bor. Kartali ko‘rinishda namoz kartasi va zarrachali indikator ishlatiladi. Ikkala ko‘rinish ham amaldagi namoz vaqti uchun Kartalidagi ayni rasmni ishlatadi. Qolgan vaqtni ko‘rsatadigan yumaloq shisha tugma bosilganda yoyiladi va qayta bosilganda yig‘iladi. Ichidagi rang o‘tgan vaqtni ko‘rsatadi. Namoz va soat matnini chapga, o‘rtaga yoki o‘ngga qo‘yish, bugungi jadvalni ochiq yoki yumshoq kartada ko‘rsatish mumkin. Jadval tanlanmaguncha telefon va planshetning avvalgi joylashuvi amal qiladi. [Klassik maket](designs/app-appearance/klassik.png) · [Keng manzara maketi](designs/app-appearance/keng-manzara.png)

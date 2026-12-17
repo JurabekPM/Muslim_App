@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="appearance_title">Мавзулар</string>
-    <string name="appearance_preview">Жонли намуна</string>
     <string name="appearance_home_style">Асосий экран кўриниши</string>
     <string name="appearance_classic">Классик</string>
     <string name="appearance_card">Картали</string>
@@ -18,8 +17,10 @@
     <string name="appearance_sunset">Шафақ</string>
     <string name="appearance_emerald">Зумрад</string>
     <string name="appearance_honey">Асал</string>
-    <string name="appearance_mode">Экран режими</string>
-    <string name="appearance_typography">Шрифт</string>
+    <string name="appearance_mode">Кўриниш</string>
+    <string name="appearance_section_home">Асосий экран</string>
+    <string name="appearance_section_colors">Ранглар</string>
+    <string name="appearance_section_text">Матн</string>
     <string name="appearance_font_family">Шрифт оиласи</string>
     <string name="appearance_font_weight">Қалинлиги</string>
     <string name="appearance_original_font">Асл шрифт</string>
