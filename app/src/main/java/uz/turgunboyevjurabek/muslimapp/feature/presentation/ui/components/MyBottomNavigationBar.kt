@@ -139,15 +139,14 @@ fun MyBottomNavigationBar(
     fun requestTab(index: Int) {
         selectionRequest.value = DockSelection(index, navController.currentBackStackEntry)
     }
-    val lightweight = LocalLightweightRendering.current
-    LaunchedEffect(pending, entry, lightweight) {
+    LaunchedEffect(pending, entry) {
         val request = pending ?: return@LaunchedEffect
         if (entry !== request.from) {
             if (entry === navController.currentBackStackEntry) selectionRequest.value = null
             return@LaunchedEffect
         }
         val destination = items[request.index].route
-        if (!lightweight && destination != request.from?.destination?.route &&
+        if (destination != request.from?.destination?.route &&
             (destination == AppRoute.WEEKLY || destination == AppRoute.MONTHLY) &&
             (coroutineContext[MotionDurationScale]?.scaleFactor ?: 1f) > 0f
         ) {
@@ -170,6 +169,7 @@ fun MyBottomNavigationBar(
     val tablet = isTabletWindow()
     val dockFill = if (tablet) colors.surfaceContainerLow else colors.surfaceContainerHigh
     val darkDock = dockFill.luminance() < 0.35f
+    val lightweight = LocalLightweightRendering.current
     val dockRim = remember(darkDock, colors.outline) {
         Brush.verticalGradient(
             listOf(
