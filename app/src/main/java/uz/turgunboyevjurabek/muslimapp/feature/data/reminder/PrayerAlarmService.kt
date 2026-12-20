@@ -40,7 +40,7 @@ internal class PrayerAlarmService : Service() {
     private var resumeCheck: Job? = null
     private var visibleLockToken: String? = null
     private var overlay: PrayerAlarmOverlay? = null
-    private var postedSurface = AlarmSurface.None
+    private var postedPresentation: AlarmPresentation? = null
     private val guard by lazy { getSystemService(KeyguardManager::class.java) }
     private val power by lazy { getSystemService(PowerManager::class.java) }
     private val notifications by lazy { ReminderNotifications(this) }
@@ -130,27 +130,30 @@ internal class PrayerAlarmService : Service() {
     )
 
     private fun present(signal: Intent, current: String, target: AlarmSurface = surface(current, signal)) {
-        when (target) {
+        val presentation = when (target) {
             AlarmSurface.None -> return
-            AlarmSurface.Lock -> hideOverlay()
-            AlarmSurface.Card -> {
-                if (overlay?.isShowing == true) return
+            AlarmSurface.Lock -> {
                 hideOverlay()
-                val local = AppLanguage.load(this).localize(this)
-                overlay = PrayerAlarmOverlay.show(
-                    this, local.alarmCardTitle(signal),
-                    signal.getStringExtra(ReminderNotifications.EXTRA_TIME).orEmpty(),
-                    signal.getStringExtra(ReminderNotifications.EXTRA_REGION).orEmpty(),
-                    signal.alarmDeadline, signal.alarmColor, animateArrival = postedSurface == AlarmSurface.None,
-                ) { stopIfCurrent(current) }
-                // A tap with no overlay access opens the small dialog. Do not fire another
-                // full-screen notification in response to that same tap.
-                if (overlay == null && postedSurface == AlarmSurface.Lock) return
+                AlarmPresentation.Lock
+            }
+            AlarmSurface.Card -> {
+                if (overlay?.isShowing != true) {
+                    hideOverlay()
+                    val local = AppLanguage.load(this).localize(this)
+                    overlay = PrayerAlarmOverlay.show(
+                        this, local.alarmCardTitle(signal),
+                        signal.getStringExtra(ReminderNotifications.EXTRA_TIME).orEmpty(),
+                        signal.getStringExtra(ReminderNotifications.EXTRA_REGION).orEmpty(),
+                        signal.alarmDeadline, signal.alarmColor, animateArrival = postedPresentation == null,
+                    ) { stopIfCurrent(current) }
+                }
+                if (overlay == null) AlarmPresentation.Banner else AlarmPresentation.Glass
             }
         }
+        if (presentation != AlarmPresentation.Lock && postedPresentation == presentation) return
         startForeground(ReminderNotifications.RING_ID,
-            notifications.build(signal, systemPlayback = false, glass = overlay != null))
-        postedSurface = if (overlay == null) AlarmSurface.Lock else AlarmSurface.Card
+            notifications.build(signal, presentation, systemPlayback = false))
+        postedPresentation = presentation
     }
 
     // Coalesce the screen broadcast and activity callbacks, never the playback or its deadline.
@@ -230,7 +233,7 @@ internal class PrayerAlarmService : Service() {
         resumeCheck?.cancel()
         resumeCheck = null
         visibleLockToken = null
-        postedSurface = AlarmSurface.None
+        postedPresentation = null
         timer?.cancel()
         timer = null
         mutableDeadline.value = null

@@ -15,6 +15,7 @@ import org.junit.Assert.*
 import org.junit.Assume.assumeTrue
 import org.junit.Test
 import uz.turgunboyevjurabek.muslimapp.core.utils.AppLanguage
+import uz.turgunboyevjurabek.muslimapp.feature.data.reminder.AlarmPresentation
 import uz.turgunboyevjurabek.muslimapp.feature.data.reminder.ReminderNotifications
 import uz.turgunboyevjurabek.muslimapp.feature.data.reminder.PrayerAlarmService
 import uz.turgunboyevjurabek.muslimapp.feature.data.reminder.label
@@ -59,8 +60,8 @@ class PrayerAlarmTest {
                 val signal = checkNotNull(notifications.prepare(style, region, event))
                 assertEquals(wave, signal.getBooleanExtra(ReminderNotifications.EXTRA_USE_SHOM, !wave))
                 assertEquals(color.key, signal.getStringExtra(ReminderNotifications.EXTRA_WAVE_COLOR))
-                val normal = notifications.build(signal, systemPlayback = false, glass = true)
-                val fallback = notifications.build(signal, systemPlayback = true)
+                val normal = notifications.build(signal, AlarmPresentation.Glass, systemPlayback = false)
+                val fallback = notifications.build(signal, AlarmPresentation.Banner, systemPlayback = true)
                 assertEquals(color.palette.depth[2], normal.color)
                 assertEquals(normal.color, fallback.color)
             }
@@ -73,15 +74,23 @@ class PrayerAlarmTest {
         assumeTrue(notifications.available(settings))
         val signal = checkNotNull(notifications.prepare(settings, Regions.resolve(null), null))
             .putExtra(ReminderNotifications.EXTRA_DEADLINE, SystemClock.elapsedRealtime() + 8_000)
-        for ((system, glass) in listOf(false to true, false to false, true to false)) {
-            val notification = notifications.build(signal, systemPlayback = system, glass = glass)
+        val cases = listOf(
+            AlarmPresentation.Glass to false,
+            AlarmPresentation.Banner to false,
+            AlarmPresentation.Banner to true,
+            AlarmPresentation.Lock to false,
+            AlarmPresentation.Lock to true,
+        )
+        for ((presentation, system) in cases) {
+            val notification = notifications.build(signal, presentation, systemPlayback = system)
             val tap = checkNotNull(notification.contentIntent)
             if (Build.VERSION.SDK_INT >= 31) assertTrue(tap.isActivity)
             assertNotEquals(tap, notification.actions.single().actionIntent)
-            if (glass) assertNull(notification.fullScreenIntent) else {
+            if (presentation == AlarmPresentation.Lock) {
                 assertNotNull(notification.fullScreenIntent)
                 assertNotEquals(tap, notification.fullScreenIntent)
-            }
+            } else assertNull(notification.fullScreenIntent)
+            assertEquals(system, notification.flags and Notification.FLAG_INSISTENT != 0)
             if (Build.VERSION.SDK_INT >= 26) assertTrue(notification.timeoutAfter in 1L..8_000L)
         }
     }
@@ -125,8 +134,7 @@ class PrayerAlarmTest {
                 val glass = Build.VERSION.SDK_INT >= 26 &&
                     alarm.notification.channelId == ReminderNotifications.GLASS_CHANNEL
                 assertNotNull(alarm.notification.contentIntent)
-                if (glass) assertNull(alarm.notification.fullScreenIntent)
-                else assertNotNull(alarm.notification.fullScreenIntent)
+                assertNull(alarm.notification.fullScreenIntent)
                 assertTrue(alarm.notification.extras.getBoolean(android.app.Notification.EXTRA_CHRONOMETER_COUNT_DOWN))
                 if (Build.VERSION.SDK_INT >= 37) {
                     val style = Notification.Builder.recoverBuilder(context, alarm.notification).style
