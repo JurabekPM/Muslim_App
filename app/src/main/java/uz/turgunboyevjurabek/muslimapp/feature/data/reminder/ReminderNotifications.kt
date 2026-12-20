@@ -1,6 +1,7 @@
 package uz.turgunboyevjurabek.muslimapp.feature.data.reminder
 
 import android.Manifest
+import android.app.KeyguardManager
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -16,6 +17,7 @@ import android.media.AudioAttributes
 import android.media.AudioManager
 import android.os.Build
 import android.os.Bundle
+import android.os.PowerManager
 import android.os.SystemClock
 import android.provider.Settings
 import androidx.core.content.ContextCompat
@@ -47,6 +49,8 @@ internal val ReminderPrayer.label: Int get() = when (this) {
     ReminderPrayer.Isha -> R.string.isha
 }
 
+internal enum class AlarmPresentation { Glass, Banner, Lock }
+
 internal class ReminderNotifications(private val context: Context) {
     private val manager = context.getSystemService(NotificationManager::class.java)
     val tone = ("android.resource://${context.packageName}/raw/" +
@@ -68,7 +72,10 @@ internal class ReminderNotifications(private val context: Context) {
             ContextCompat.startForegroundService(context, signal)
         } catch (_: IllegalStateException) {
             // Approximate alarms may lack permission to start a foreground service.
-            manager.notify(signal.data?.lastPathSegment, RING_ID, build(signal, systemPlayback = true))
+            val unlocked = context.getSystemService(PowerManager::class.java).isInteractive &&
+                !context.getSystemService(KeyguardManager::class.java).isKeyguardLocked
+            val presentation = if (unlocked) AlarmPresentation.Banner else AlarmPresentation.Lock
+            manager.notify(signal.data?.lastPathSegment, RING_ID, build(signal, presentation, systemPlayback = true))
         }
         return true
     }
@@ -140,14 +147,14 @@ internal class ReminderNotifications(private val context: Context) {
         }
     }
 
-    fun build(signal: Intent, systemPlayback: Boolean, glass: Boolean = false): Notification {
+    fun build(signal: Intent, presentation: AlarmPresentation, systemPlayback: Boolean): Notification {
         val token = requireNotNull(signal.data?.lastPathSegment)
         val settings = ReminderSettings(sound = signal.getBooleanExtra(EXTRA_SOUND, true),
             vibration = signal.getBooleanExtra(EXTRA_VIBRATION, true))
         val local = AppLanguage.load(context).localize(context)
         val channel = when {
             systemPlayback -> channelId(settings)
-            glass && Build.VERSION.SDK_INT >= 26 -> {
+            presentation == AlarmPresentation.Glass && Build.VERSION.SDK_INT >= 26 -> {
                 manager.createNotificationChannel(NotificationChannel(
                     GLASS_CHANNEL, local.getString(R.string.alarm_ringing), NotificationManager.IMPORTANCE_LOW
                 ).apply {
@@ -185,16 +192,20 @@ internal class ReminderNotifications(private val context: Context) {
             .setTimeoutAfter((deadline - SystemClock.elapsedRealtime()).coerceIn(1L, DURATION_MS))
             .addAction(0, local.getString(R.string.alarm_stop), stop)
             .addExtras(Bundle().apply { putString(EXTRA_TOKEN, token) })
-        if (glass) {
-            // Keep Stop available in the shade without a second heads-up banner.
-            builder.setPriority(NotificationCompat.PRIORITY_LOW).setSilent(true)
-                .setRequestPromotedOngoing(false)
-        } else {
-            val options = if (Build.VERSION.SDK_INT >= 35) ActivityOptions.makeBasic().apply {
-                pendingIntentCreatorBackgroundActivityStartMode = ActivityOptions.MODE_BACKGROUND_ACTIVITY_START_ALLOWED
-            }.toBundle() else null
-            val open = PendingIntent.getActivity(context, 0, openIntent, PendingIntent.FLAG_IMMUTABLE, options)
-            builder.setPriority(NotificationCompat.PRIORITY_MAX).setFullScreenIntent(open, true)
+        when (presentation) {
+            AlarmPresentation.Glass -> {
+                // Keep Stop available in the shade without a second heads-up banner.
+                builder.setPriority(NotificationCompat.PRIORITY_LOW).setSilent(true)
+                    .setRequestPromotedOngoing(false)
+            }
+            AlarmPresentation.Banner -> builder.setPriority(NotificationCompat.PRIORITY_HIGH)
+            AlarmPresentation.Lock -> {
+                val options = if (Build.VERSION.SDK_INT >= 35) ActivityOptions.makeBasic().apply {
+                    pendingIntentCreatorBackgroundActivityStartMode = ActivityOptions.MODE_BACKGROUND_ACTIVITY_START_ALLOWED
+                }.toBundle() else null
+                val open = PendingIntent.getActivity(context, 0, openIntent, PendingIntent.FLAG_IMMUTABLE, options)
+                builder.setPriority(NotificationCompat.PRIORITY_MAX).setFullScreenIntent(open, true)
+            }
         }
         if (systemPlayback && Build.VERSION.SDK_INT < 26) {
             if (settings.sound) builder.setSound(tone, AudioManager.STREAM_ALARM)
