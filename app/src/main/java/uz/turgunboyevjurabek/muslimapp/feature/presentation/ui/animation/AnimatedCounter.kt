@@ -34,6 +34,7 @@ import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.Dp
+import uz.turgunboyevjurabek.muslimapp.feature.presentation.theme.LocalLightweightRendering
 import kotlin.math.abs
 import kotlin.math.floor
 
@@ -47,12 +48,18 @@ internal fun AnimatedCounter(
     rollPadding: Dp = 64.dp,
 ) {
     val countText = count.toString()
+    val lightweight = LocalLightweightRendering.current
+    val settled = remember(count, lightweight) { if (lightweight) CounterRoll.settled(count) else null }
     var roll by remember { mutableStateOf(CounterRoll.settled(count)) }
     val progress = remember { Animatable(1f) }
     var rapidRoll by remember { mutableStateOf(false) }
 
     var lastResetId by remember { mutableStateOf(resetId) }
-    LaunchedEffect(count, resetId) {
+    LaunchedEffect(count, resetId, lightweight) {
+        if (lightweight) {
+            lastResetId = resetId
+            return@LaunchedEffect
+        }
         val isReset = count == 0 && resetId != lastResetId
         lastResetId = resetId
         if (count == roll.target) return@LaunchedEffect
@@ -75,9 +82,9 @@ internal fun AnimatedCounter(
     }
     val digitWidth = digits.maxOf { it.size.width }.toFloat()
     val digitHeight = digits.maxOf { it.size.height }.toFloat()
-    val wheels = roll.wheels
-    val resetExit = roll.resetExit
-    val activeRoll = roll
+    val activeRoll = settled ?: roll
+    val wheels = activeRoll.wheels
+    val resetExit = activeRoll.resetExit
     val width = digitWidth * wheels.size
     val color = LocalContentColor.current
     val density = LocalDensity.current
@@ -87,7 +94,7 @@ internal fun AnimatedCounter(
             .semantics { text = AnnotatedString(countText) }
             .fillMaxWidth()
             .height(with(density) { digitHeight.toDp() } + rollPadding)
-            .graphicsLayer {
+            .then(if (lightweight) Modifier else Modifier.graphicsLayer {
                 compositingStrategy = if (progress.value < 1f) CompositingStrategy.Offscreen
                 else CompositingStrategy.Auto
             }
@@ -109,9 +116,9 @@ internal fun AnimatedCounter(
                     drawContent()
                     if (progress.value < 1f) drawRect(fade, blendMode = BlendMode.DstIn)
                 }
-            },
+            }),
     ) {
-        val fraction = progress.value
+        val fraction = if (lightweight) 1f else progress.value
         val wheelProgress = activeRoll.wheelProgressAt(fraction)
         val exitProgress = resetExit?.progressAt(fraction)
         val leadingAlpha = if (exitProgress == null) {

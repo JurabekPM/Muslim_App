@@ -28,6 +28,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.navigation.compose.NavHost
@@ -66,6 +67,7 @@ import uz.turgunboyevjurabek.muslimapp.feature.presentation.state.preferences.Se
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.state.qibla.QiblaViewModel
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.theme.MuslimAppTheme
 import uz.turgunboyevjurabek.muslimapp.feature.presentation.theme.LocalLightweightRendering
+import uz.turgunboyevjurabek.muslimapp.feature.presentation.theme.prefersLightweightTasbex
 import uz.turgunboyevjurabek.muslimapp.feature.data.location.QiblaSensors
 import uz.turgunboyevjurabek.muslimapp.feature.data.location.RegionLocationLookup
 import uz.turgunboyevjurabek.muslimapp.feature.data.local.MosqueCatalog
@@ -248,14 +250,19 @@ internal fun MuslimApp(
                             )
                         }
                         composable(AppRoute.TASBEX) {
+                            val lightweightTasbex = remember(context, lightweight) {
+                                lightweight || context.prefersLightweightTasbex()
+                            }
                             Box(Modifier.padding(top = topPadding, bottom = dockPadding)) {
-                                TasbexScreen(
-                                    viewModel = counterViewModel,
-                                    completionProgress = tasbexProgress,
-                                    onGoalReached = { origin ->
-                                        tasbexPulse = System.nanoTime() to origin
-                                    },
-                                )
+                                CompositionLocalProvider(LocalLightweightRendering provides lightweightTasbex) {
+                                    TasbexScreen(
+                                        viewModel = counterViewModel,
+                                        completionProgress = tasbexProgress,
+                                        onGoalReached = { origin ->
+                                            tasbexPulse = System.nanoTime() to origin
+                                        },
+                                    )
+                                }
                             }
                         }
                         composable(AppRoute.WEEKLY) {

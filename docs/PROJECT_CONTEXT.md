@@ -1,6 +1,14 @@
 # Muslim App davom ettirish qaydi
 
-Oxirgi yangilanish 2026-12-17. Ushbu qayd foydalanuvchining suhbatdagi qarorlari va tekshirilgan kod holati asosida tuzildi. Keyingi ish tugagach qaydni yangilash uchun ildizdagi `AGENTS.md` ko‘rsatmalarini o‘qing.
+Oxirgi yangilanish 2026-12-30. Bu qayd foydalanuvchining qarorlari, saqlangan ishlar va amalda bajarilgan tekshiruvlarni jamlaydi. Keyingi vazifadan oldin ildizdagi `AGENTS.md` faylini o‘qing.
+
+## Hozirgi holatdan davom etish
+
+- GitHub’dagi `master` PR #69 gacha yangilangan. Ishchi nusxada `codex/optimize-rendering-and-alarm-delivery` branchi faol. PR #70 draft va ochiq, ushbu qaydga qadar GitHub CI muvaffaqiyatli yakunlangan. [PR #70](https://github.com/JurabekPM/Muslim_App/pull/70)
+- PR #70 HONOR kabi qurilmalarda Tasbix uchun yengil chizishni qo‘llaydi va namoz signalining ochiq ekrandagi hamda qulfdagi ko‘rinishlarini ajratadi. Yakuniy debug APK bilan 87 ta unit test o‘tdi. HONOR’dagi bir xil ssenariyda Tasbix p95 kadr vaqti 121 ms dan 61 ms ga tushdi. Bo‘lim almashishida tezlashish tasdiqlanmadi. [O‘lchov tafsilotlari](#kam-resursli-qurilmalardagi-unumdorlik)
+- Keyingi tekshiruv Samsung SM-S916N ADB’da ko‘ringanda PR #69 va PR #70 APK’larida Tasbixning yakuniy jilosi hamda namoz signal kartasining ilova ichida, bosh ekranda va Android Sozlamalari ustida chiqishini solishtirish. Qurilma oxirgi urinishda ADB ro‘yxatida chiqmagan. Sinov jismoniy telefonda bajariladi. PR’ni masterga qo‘shish alohida tasdiqlanadi. Play Market ishlari keyinga qoldirilgan.
+- Android Studio nusxasi `C:/Users/turgu/StudioProjects/Muslim_App` manzilida, `master`da. Undagi mahalliy `.idea` sozlamalarini saqlang. Sinov uchun GitHub’dagi PR branchidan yoki zaxiradagi APK’lardan foydalanish mumkin.
+- Asosiy dizayn qarorlari va materiallari [Mavzular](designs/app-appearance/mavzular-tartib.png), [Keng manzara](designs/app-appearance/keng-manzara.png), [ilova tili](designs/language-picker-expanded.png), [namoz signali](designs/prayer-alarm-unified/README.md) va [planshet maketi](designs/tablet-landscape-approved.jpg) orqali topiladi. Kod va repo ichidagi maketlar Git bilan, interaktiv maketlar hamda sinov APK’lari esa kompyuterdagi `Documents/Muslim App backups` zaxirasida saqlanadi.
 
 ## Ilova tili
 
@@ -207,7 +215,7 @@ Alohida sinov nusxasida saqlangan jadvaldan Asr rejalandi. Ekran o‘chiqligi ho
 
 Yangi Codex chatida ushbu loyiha papkasini oching va quyidagini yuboring.
 
-> AGENTS.md va docs/PROJECT_CONTEXT.md fayllarini o‘qi. Git holatini tekshir, oxirgi saqlangan holatdan davom et. Navbatdagi vazifam — …
+> AGENTS.md va docs/PROJECT_CONTEXT.md fayllarini o‘qi. Git holati va PR #70 ni tekshir. «Hozirgi holatdan davom etish» bo‘limidan qolgan ishni davom ettir.
 
 Oddiy ChatGPT chatida mahalliy papka avtomatik o‘qilmasligi mumkin. Bunday holatda ushbu qaydni biriktirish va loyiha fayllariga tegishli kirishni ta’minlash kerak.
 
@@ -297,6 +305,10 @@ Tasbix progress halqasi to‘lganda, yuqoridagi sariq va to‘q sariq ranglar tu
 
 ### Kam resursli qurilmalardagi unumdorlik
 
+- HONOR CRT-LX1 (MT6769, tizim ko‘rsatgan xotira 5,6 GiB) kabi 6 GiB dan kam xotirali MT6768/MT6769 oilasida yengil chizish Tasbix ichida faollashadi. Tasbix raqami bir kadrda yangilanadi, tugmaning bosish akslari va yakuniy jilo ishlaydi. Ilova bo‘ylab yengil rejimning bo‘lim almashishiga foydasi tasdiqlanmagach, qo‘shimcha profil Tasbixga toraytirildi.
+- Namoz signali ochiq ekranda ustki karta chiqsa fonda ovozsiz bildirishnoma joylaydi. Ustki karta ruxsati bo‘lmasa ochiq ekranga ixcham tizim bildirishnomasi yuboradi. Qulf yoki o‘chiq ekran uchun to‘liq ekran so‘rovi ishlatiladi. Fallback bildirishnomaning bosilishi signalni qaytadan boshlamaydi. Rejalangan signalni boshqa ilova ustida animatsiya bilan olish uchun ustki oynaga hamda aniq vaqtga ruxsat berish kerak.
+- HONOR CRT-LX1’da master #69 va PR #70 debug APK’lari bir seansda ADB orqali ketma-ket o‘rnatildi va hash orqali tasdiqlandi. Har birida sakkizta bo‘lim almashishi hamda sakkizta Tasbix bosishi uch martadan takrorlandi. Tasbixda p95 mediani 121 ms dan 61 ms ga, kechikkan kadr ulushi 69,57% dan 44,79% ga, sekin bitmap yuklashlar mediani 19 tadan 0 taga tushdi. Bo‘lim almashishida p95 mediani 300 ms va 350 ms bo‘ldi, uch takrorning diapazonlari ustma-ust tushdi. Navigatsiya tezlashgani tasdiqlanmadi. Yakuniy APK qurilmada qoldi, Tasbix sanoqi va ekran kutish muddati tiklandi.
+- HONOR’dagi signalning to‘rtta qurilma testi o‘tdi. Ochiq ekrandagi sinov signali 10 soniyalik kutish muddatidan 124 ms keyin joylandi va 59,975 soniya ishladi. Samsung USB yoki Wireless ADB ro‘yxatida chiqmagani sabab animatsiyalarni qurilmada solishtirish qolgan. Emulyator ishlatilmadi.
 - 2026-12-01 dagi video AppBar’ning eski versiyasidan ekanini foydalanuvchi tasdiqladi. Unda Asosiy, 7 va 30 kunlik ekranlar o‘rtasida almashish, jadvalni surish va Tasbix ishlatilgan. Taqqoslash uchun amaldagi `master` APK’si olindi.
 - Android 13 dan oldingi, `isLowRamDevice` sifatida belgilangan yoki tizim ko‘rsatgan jismoniy xotirasi 4 GiB dan kam qurilmada ilova yengil chizish usulini avtomatik tanlaydi. AppBar yumshoq gradient bilan, BottomNav va masjidlar qidiruvi yarim shaffof fon bilan chiziladi. To‘liq ekranlar darhol almashadi. Sunset ranglari va progress saqlanadi, uchqunlar tinch turadi. Tasbix bitta soya bilan chiziladi, tugma shakli har kadrda qayta hisoblanmaydi. Bosilganda siqilish va oltin yaltirash ishlaydi. Sanoq raqami joyiga tushgach, tepa-past so‘nish qatlami o‘chadi.
 - Debug va test APK’lari yig‘ildi. 45 ta unit test va `lintRelease` o‘tdi, lint natijasi 0 xato va mavjud 5 ogohlantirish.
