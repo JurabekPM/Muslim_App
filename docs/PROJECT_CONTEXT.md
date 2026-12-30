@@ -1,6 +1,14 @@
 # Muslim App davom ettirish qaydi
 
-Oxirgi yangilanish 2026-12-17. Ushbu qayd foydalanuvchining suhbatdagi qarorlari va tekshirilgan kod holati asosida tuzildi. Keyingi ish tugagach qaydni yangilash uchun ildizdagi `AGENTS.md` ko‘rsatmalarini o‘qing.
+Oxirgi yangilanish 2026-12-30. Bu qayd foydalanuvchining qarorlari, saqlangan ishlar va amalda bajarilgan tekshiruvlarni jamlaydi. Keyingi vazifadan oldin ildizdagi `AGENTS.md` faylini o‘qing.
+
+## Hozirgi holatdan davom etish
+
+- GitHub’dagi `master` PR #69 gacha yangilangan. Ishchi nusxada `codex/optimize-rendering-and-alarm-delivery` branchi faol. PR #70 draft va ochiq, ushbu qaydga qadar GitHub CI muvaffaqiyatli yakunlangan. [PR #70](https://github.com/JurabekPM/Muslim_App/pull/70)
+- PR #70 HONOR kabi qurilmalarda Tasbix uchun yengil chizishni qo‘llaydi va namoz signalining ochiq ekrandagi hamda qulfdagi ko‘rinishlarini ajratadi. Yakuniy debug APK bilan 87 ta unit test o‘tdi. HONOR’dagi bir xil ssenariyda Tasbix p95 kadr vaqti 121 ms dan 61 ms ga tushdi. Bo‘lim almashishida tezlashish tasdiqlanmadi. [O‘lchov tafsilotlari](#kam-resursli-qurilmalardagi-unumdorlik)
+- Keyingi tekshiruv Samsung SM-S916N ADB’da ko‘ringanda PR #69 va PR #70 APK’larida Tasbixning yakuniy jilosi hamda namoz signal kartasining ilova ichida, bosh ekranda va Android Sozlamalari ustida chiqishini solishtirish. Qurilma oxirgi urinishda ADB ro‘yxatida chiqmagan. Sinov jismoniy telefonda bajariladi. PR’ni masterga qo‘shish alohida tasdiqlanadi. Play Market ishlari keyinga qoldirilgan.
+- Android Studio nusxasi `C:/Users/turgu/StudioProjects/Muslim_App` manzilida, `master`da. Undagi mahalliy `.idea` sozlamalarini saqlang. Sinov uchun GitHub’dagi PR branchidan yoki zaxiradagi APK’lardan foydalanish mumkin.
+- Asosiy dizayn qarorlari va materiallari [Mavzular](designs/app-appearance/mavzular-tartib.png), [Keng manzara](designs/app-appearance/keng-manzara.png), [ilova tili](designs/language-picker-expanded.png), [namoz signali](designs/prayer-alarm-unified/README.md) va [planshet maketi](designs/tablet-landscape-approved.jpg) orqali topiladi. Kod va repo ichidagi maketlar Git bilan, interaktiv maketlar hamda sinov APK’lari esa kompyuterdagi `Documents/Muslim App backups` zaxirasida saqlanadi.
 
 ## Ilova tili
 
@@ -207,7 +215,7 @@ Alohida sinov nusxasida saqlangan jadvaldan Asr rejalandi. Ekran o‘chiqligi ho
 
 Yangi Codex chatida ushbu loyiha papkasini oching va quyidagini yuboring.
 
-> AGENTS.md va docs/PROJECT_CONTEXT.md fayllarini o‘qi. Git holatini tekshir, oxirgi saqlangan holatdan davom et. Navbatdagi vazifam — …
+> AGENTS.md va docs/PROJECT_CONTEXT.md fayllarini o‘qi. Git holati va PR #70 ni tekshir. «Hozirgi holatdan davom etish» bo‘limidan qolgan ishni davom ettir.
 
 Oddiy ChatGPT chatida mahalliy papka avtomatik o‘qilmasligi mumkin. Bunday holatda ushbu qaydni biriktirish va loyiha fayllariga tegishli kirishni ta’minlash kerak.
 
